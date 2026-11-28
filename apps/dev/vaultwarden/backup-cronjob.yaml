@@ -32,7 +32,7 @@ roleRef:
   name: backup-runner-role
   apiGroup: rbac.authorization.k8s.io
 ---
-# PV carries mountOptions (core Pod nfs volumes cannot); UniFi NAS needs NFSv3 + nolock.
+# PV carries mountOptions (core Pod nfs volumes cannot); UniFi NAS NFSv4.1: vers=4.1; path relative to export root (/var/nfs/shared → /infra01/...).
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -45,11 +45,10 @@ spec:
   persistentVolumeReclaimPolicy: Retain
   storageClassName: ""
   mountOptions:
-    - nfsvers=3
-    - nolock
+    - vers=4.1
   nfs:
     server: 192.168.0.25
-    path: /var/nfs/shared/infra01/vaultwarden-backups
+    path: /infra01/vaultwarden-backups
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

@@ -40,7 +40,7 @@ defaultSettings:
 
 defaultBackupStore:
   # RustFS on pi7cl (S3). Rollback NFS:
-  # nfs://192.168.0.25:/var/nfs/shared/infra01/longhorn-backups?nfsOptions=nfsvers=3,nolock
+  # nfs://192.168.0.25:/infra01/longhorn-backups?nfsOptions=vers=4.1
   backupTarget: s3://longhorn-backups@us-east-1/
   backupTargetCredentialSecret: longhorn-backup-s3
 

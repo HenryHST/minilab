@@ -1,6 +1,6 @@
 # Copy media from Docker IdP host after PVC is Bound (one-shot migration).
 # Ongoing brand sync from NFS: CronJob authentik-media-sync (media-sync-cronjob.yaml)
-#   schedule every 6h — source 192.168.0.25:/var/nfs/shared/infra01/media/public/branding
+#   schedule every 6h — source 192.168.0.25:/infra01/media/public/branding (NFSv4.1 vers=4.1)
 #   → PVC authentik-media /media/public/branding
 #
 #   ssh auth-host 'sudo tar -C /opt/homelab/data/authentik/media -czf - .' > /tmp/authentik-media.tgz

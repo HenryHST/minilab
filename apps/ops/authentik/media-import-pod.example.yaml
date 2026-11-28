@@ -1,7 +1,7 @@
 # Copy media from Docker IdP host after PVC is Bound (one-shot migration).
 # Ongoing brand sync from NFS: CronJob authentik-media-sync (media-sync-cronjob.yaml)
 #   schedule every 6h — source 192.168.0.25:/infra01/media/public/branding (NFSv4.1 vers=4.1)
-#   → PVC authentik-media /media/public/branding
+#   → PVC authentik-media /data/media/public/branding
 #
 #   ssh auth-host 'sudo tar -C /opt/homelab/data/authentik/media -czf - .' > /tmp/authentik-media.tgz
 #   kubectl -n authentik run media-import --rm -it --restart=Never \
@@ -24,7 +24,7 @@ spec:
       command: ["sleep", "3600"]
       volumeMounts:
         - name: media
-          mountPath: /media
+          mountPath: /data
   volumes:
     - name: media
       persistentVolumeClaim:

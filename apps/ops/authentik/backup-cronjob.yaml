@@ -93,8 +93,8 @@ data:
     echo "Dumping ${PGDATABASE}@${PGHOST} -> db.sql.gz"
     pg_dump --no-owner --no-acl | gzip -c > "${WORK}/db.sql.gz"
 
-    echo "Archiving /media (RWX PVC, read-only mount) -> media.tar.gz"
-    tar czf "${WORK}/media.tar.gz" -C /media .
+    echo "Archiving /data/media (RWX PVC, read-only mount) -> media.tar.gz"
+    tar czf "${WORK}/media.tar.gz" -C /data/media .
 
     tar czf "${OUT_NFS}" -C "${WORK}" .
     ls -lh "${OUT_NFS}"
@@ -216,7 +216,7 @@ spec:
                 - name: backup
                   mountPath: /backup
                 - name: media
-                  mountPath: /media
+                  mountPath: /data
                   readOnly: true
                 - name: scripts
                   mountPath: /scripts
@@ -318,7 +318,7 @@ spec:
                 - name: backup
                   mountPath: /backup
                 - name: media
-                  mountPath: /media
+                  mountPath: /data
                   readOnly: true
                 - name: scripts
                   mountPath: /scripts

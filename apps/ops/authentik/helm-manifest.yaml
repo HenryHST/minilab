@@ -338,13 +338,23 @@ spec:
       - command:
         - sh
         - -c
-        - chown -R 1000:1000 /data/media
+        - |
+          set -euo pipefail
+          # Legacy layout (PVC mounted at /media): public/ at volume root.
+          # Target layout (PVC mounted at /data): media/public/ under /data.
+          if [ -d /data/public ] && [ ! -e /data/media/public ]; then
+            mkdir -p /data/media
+            mv /data/public /data/media/public
+            echo "migrated /data/public -> /data/media/public"
+          fi
+          mkdir -p /data/media/public
+          chown -R 1000:1000 /data
         image: busybox:1.38
         name: volume-permissions
         securityContext:
           runAsUser: 0
         volumeMounts:
-        - mountPath: /data/media
+        - mountPath: /data
           name: media
       containers:
         - name: server
@@ -359,7 +369,7 @@ spec:
             - secretRef:
                 name: authentik-credentials
           volumeMounts:
-            - mountPath: /data/media
+            - mountPath: /data
               name: media
           ports:
             - name: http
@@ -486,13 +496,23 @@ spec:
       - command:
         - sh
         - -c
-        - chown -R 1000:1000 /data/media
+        - |
+          set -euo pipefail
+          # Legacy layout (PVC mounted at /media): public/ at volume root.
+          # Target layout (PVC mounted at /data): media/public/ under /data.
+          if [ -d /data/public ] && [ ! -e /data/media/public ]; then
+            mkdir -p /data/media
+            mv /data/public /data/media/public
+            echo "migrated /data/public -> /data/media/public"
+          fi
+          mkdir -p /data/media/public
+          chown -R 1000:1000 /data
         image: busybox:1.38
         name: volume-permissions
         securityContext:
           runAsUser: 0
         volumeMounts:
-        - mountPath: /data/media
+        - mountPath: /data
           name: media
       containers:
         - name: worker
@@ -507,7 +527,7 @@ spec:
             - secretRef:
                 name: authentik-credentials
           volumeMounts:
-            - mountPath: /data/media
+            - mountPath: /data
               name: media
             - name: blueprints-cm-authentik-blueprints-day0
               mountPath: /blueprints/mounted/cm-authentik-blueprints-day0

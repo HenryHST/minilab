@@ -1,4 +1,4 @@
-# Longhorn RWX for Authentik /media (app icons, branding, uploads).
+# Longhorn RWX for Authentik /data (media under /data/media/public; app icons, branding, uploads).
 # Server + worker both mount this claim.
 apiVersion: v1
 kind: PersistentVolumeClaim

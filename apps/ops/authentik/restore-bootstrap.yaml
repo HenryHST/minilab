@@ -2,7 +2,7 @@
 # enabled=true (and force=true if DB/media already have data) then Argo Sync;
 # set enabled=false after.
 #
-# Restores PostgreSQL dump + /media (= upstream /data) from combined archive
+# Restores PostgreSQL dump + /data/media from combined archive
 # authentik-*.tar.gz. Official order: Postgres first, then media, then scale IdP up.
 # https://docs.goauthentik.io/sys-mgmt/ops/backup-restore/
 #
@@ -25,7 +25,7 @@ data:
     #!/bin/sh
     set -euo pipefail
     HAS_MEDIA=0
-    if [ "$(ls -A /media 2>/dev/null | wc -l | tr -d ' ')" != "0" ]; then
+    if [ "$(ls -A /data/media 2>/dev/null | wc -l | tr -d ' ')" != "0" ]; then
       HAS_MEDIA=1
     fi
     echo "media non-empty=${HAS_MEDIA}"
@@ -38,11 +38,11 @@ data:
       exit 1
     fi
     if [ "${HAS_MEDIA}" = "1" ] || [ "${RESTORE_FORCE}" = "true" ]; then
-      echo "Clearing /media..."
-      find /media -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+      echo "Clearing /data/media..."
+      mkdir -p /data/media; find /data/media -mindepth 1 -maxdepth 1 -exec rm -rf {} +
     fi
-    tar xzf /backup/.restore-work/media.tar.gz -C /media
-    ls -la /media
+    mkdir -p /data/media; tar xzf /backup/.restore-work/media.tar.gz -C /data/media
+    ls -la /data/media
     echo "Media restore OK"
 ---
 apiVersion: v1
@@ -375,7 +375,7 @@ spec:
                     command: ["/bin/sh", "/scripts/worker.sh"]
                     volumeMounts:
                       - name: media
-                        mountPath: /media
+                        mountPath: /data
                       - name: backup
                         mountPath: /backup
                       - name: scripts

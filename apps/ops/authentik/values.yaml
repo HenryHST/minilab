@@ -67,11 +67,12 @@ global:
       persistentVolumeClaim:
         claimName: authentik-media
   volumeMounts:
-    # Authentik FileBackend requires /data or /data/media to be a mount (can_save_media).
-    # Legacy-only /media breaks admin uploads (missing capability can_save_media → HTTP 500).
-    # media-sync/backup CronJobs keep mounting the same PVC at /media in their own pods.
+    # Authentik image ships /data/media -> /media symlink. Mounting the PVC at /data/media
+    # follows that symlink onto /media, so Path(/data/media).is_mount() stays false and
+    # can_save_media never enables. Mount at /data (hides the symlink) and keep media under
+    # /data/media/public (initContainer migrates legacy PVC-root public/ → media/public).
     - name: media
-      mountPath: /data/media
+      mountPath: /data
 
 server:
   # replicas omitted when autoscaling.enabled — HPA owns replica count
@@ -99,12 +100,25 @@ server:
   initContainers:
     - name: volume-permissions
       image: busybox:1.38
-      command: ["sh", "-c", "chown -R 1000:1000 /data/media"]
+      command:
+        - sh
+        - -c
+        - |
+          set -euo pipefail
+          # Legacy layout (PVC mounted at /media): public/ at volume root.
+          # Target layout (PVC mounted at /data): media/public/ under /data.
+          if [ -d /data/public ] && [ ! -e /data/media/public ]; then
+            mkdir -p /data/media
+            mv /data/public /data/media/public
+            echo "migrated /data/public -> /data/media/public"
+          fi
+          mkdir -p /data/media/public
+          chown -R 1000:1000 /data
       securityContext:
         runAsUser: 0
       volumeMounts:
         - name: media
-          mountPath: /data/media
+          mountPath: /data
 
 worker:
   replicas: 2
@@ -121,12 +135,25 @@ worker:
   initContainers:
     - name: volume-permissions
       image: busybox:1.38
-      command: ["sh", "-c", "chown -R 1000:1000 /data/media"]
+      command:
+        - sh
+        - -c
+        - |
+          set -euo pipefail
+          # Legacy layout (PVC mounted at /media): public/ at volume root.
+          # Target layout (PVC mounted at /data): media/public/ under /data.
+          if [ -d /data/public ] && [ ! -e /data/media/public ]; then
+            mkdir -p /data/media
+            mv /data/public /data/media/public
+            echo "migrated /data/public -> /data/media/public"
+          fi
+          mkdir -p /data/media/public
+          chown -R 1000:1000 /data
       securityContext:
         runAsUser: 0
       volumeMounts:
         - name: media
-          mountPath: /data/media
+          mountPath: /data
 
 # Postgres on CloudNativePG Cluster authentik-pg (Service authentik-pg-rw).
 postgresql:

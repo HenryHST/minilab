@@ -1,7 +1,7 @@
 # Sync Authentik media from UniFi NAS NFS into PVC authentik-media.
 # NFS layout: …/infra01/media/public/branding/{favicon.png,…}
 #             …/infra01/media/public/user-avatars/{marion.png,…}
-# PVC mount: /media/public/branding/ and /media/public/user-avatars/
+# PVC mount: /data/media/public/branding/ and /media/public/user-avatars/
 ---
 # PV carries mountOptions (core Pod nfs volumes cannot); UniFi NAS NFSv4.1: vers=4.1; path relative to export root (/var/nfs/shared → /infra01/...).
 apiVersion: v1
@@ -64,7 +64,7 @@ spec:
                   set -euo pipefail
                   apk add --no-cache rsync openssh-client
                   SRC="/nfs/public/branding"
-                  DST="/media/public/branding"
+                  DST="/data/media/public/branding"
                   if [[ ! -d "${SRC}" ]]; then
                     echo "Missing NFS source ${SRC} — place brand assets under infra01/media/public/branding/" >&2
                     exit 1
@@ -77,7 +77,7 @@ spec:
                   ls -la "${DST}"
 
                   AV_SRC="/nfs/public/user-avatars"
-                  AV_DST="/media/public/user-avatars"
+                  AV_DST="/data/media/public/user-avatars"
                   if [[ ! -d "${AV_SRC}" ]]; then
                     echo "Skipping user-avatars sync — ${AV_SRC} not present on NFS" >&2
                   else
@@ -95,7 +95,7 @@ spec:
                   mountPath: /nfs
                   readOnly: true
                 - name: media
-                  mountPath: /media
+                  mountPath: /data
           volumes:
             - name: nfs
               persistentVolumeClaim:

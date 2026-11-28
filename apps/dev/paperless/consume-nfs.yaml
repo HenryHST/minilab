@@ -1,4 +1,5 @@
-# HPScan consume share (UniFi Drive on un10). Expand NFS ACL to k3s node IPs before sync.
+# HPScan consume share on un10 (classic NFS export). Expand NFS ACL to k3s node IPs before sync.
+# showmount -e 192.168.0.25 → /var/nfs/shared/HPScan (not UniFi Drive /.srv/.unifi-drive/… path).
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -18,7 +19,7 @@ spec:
     - retrans=2
   nfs:
     server: un10.stadthagen.dev
-    path: /volume/16dce501-dfde-4e58-ac72-4dcf572e0ee5/.srv/.unifi-drive/HPScan/.data
+    path: /var/nfs/shared/HPScan
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

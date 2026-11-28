@@ -52,7 +52,7 @@ CronJob `termix-backup-cron`, 03:00 UTC, Image `postgres:16-alpine`.
 
 - `PGHOST=termix-rw`
 - `PGSSLMODE=require`
-- Ziel: PVC `termix-backups` (NFS `192.168.0.25:/var/nfs/shared/infra01/termix-backups`)
+- Ziel: PVC `termix-backups` (NFS `192.168.0.25:/infra01/termix-backups`)
 - Restore-Job `termix-bootstrap-restore` nutzt dieselben Variablen und läuft nur, wenn ConfigMap `termix-restore` `enabled=true` setzt.
 
 ## Operator

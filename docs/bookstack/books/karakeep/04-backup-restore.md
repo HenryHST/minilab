@@ -2,7 +2,7 @@
 
 - CronJob `karakeep-backup-cron` — **07:00 UTC** ≈ 09:00 CEST
 - Inhalt: tar von `/data` → `karakeep-*.tar.gz`
-- Ziel: `192.168.0.25:/var/nfs/shared/infra01/karakeep-backups` (Retention 7)
+- Ziel: `192.168.0.25:/infra01/karakeep-backups` (Retention 7)
 - NAS vorher: `mkdir -p /var/nfs/shared/infra01/karakeep-backups`
 
 ```bash

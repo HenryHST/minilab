@@ -53,13 +53,13 @@ kubectl -n longhorn-system get settings.longhorn.io backup-target -o jsonpath='{
 ## Rollback (NFS)
 
 ```yaml
-backupTarget: nfs://192.168.0.25:/var/nfs/shared/infra01/longhorn-backups?nfsOptions=nfsvers=3,nolock
+backupTarget: nfs://192.168.0.25:/infra01/longhorn-backups?nfsOptions=vers=4.1
 # backupTargetCredentialSecret entfernen
 ```
 
 ### NFS → RustFS Migration (2026-10-16)
 
-Einmaliger Check: NFS `192.168.0.25:/var/nfs/shared/infra01/longhorn-backups` war **leer** (0 Byte) — kein `rclone sync` nötig. Neue Backups liegen nur noch auf RustFS (`s3://longhorn-backups@us-east-1/`). NFS bleibt Rollback-Pfad in `values.yaml`.
+Einmaliger Check: NFS `192.168.0.25:/infra01/longhorn-backups` war **leer** (0 Byte) — kein `rclone sync` nötig. Neue Backups liegen nur noch auf RustFS (`s3://longhorn-backups@us-east-1/`). NFS bleibt Rollback-Pfad in `values.yaml`.
 
 
 ## Monitoring

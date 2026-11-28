@@ -1,5 +1,7 @@
 # Changelog — Buch Longhorn
 
+- 2026-11-28: App-/Rollback-NFS auf UniFi → **NFSv4.1** (`vers=4.1`, Client-Pfad `/infra01/...`)
+
 ## [1.2.0] - 2026-10-28
 
 ### Changed

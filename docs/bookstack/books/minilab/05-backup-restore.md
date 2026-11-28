@@ -3,7 +3,7 @@
 ## Schichten
 
 1. **Longhorn**-Volume-Backups → NFS (Cluster-Storage)
-2. **App-CronJobs** → NFS `192.168.0.25:/var/nfs/shared/infra01/<app>-backups` (Retention typisch 7)
+2. **App-CronJobs** → NFS `192.168.0.25:/infra01/<app>-backups` (NFSv4.1 `vers=4.1`; Retention typisch 7)
 
 ## Zeitplan (UTC)
 

@@ -2,7 +2,7 @@
 
 ## Voraussetzungen
 
-1. NFS-Pfade auf infra01: `…/audiobookshelf/{audiobooks,podcasts,metadata,config}` und `…/audiobookshelf-backups`.
+1. NFS auf UniFi `192.168.0.25` (NFSv4.1 `vers=4.1`): Client-Pfade `/infra01/audiobookshelf/{audiobooks,podcasts,metadata,config}` und `/infra01/audiobookshelf-backups` (NAS-Host: `/var/nfs/shared/infra01/...`).
 2. SecretSpec `AUDIOBOOKSHELF_OAUTH_CLIENT_SECRET` + `AUDIOBOOKSHELF_ROOT_PASSWORD` → `--tags secrets` (Secrets `audiobookshelf-oauth`, `audiobookshelf-root`).
 3. SecretSpec `AUTHENTIK_EMAIL_PASSWORD` (bereits für BookStack) → Secret `audiobookshelf-smtp` / `password`.
 4. Terraform Authentik: `audiobookshelf_install_provider = true`, gepinntes Secret, Redirects callback + mobile-redirect + `/login`; Email-Scope mit `email_verified=true`.

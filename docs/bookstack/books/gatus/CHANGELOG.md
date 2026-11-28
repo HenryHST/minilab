@@ -1,5 +1,7 @@
 # Changelog — Buch Gatus
 
+- 2026-11-28: NFS-Backup Mount → **NFSv4.1** (`vers=4.1`)
+
 ## [1.2.1] - 2026-10-21
 
 ### Added

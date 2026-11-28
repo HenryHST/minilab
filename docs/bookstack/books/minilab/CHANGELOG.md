@@ -1,5 +1,7 @@
 # Changelog — Buch Minilab
 
+- 2026-11-28: UniFi NFS `192.168.0.25` Cluster-weit → **NFSv4.1** (relative `/infra01/...`-Pfade)
+
 ## [1.5.0] - 2026-11-06
 
 ### Added

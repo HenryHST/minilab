@@ -10,17 +10,17 @@ Hörbuch-/Podcast-Server auf nXk3 (LAN). Issue [HenryHST/minilab#86](https://git
 | Auth | Authentik OIDC (slug `audiobookshelf`) |
 | DNS | Hetzner A `audiobookshelf` → Traefik LB `192.168.0.215` |
 
-## Storage (NFS `192.168.0.25`)
+## Storage (NFS `192.168.0.25`, NFSv4.1 `vers=4.1`)
 
-| Share path | Mount |
-|------------|-------|
-| `/var/nfs/shared/infra01/audiobookshelf/audiobooks` | `/audiobooks` |
-| `…/podcasts` | `/podcasts` |
-| `…/metadata` | `/metadata` |
-| `…/config` | `/config` |
-| `…/audiobookshelf-backups` | CronJob backup target |
+| PV client path | Pod mount |
+|----------------|-----------|
+| `/infra01/audiobookshelf/audiobooks` | `/audiobooks` |
+| `/infra01/audiobookshelf/podcasts` | `/podcasts` |
+| `/infra01/audiobookshelf/metadata` | `/metadata` |
+| `/infra01/audiobookshelf/config` | `/config` |
+| `/infra01/audiobookshelf-backups` | CronJob backup target |
 
-**Backup** sichert nur `/config` (Settings/DB). Libraries bleiben auf NFS und werden nicht täglich tar’t.
+NAS-Host (`mkdir`): `/var/nfs/shared/infra01/audiobookshelf/...`. **Backup** sichert nur `/config` (Settings/DB). Libraries bleiben auf NFS und werden nicht täglich tar’t.
 
 ## Secrets
 

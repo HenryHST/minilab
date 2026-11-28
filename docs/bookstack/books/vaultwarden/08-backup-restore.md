@@ -12,8 +12,8 @@ book_version: "1.2.0"
 | Job | `vaultwarden-backup-cron` |
 | Schedule | `0 2,14 * * *` (02:00 und 14:00 UTC ≈ 04:00 / 16:00 CEST) |
 | Inhalt | `tar czf` von Pod `/data` |
-| Ziel | NFS `192.168.0.25:/var/nfs/shared/infra01/vaultwarden-backups` |
-| PVC | `vaultwarden-backups` (PV `vaultwarden-backups-nfs`, NFSv3 + nolock) |
+| Ziel | NFS `192.168.0.25:/infra01/vaultwarden-backups` |
+| PVC | `vaultwarden-backups` (PV `vaultwarden-backups-nfs`, NFSv4.1 (`vers=4.1`)) |
 | Retention | letzte **14** Archive (`vaultwarden-YYYYMMDD-HHMMSS.tar.gz`) |
 | Gatus | Wartung 02:00 und 14:00 UTC je 30 min (Endpoint `vaultwarden`) |
 

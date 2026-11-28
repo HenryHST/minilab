@@ -6,7 +6,7 @@ Tägliches NFS-Backup der Snippet-PVC und Bootstrap-Restore für Cluster-Neuaufs
 
 - CronJob `bytestash-backup-cron` — **06:00 UTC** ≈ 08:00 CEST
 - Inhalt: tar von `/data/snippets` → `bytestash-*.tar.gz`
-- Ziel: `192.168.0.25:/var/nfs/shared/infra01/bytestash-backups` (Retention 7)
+- Ziel: `192.168.0.25:/infra01/bytestash-backups` (Retention 7)
 - NAS vorher: `mkdir -p /var/nfs/shared/infra01/bytestash-backups`
 
 Manuell:

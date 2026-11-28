@@ -67,7 +67,7 @@ Nur Mitglieder von `gatus_admins` bekommen ein Token. Die Gruppe `gatus_users` i
 | Schicht | Was |
 |---------|-----|
 | Longhorn | `ScheduledBackup` `gatus-snapshot`, alle 6 Stunden |
-| NFS | CronJob `gatus-backup-cron`, 01:00 UTC, Retention 7, Pfad `/var/nfs/shared/infra01/gatus-backups` |
+| NFS | CronJob `gatus-backup-cron`, 01:00 UTC, Retention 7, Mount `192.168.0.25:/infra01/gatus-backups` (`vers=4.1`) |
 
 Manuell:
 

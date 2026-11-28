@@ -1,5 +1,7 @@
 # Changelog — Buch Paperless
 
+- 2026-11-28: Backup-PVC Mount → **NFSv4.1** (`vers=4.1`, `/infra01/paperless-backups`)
+
 ## [Unreleased]
 
 ### Changed

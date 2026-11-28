@@ -15,7 +15,7 @@ Hörbücher und Podcasts sollen auf nXk3 laufen (LAN-only), mit SSO über Authen
 - **Host:** `audiobookshelf.stadthagen.dev` → Traefik LB `192.168.0.215` (manueller Hetzner A; kein Terraform `dns_records`, kein pangolin-publish).
 - **TLS:** Certificate `audiobookshelf-tls`, Issuer `letsencrypt-prod`.
 - **Auth:** Authentik OIDC (slug `audiobookshelf`); OpenID wird in der Abs-UI konfiguriert (Callback `/auth/openid/callback`). Client-Secret via SecretSpec → Secret `audiobookshelf-oauth`. Gruppen `audiobookshelf_admins` / `audiobookshelf_users`.
-- **Storage (NFS `192.168.0.25`, nfsvers=3):**
+- **Storage (NFS `192.168.0.25`, vers=4.1, path `/infra01/audiobookshelf/...`):**
   - `…/audiobookshelf/{audiobooks,podcasts,metadata,config}` → Pod-Mounts
   - `…/audiobookshelf-backups` → Backup-Ziel
 - **Backup:** CronJob tar’t nur `/config` (+ Metadata-Index nach ADR-0015); Libraries bleiben auf NFS und werden nicht täglich voll gesichert. Retention 7; Restore via ConfigMap `audiobookshelf-restore`.

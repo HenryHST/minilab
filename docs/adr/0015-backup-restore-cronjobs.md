@@ -10,7 +10,7 @@ Longhorn-Volume-Backups decken nicht alle App-Semantiken ab (SQLite-Dateien, `pg
 
 ## Entscheidung
 
-- Tägliche **CronJobs** sichern App-Daten auf NFS `192.168.0.25:/var/nfs/shared/infra01/<app>-backups` (Retention typisch 7).
+- Tägliche **CronJobs** sichern App-Daten auf NFS `192.168.0.25:/infra01/<app>-backups` (NFSv4.1) (Retention typisch 7).
 - Muster: oft `kubectl exec` + `tar` bzw. `pg_dump` in Job-Pods.
 - **Bootstrap-Restore** über ConfigMap (`*-restore`: `enabled` / optional `force`) und PostSync-Job; nach erfolgreichem Restore sofort `enabled=false` committen.
 - Secrets weiterhin über SecretSpecs wiederherstellen (gleiche Crypto-Keys wo nötig, z. B. Termix).
@@ -51,7 +51,7 @@ Details in den App-READMEs / Root-README / BookStack `minilab/05-backup-restore`
 
 ## Konsequenzen
 
-- NAS-Ordner müssen existieren; NFSv3-Kompatibilität beachten.
+- NAS-Ordner müssen existieren; NFSv4.1 (`vers=4.1`, Client-Pfad `/infra01/<app>-backups`; NAS-Hostpfad weiterhin `/var/nfs/shared/infra01/...`).
 - Restore ist bewusst manuell getoggelt (kein stilles Überschreiben).
 - Authentik: Branding-Media-Sync (NFS → `/media/public/branding`) bleibt separat; Backup deckt zusätzlich Uploads/Icons auf der Media-PVC ab. Secrets nicht im Archive. Dual-Ziel NFS+S3; Wartungsfenster mit HPA-Pause falls HPA aktiv ([upstream HPA](https://docs.goauthentik.io/sys-mgmt/ops/autoscaling/hpa/)). MFA: Full-Restore + `scripts/restore-user-mfa.sh`; `AUTHENTIK_SECRET_KEY` muss zum Backup passen.
 - Ergänzt, ersetzt aber nicht Longhorn-Backup-Target ([ADR-0009](0009-longhorn-nfs-backups.md)).

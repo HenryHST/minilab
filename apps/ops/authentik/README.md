@@ -75,7 +75,7 @@ After changing `values.yaml`, re-render `helm-manifest.yaml` (see Helm below) an
 
 ## Brand media (logos / background)
 
-NFS source: `192.168.0.25:/var/nfs/shared/infra01/media/public/branding/` → PVC `authentik-media` at `/media/public/branding/`.
+NFS source: `192.168.0.25:/infra01/media/public/branding/` → PVC `authentik-media` at `/media/public/branding/`.
 
 - **PostSync Job** `authentik-media-sync-bootstrap` — runs once after each successful Argo sync.
 - **CronJob** `authentik-media-sync` — every 6h thereafter.

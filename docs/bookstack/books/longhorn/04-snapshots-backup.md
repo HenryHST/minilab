@@ -14,7 +14,7 @@ Drei Kopien, drei verschiedene Wege. Sie ersetzen sich nicht.
 | Beispiel | Termix `ScheduledBackup` `termix-snapshot` | Backup-Target in den Longhorn-Settings | `termix-backup-cron` nach `termix-backups` |
 | Restore | neuer Cluster oder PVC aus dem Snapshot | Longhorn-Restore aus dem Backup-Target | SQL oder das Restore-Job der App |
 
-Aktuelles Backup-Target: **RustFS S3** auf `pi7cl` (siehe Kapitel **RustFS Backup Store** / ADR-0036). Rollback NFS (NFSv3): `nfs://192.168.0.25:/var/nfs/shared/infra01/longhorn-backups?nfsOptions=nfsvers=3,nolock`.
+Aktuelles Backup-Target: **RustFS S3** auf `pi7cl` (siehe Kapitel **RustFS Backup Store** / ADR-0036). Rollback NFS (NFSv4.1): `nfs://192.168.0.25:/infra01/longhorn-backups?nfsOptions=vers=4.1`.
 
 ## Snapshot-Controller
 

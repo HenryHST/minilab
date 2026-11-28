@@ -27,14 +27,14 @@ Infra_LAB-Querverweis (hostPath-Prereq): Buch **Infra_LAB** → Kapitel **Paperl
 
 | Ebene | Ressource | Inhalt | Ziel | RPO / Zweck |
 |-------|-----------|--------|------|-------------|
-| **App-Exporter** | CronJob `paperless-backup-cron` | `document_exporter -z` → ZIP (Docs, Thumbnails, Manifest/DB-Inhalt) | NFS `192.168.0.25:/var/nfs/shared/infra01/paperless-backups` | ~24 h — Full-DR / Migration |
+| **App-Exporter** | CronJob `paperless-backup-cron` | `document_exporter -z` → ZIP (Docs, Thumbnails, Manifest/DB-Inhalt) | NFS `192.168.0.25:/infra01/paperless-backups` | ~24 h — Full-DR / Migration |
 | **CNPG Snapshot** | `ScheduledBackup paperless-pg-snapshot` | Longhorn VolumeSnapshot (online) | Cluster-Storage | ~6 h — schneller **DB-only**-Rollback |
 
 | | |
 |--|--|
 | Schedule Exporter | `0 5 * * *` UTC (≈ 06:00/07:00 CE(S)T) |
 | Retention NFS | letzte **7** `paperless-*.zip` (+ `.meta`) |
-| PVC Backup | `paperless-backups` (PV `paperless-backups-nfs`, NFSv3 + nolock) |
+| PVC Backup | `paperless-backups` (PV `paperless-backups-nfs`, NFSv4.1 (`vers=4.1`)) |
 | Export-Arbeitsfläche | PVC `paperless-export` → `/usr/src/paperless/export` (hostPath `/var/lib/paperless-export`) |
 | Image-Pin | `ghcr.io/paperless-ngx/paperless-ngx:3.4.1` — **Export und Import gleiche Version** |
 | Helper | `git.stadthagen.dev/ops/k8s-toolbox:1.0.2` |

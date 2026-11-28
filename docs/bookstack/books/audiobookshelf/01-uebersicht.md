@@ -1,6 +1,6 @@
 # Übersicht
 
-Audiobookshelf hostet Hörbücher und Podcasts auf nXk3 (LAN-only) mit Authentik-OIDC und NFS-Storage.
+Audiobookshelf hostet Hörbücher und Podcasts auf nXk3 (LAN-only) mit Authentik-OIDC und NFS-Storage (UniFi `192.168.0.25`, NFSv4.1 `vers=4.1`, Pfade unter `/infra01/audiobookshelf/...`).
 
 ```mermaid
 flowchart LR

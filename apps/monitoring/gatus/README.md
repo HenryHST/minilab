@@ -91,7 +91,7 @@ Meta-alerts: `GatusDeploymentUnavailable`, `GatusScrapeDown`, `GatusPostgresInst
 
 ## Backup / Restore
 
-- CronJob `gatus-backup-cron` (01:00 UTC): `pg_dump` → NFS `192.168.0.25:/var/nfs/shared/infra01/gatus-backups` (retention 7)
+- CronJob `gatus-backup-cron` (01:00 UTC): `pg_dump` → NFS `192.168.0.25:/infra01/gatus-backups` (retention 7)
 - Longhorn VolumeSnapshot `gatus-snapshot` every 6h
 - Manuell: `kubectl -n status create job --from=cronjob/gatus-backup-cron gatus-backup-manual`
 - Bootstrap: ConfigMap `gatus-restore` → `enabled=true` (+ `force=true` if tables exist) → Argo Sync → danach sofort `enabled=false` committen

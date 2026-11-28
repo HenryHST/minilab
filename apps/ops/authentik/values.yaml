@@ -67,8 +67,11 @@ global:
       persistentVolumeClaim:
         claimName: authentik-media
   volumeMounts:
+    # Authentik FileBackend requires /data or /data/media to be a mount (can_save_media).
+    # Legacy-only /media breaks admin uploads (missing capability can_save_media → HTTP 500).
+    # media-sync/backup CronJobs keep mounting the same PVC at /media in their own pods.
     - name: media
-      mountPath: /media
+      mountPath: /data/media
 
 server:
   # replicas omitted when autoscaling.enabled — HPA owns replica count
@@ -96,12 +99,12 @@ server:
   initContainers:
     - name: volume-permissions
       image: busybox:1.38
-      command: ["sh", "-c", "chown -R 1000:1000 /media"]
+      command: ["sh", "-c", "chown -R 1000:1000 /data/media"]
       securityContext:
         runAsUser: 0
       volumeMounts:
         - name: media
-          mountPath: /media
+          mountPath: /data/media
 
 worker:
   replicas: 2
@@ -118,12 +121,12 @@ worker:
   initContainers:
     - name: volume-permissions
       image: busybox:1.38
-      command: ["sh", "-c", "chown -R 1000:1000 /media"]
+      command: ["sh", "-c", "chown -R 1000:1000 /data/media"]
       securityContext:
         runAsUser: 0
       volumeMounts:
         - name: media
-          mountPath: /media
+          mountPath: /data/media
 
 # Postgres on CloudNativePG Cluster authentik-pg (Service authentik-pg-rw).
 postgresql:

@@ -59,6 +59,19 @@ persistence:
       size: 2Ti
       mountOptions:
         - vers=4.1
+  audiobooks:
+    enabled: true
+    name: silo-audiobooks
+    mountPath: /mnt/audiobooks
+    readOnly: true
+    nfs:
+      enabled: true
+      pvName: silo-audiobooks-nfs
+      server: 192.168.0.25
+      path: /infra01/audiobookshelf/audiobooks
+      size: 500Gi
+      mountOptions:
+        - vers=4.1
   transcode:
     emptyDir:
       sizeLimit: 20Gi
@@ -126,7 +139,44 @@ compatibility:
     enabled: false
 
 provisioning:
-  enabled: false
+  enabled: true
+  document:
+    apiVersion: 1
+    plugins:
+      "silo.audiobook-metadata":
+        catalog: silo
+        config:
+          sources:
+            audnexus: true
+            itunes: true
+            audiobookcovers: true
+            audible: false
+            storytel: false
+            bookbeat: false
+            audioteka: false
+            audimeta: false
+      "silo.auth.oidc":
+        catalog: silo
+        config:
+          connection:
+            issuer_url: https://idp.stadthagen.dev/application/o/silo/
+            client_id: silo
+            client_secret:
+              fromFile: /run/secrets/oidc_client_secret
+            request_groups_scope: true
+          access:
+            allowed_groups: silo_users
+            admin_groups: silo_admins
+          auth_binding:
+            capability_id: oidc
+            enabled: true
+            auto_provision: true
+            callback: stable
+  secretMounts:
+    - name: oidc
+      secretName: silo-oidc
+      mountPath: /run/secrets/oidc_client_secret
+      subPath: oidc_client_secret
 
 networkPolicy:
   enabled: true

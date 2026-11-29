@@ -8,12 +8,12 @@ Self-hosted media streaming ([Silo-Server/silo-server](https://github.com/Silo-S
 | Abs compat (Beta) | https://silo-abs.stadthagen.dev |
 | Namespace | `silo` |
 | Image | omnibus `ghcr.io/silo-server/silo-server:build-3157` (bundled PostgreSQL + Redis) |
-| Auth | local admin only (Authentik OIDC later via `provisioning`) |
+| Auth | local Owner (Break-Glass) + Authentik OIDC (`silo.auth.oidc`) |
 | PSA | no `NET_ADMIN`; `SILO_NET_TCP_CONGESTION=off` |
 
 Argo ApplicationSet `dev` syncs this directory as plain YAML. The chart is rendered into committed [`helm-manifest.yaml`](helm-manifest.yaml) (same pattern as [`kubeconfig-user`](../../ops/kubeconfig-user)).
 
-Upstream env reference: [`.env.example`](https://github.com/Silo-Server/silo-server/blob/main/.env.example).
+Upstream env reference: [`.env.example`](https://github.com/Silo-Server/silo-server/blob/main/.env.example). Provisioning: [provision-plugins](https://siloserver.org/docs/provision-plugins).
 
 ## Regenerate manifest
 
@@ -30,18 +30,21 @@ Commit `helm-manifest.yaml` after value changes.
 | Mount | Backend | Path / claim |
 |-------|---------|--------------|
 | `/config` | Longhorn RWO 20Gi | `silo-config` (DB, Redis data, artwork) |
-| `/mnt/media` | NFS RO | `192.168.0.25:/Medien` (host export `/var/nfs/shared/Medien`) → PVC `silo-media` |
+| `/mnt/media` | NFS RO | `192.168.0.25:/Medien` → PVC `silo-media` |
+| `/mnt/audiobooks` | NFS RO | `192.168.0.25:/infra01/audiobookshelf/audiobooks` → PVC `silo-audiobooks` (same tree as Abs) |
 | `/tmp/silo-transcode` | emptyDir (20Gi limit) | scratch; not persisted |
 | `/tmp/silo-download-artifacts` | emptyDir (5Gi limit) | ephemeral |
 
 ## Secrets (Infra_LAB)
 
-Before first Argo sync (and after enabling SMTP):
+Before first Argo sync (and after enabling SMTP/OIDC):
 
 ```sh
-openssl rand -base64 48   # back this up separately from DB dumps
+openssl rand -base64 48   # SILO_SECRET_KEY — back up separately from DB dumps
 secretspec set SILO_SECRET_KEY --profile cluster --provider cluster_age
-# AUTHENTIK_EMAIL_PASSWORD already set for Lab mailer → maps to silo-smtp
+openssl rand -base64 32   # same value → SecretSpec + terraform/authentik/dev.secrets.tfvars
+secretspec set SILO_OAUTH_CLIENT_SECRET --profile cluster --provider cluster_age
+# AUTHENTIK_EMAIL_PASSWORD already set → silo-smtp
 # from ansible/playbooks/talos (or k3s_cluster):
 ansible-playbook site.yaml --tags secrets
 ```
@@ -49,28 +52,38 @@ ansible-playbook site.yaml --tags secrets
 | Secret | Key | Source |
 |--------|-----|--------|
 | `silo-app` | `SECRET_KEY` | `SILO_SECRET_KEY` |
-| `silo-smtp` | `password` | `AUTHENTIK_EMAIL_PASSWORD` (shared BookStack/Paperless mailer) |
+| `silo-smtp` | `password` | `AUTHENTIK_EMAIL_PASSWORD` |
+| `silo-oidc` | `oidc_client_secret` | `SILO_OAUTH_CLIENT_SECRET` (= `silo_oauth_client_secret` in Authentik tfvars) |
 
-**Losing `SECRET_KEY` makes the database unrecoverable** (encrypted settings cannot be decrypted).
+**Losing `SECRET_KEY` makes the database unrecoverable.**
+
+## Provisioned plugins (Lab)
+
+`provisioning.enabled: true` mounts ConfigMap `silo-deployment` as `SILO_CONFIG_FILE`:
+
+| Plugin | Notes |
+|--------|--------|
+| `silo.audiobook-metadata` | Sources: Audnexus, **Apple Books** (`itunes`), AudiobookCovers |
+| `silo.auth.oidc` | Authentik issuer `…/application/o/silo/`; groups `silo_users` / `silo_admins` |
+
+### OIDC setup order
+
+1. Pin `silo_oauth_client_secret` + SecretSpec `SILO_OAUTH_CLIENT_SECRET` → `--tags secrets`.
+2. Authentik tofu apply (`silo_install_provider = true`) — Redirect `https://silo.stadthagen.dev/api/v2/auth/oauth/callback`.
+3. Argo sync Silo (needs Secret `silo-oidc` present or pod stays CreateContainerConfigError).
+4. Create **local Owner** in Silo UI first, then use Authentik sign-in.
+
+### Audiobook library (Abs share)
+
+1. After sync, Admin → Libraries → Add → **Audiobooks**, path `/mnt/audiobooks`.
+2. Add **Audiobook Metadata** to the library provider list; scan.
+3. Abs keeps writing the same NFS tree; Silo mounts RO (no Abs DB import).
 
 ## Lab features
 
-- **Metrics**: `SILO_METRICS_LISTEN=0.0.0.0:9091`, Service port `metrics`, ServiceMonitor (`release: kube-prometheus-stack`). Not on the Gateway.
-- **SMTP**: `mail.henrystadthagen.de:465` / `tls` / `auto@henrystadthagen.de` via Secret `silo-smtp`.
-- **Audiobookshelf compat (Beta)**: `SILO_AUDIOBOOKSHELF_ENABLED=true`, hostname `silo-abs.stadthagen.dev` → Service `:13378`. This is **not** a replacement for [`audiobookshelf.stadthagen.dev`](../audiobookshelf). After deploy, set the public Abs address in **Admin → Integrations → Compatibility** to `https://silo-abs.stadthagen.dev`.
-
-## Optional provisioning
-
-Set `provisioning.enabled: true` in `values.yaml` to mount a deployment document as `SILO_CONFIG_FILE` (plugins / OIDC). Chart defaults leave it off. See [provision-plugins](https://siloserver.org/docs/provision-plugins).
-
-## Onboarding
-
-1. Open https://silo.stadthagen.dev and create the admin account.
-2. Public URL is already `SILO_PUBLIC_URL=https://silo.stadthagen.dev`.
-3. Add libraries under `/mnt/media/...` (e.g. `/mnt/media/Filme`).
-4. If scans fail with permission errors, adjust `puid`/`pgid` (default `1000`) and re-render.
-5. NFS export `/var/nfs/shared/Medien` on `192.168.0.25` must allow all Talos node IPs (`.41`–`.49`).
-6. For Abs apps: set Compatibility address to `https://silo-abs.stadthagen.dev` (Silo credentials; profile PIN warning in upstream docs).
+- **Metrics**: `SILO_METRICS_LISTEN=0.0.0.0:9091` + ServiceMonitor (`release: kube-prometheus-stack`).
+- **SMTP**: `mail.henrystadthagen.de:465` / `tls` / `auto@henrystadthagen.de` via `silo-smtp`.
+- **Abs compat (Beta)**: `silo-abs.stadthagen.dev` → `:13378` (Abs *clients* → Silo; not a replacement for [`audiobookshelf.stadthagen.dev`](../audiobookshelf)). Set Admin → Integrations → Compatibility address to `https://silo-abs.stadthagen.dev`.
 
 ## Gateway / DNS
 
@@ -79,20 +92,19 @@ Set `provisioning.enabled: true` in `values.yaml` to mount a deployment document
 | `https-silo` | `silo.stadthagen.dev` | `silo-tls` | `:8080` |
 | `https-silo-abs` | `silo-abs.stadthagen.dev` | `silo-abs-tls` | `:13378` |
 
-Listeners live in [`apps/infra/gateway/gateway.yaml`](../../infra/gateway/gateway.yaml). UniFi DNS: Infra_LAB `terraform/unifi` (`silo`, `silo-abs`).
+Listeners: [`apps/infra/gateway/gateway.yaml`](../../infra/gateway/gateway.yaml). UniFi DNS: Infra_LAB `terraform/unifi`.
 
 ## Smoke checklist (after Argo sync)
 
 1. Pod `silo` Ready; `GET /api/v1/ready` → 200
 2. HTTPS https://silo.stadthagen.dev reachable
-3. Secret `silo-smtp` present; pod has `SILO_SMTP_*` env (optional invite mail)
-4. Metrics: Service port 9091 / Prometheus target via ServiceMonitor
-5. Abs: https://silo-abs.stadthagen.dev TLS ok; Admin Compatibility address set
-6. PSA: no `NET_ADMIN` / no Restart-Loop
+3. Secrets `silo-smtp` / `silo-oidc` present; ConfigMap `silo-deployment` mounted
+4. PVC `silo-audiobooks` Bound; path `/mnt/audiobooks` readable in pod
+5. Plugins installed (Admin → Integrations → Plugins)
+6. Metrics / Abs-compat TLS as before
 
 ## Out of scope (for now)
 
-- Authentik OIDC plugin (Chart hook via `provisioning` ready)
 - Hardware transcoding (VA-API / NVIDIA)
 - Jellyfin compatibility hostname
 - Meilisearch / remote transcode nodes

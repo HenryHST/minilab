@@ -95,6 +95,20 @@ persistence:
       size: 2Ti
       mountOptions:
         - vers=4.1
+  # Optional: same NFS tree as Audiobookshelf audiobooks (RO share)
+  audiobooks:
+    enabled: false
+    name: silo-audiobooks
+    mountPath: /mnt/audiobooks
+    readOnly: true
+    nfs:
+      enabled: false
+      pvName: silo-audiobooks-nfs
+      server: ""
+      path: /infra01/audiobookshelf/audiobooks
+      size: 500Gi
+      mountOptions:
+        - vers=4.1
   transcode:
     emptyDir:
       sizeLimit: 20Gi

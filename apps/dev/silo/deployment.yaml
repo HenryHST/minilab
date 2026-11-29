@@ -25,10 +25,7 @@ spec:
         - name: silo
           image: ghcr.io/silo-server/silo-server:build-3157
           imagePullPolicy: IfNotPresent
-          securityContext:
-            capabilities:
-              add:
-                - NET_ADMIN
+          # NET_ADMIN (Compose default for BBR) violates PSA baseline — keep congestion off.
           ports:
             - name: http
               containerPort: 8080
@@ -56,8 +53,14 @@ spec:
               value: "true"
             - name: ENABLE_MEILISEARCH
               value: "false"
+            - name: SILO_NET_TCP_CONGESTION
+              value: "off"
             - name: SILO_PUBLIC_URL
               value: https://silo.stadthagen.dev
+            # #region agent log
+            - name: DEBUG_SESSION_ID
+              value: "35f5f4"
+            # #endregion
             - name: SECRET_KEY
               valueFrom:
                 secretKeyRef:

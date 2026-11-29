@@ -5,6 +5,7 @@ Self-hosted media streaming ([Silo-Server/silo-server](https://github.com/Silo-S
 - URL: https://silo.stadthagen.dev
 - Image: omnibus (`ghcr.io/silo-server/silo-server`) — bundled PostgreSQL + Redis
 - Auth: local admin only (Authentik OIDC later)
+- PSA: no `NET_ADMIN` (baseline); `SILO_NET_TCP_CONGESTION=off` instead of Compose BBR
 
 ## Storage
 

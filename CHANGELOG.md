@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-29
+
+Begleit-Release Plattform: [Infra_LAB v2.1.0](https://github.com/HenryHST/Infra_LAB/releases/tag/v2.1.0).
+
+### Changed
+
+- **cert-manager** — Helm Pin **v1.21.3** (`applicationset-ops`); Values ohne entfernte Prometheus-`targetPort`/`path`-Keys (1.20→1.21).
+- **Vaultwarden** — Image **1.37.5** (Security); Chart-README/Tests auf AppVersion 1.37.5 ausgerichtet.
+- **Argo CD Kompat** — Server-Pin v3.6.3 / Chart 10.20.0 in Infra_LAB; Helm `releaseName` literal (Preflight Applications).
+
 ## [1.0.0] - 2026-11-06
 
 **Major:** GitOps-Edge auf **Cilium Gateway API** (Traefik Hard-Cutover). Alle App-Routen als `HTTPRoute`; zentral `apps/infra/gateway` (VIP `.215`). Begleit-Release Plattform: [Infra_LAB v2.0.0](https://github.com/HenryHST/Infra_LAB/releases/tag/v2.0.0). PRs #179–#184.

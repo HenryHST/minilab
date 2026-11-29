@@ -75,7 +75,7 @@ metadata:
     helm.sh/chart: unpoller-2.4.0
     app.kubernetes.io/name: unpoller
     app.kubernetes.io/instance: unpoller
-    app.kubernetes.io/version: "v5.9.5 "
+    app.kubernetes.io/version: "v5.9.5"
     app.kubernetes.io/managed-by: Helm
 spec:
   replicas: 1

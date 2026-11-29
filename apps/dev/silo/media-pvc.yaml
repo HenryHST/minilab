@@ -1,5 +1,6 @@
-# Media library on UniFi NAS (infra01). Share already exists — no NAS mkdir required.
-# Client path /infra01/Medien maps to host /var/nfs/shared/infra01/Medien.
+# Media library: dedicated NAS export (not under infra01).
+# showmount: /var/nfs/shared/Medien — NFS clients must include all Talos node IPs
+# (currently missing .44/.45/.47; pod landed on talos-w01=.44).
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -15,7 +16,7 @@ spec:
     - vers=4.1
   nfs:
     server: 192.168.0.25
-    path: /infra01/Medien
+    path: /var/nfs/shared/Medien
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

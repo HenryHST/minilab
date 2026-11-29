@@ -12,7 +12,7 @@ Self-hosted media streaming ([Silo-Server/silo-server](https://github.com/Silo-S
 | Mount | Backend | Path / claim |
 |-------|---------|--------------|
 | `/config` | Longhorn RWO 20Gi | `silo-config` (DB, Redis data, artwork) |
-| `/mnt/media` | NFS RO | `192.168.0.25:/infra01/Medien` → PVC `silo-media` |
+| `/mnt/media` | NFS RO | `192.168.0.25:/var/nfs/shared/Medien` → PVC `silo-media` |
 | `/tmp/silo-transcode` | Longhorn RWO 50Gi | `silo-transcode` |
 | `/tmp/silo-download-artifacts` | emptyDir | ephemeral |
 
@@ -36,6 +36,7 @@ Creates Secret `silo-app` / key `SECRET_KEY` in namespace `silo`.
 2. Set public URL if needed (already `SILO_PUBLIC_URL=https://silo.stadthagen.dev`).
 3. Add libraries with container paths under `/mnt/media/...` (e.g. `/mnt/media/Filme`).
 4. If scans fail with permission errors, adjust `PUID`/`PGID` (default `1000`) so the process can read the NFS share.
+5. NFS export `/var/nfs/shared/Medien` on `192.168.0.25` must allow all Talos node IPs (`.41`–`.49`). Missing clients cause `FailedMount` / permission errors.
 
 ## Gateway / DNS
 

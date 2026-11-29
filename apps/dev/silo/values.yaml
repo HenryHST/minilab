@@ -87,17 +87,9 @@ persistence:
         - vers=4.1
   movies:
     enabled: true
-    name: silo-movies
     mountPath: /mnt/movies
     readOnly: true
-    nfs:
-      enabled: true
-      pvName: silo-movies-nfs
-      server: 192.168.0.25
-      path: /Medien/Movie
-      size: 2Ti
-      mountOptions:
-        - vers=4.1
+    subPath: Movie
   transcode:
     emptyDir:
       sizeLimit: 20Gi

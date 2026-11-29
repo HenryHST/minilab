@@ -123,20 +123,13 @@ persistence:
       size: 500Gi
       mountOptions:
         - vers=4.1
-  # Optional: Medien/Movie subtree (RO share)
+  # Optional: Medien/Movie as /mnt/movies via subPath of persistence.media
+  # (nested NFS path /Medien/Movie is not a reliable export mount alongside /Medien)
   movies:
     enabled: false
-    name: silo-movies
     mountPath: /mnt/movies
     readOnly: true
-    nfs:
-      enabled: false
-      pvName: silo-movies-nfs
-      server: ""
-      path: /Medien/Movie
-      size: 2Ti
-      mountOptions:
-        - vers=4.1
+    subPath: Movie
   transcode:
     emptyDir:
       sizeLimit: 20Gi

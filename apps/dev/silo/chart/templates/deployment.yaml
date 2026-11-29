@@ -178,9 +178,10 @@ spec:
               mountPath: {{ .Values.persistence.podcasts.mountPath }}
               readOnly: {{ .Values.persistence.podcasts.readOnly }}
             {{- end }}
-            {{- if .Values.persistence.movies.enabled }}
-            - name: movies
+            {{- if and .Values.persistence.movies.enabled .Values.persistence.media.enabled }}
+            - name: media
               mountPath: {{ .Values.persistence.movies.mountPath }}
+              subPath: {{ required "persistence.movies.subPath is required" .Values.persistence.movies.subPath }}
               readOnly: {{ .Values.persistence.movies.readOnly }}
             {{- end }}
             - name: transcode
@@ -223,11 +224,6 @@ spec:
         - name: podcasts
           persistentVolumeClaim:
             claimName: {{ .Values.persistence.podcasts.name }}
-        {{- end }}
-        {{- if .Values.persistence.movies.enabled }}
-        - name: movies
-          persistentVolumeClaim:
-            claimName: {{ .Values.persistence.movies.name }}
         {{- end }}
         - name: transcode
           emptyDir:

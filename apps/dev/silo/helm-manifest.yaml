@@ -149,32 +149,6 @@ spec:
     path: /Medien
 
 ---
-# Source: silo/templates/movies-pv.yaml
-apiVersion: v1
-kind: PersistentVolume
-metadata:
-  name: silo-movies-nfs
-  labels:
-    helm.sh/chart: silo-0.1.0
-    app.kubernetes.io/name: silo
-    app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
-    app.kubernetes.io/managed-by: Helm
-    app: silo
-spec:
-  capacity:
-    storage: 2Ti
-  accessModes:
-    - ReadWriteMany
-  persistentVolumeReclaimPolicy: Retain
-  storageClassName: ""
-  mountOptions:
-    - vers=4.1
-  nfs:
-    server: 192.168.0.25
-    path: /Medien/Movie
-
----
 # Source: silo/templates/podcasts-pv.yaml
 apiVersion: v1
 kind: PersistentVolume
@@ -242,29 +216,6 @@ spec:
     - ReadWriteMany
   storageClassName: ""
   volumeName: silo-media-nfs
-  resources:
-    requests:
-      storage: 2Ti
-
----
-# Source: silo/templates/movies-pv.yaml
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: silo-movies
-  namespace: silo
-  labels:
-    helm.sh/chart: silo-0.1.0
-    app.kubernetes.io/name: silo
-    app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
-    app.kubernetes.io/managed-by: Helm
-    app: silo
-spec:
-  accessModes:
-    - ReadWriteMany
-  storageClassName: ""
-  volumeName: silo-movies-nfs
   resources:
     requests:
       storage: 2Ti
@@ -490,8 +441,9 @@ spec:
             - name: podcasts
               mountPath: /mnt/podcast
               readOnly: true
-            - name: movies
+            - name: media
               mountPath: /mnt/movies
+              subPath: Movie
               readOnly: true
             - name: transcode
               mountPath: /tmp/silo-transcode
@@ -517,9 +469,6 @@ spec:
         - name: podcasts
           persistentVolumeClaim:
             claimName: silo-podcasts
-        - name: movies
-          persistentVolumeClaim:
-            claimName: silo-movies
         - name: transcode
           emptyDir:
             sizeLimit: 20Gi

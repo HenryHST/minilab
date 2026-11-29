@@ -1,0 +1,38 @@
+{{- if and .Values.persistence.movies.enabled .Values.persistence.movies.nfs.enabled }}
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ .Values.persistence.movies.nfs.pvName }}
+  labels:
+    {{- include "silo.labels" . | nindent 4 }}
+spec:
+  capacity:
+    storage: {{ .Values.persistence.movies.nfs.size }}
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  {{- with .Values.persistence.movies.nfs.mountOptions }}
+  mountOptions:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  nfs:
+    server: {{ required "persistence.movies.nfs.server is required" .Values.persistence.movies.nfs.server }}
+    path: {{ .Values.persistence.movies.nfs.path }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.persistence.movies.name }}
+  namespace: {{ include "silo.namespace" . }}
+  labels:
+    {{- include "silo.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: {{ .Values.persistence.movies.nfs.pvName }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.movies.nfs.size }}
+{{- end }}

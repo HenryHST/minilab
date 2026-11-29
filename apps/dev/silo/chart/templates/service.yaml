@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "silo.fullname" . }}
+  namespace: {{ include "silo.namespace" . }}
+  labels:
+    {{- include "silo.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "silo.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.ports.http }}
+      targetPort: http
+      protocol: TCP
+    - name: jellyfin
+      port: {{ .Values.ports.jellyfin }}
+      targetPort: jellyfin
+      protocol: TCP
+    - name: abs
+      port: {{ .Values.ports.abs }}
+      targetPort: abs
+      protocol: TCP
+    {{- if .Values.metrics.enabled }}
+    - name: metrics
+      port: {{ .Values.metrics.port }}
+      targetPort: metrics
+      protocol: TCP
+    {{- end }}

@@ -1,0 +1,225 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "silo.fullname" . }}
+  namespace: {{ include "silo.namespace" . }}
+  labels:
+    {{- include "silo.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  strategy:
+    type: {{ .Values.strategy.type }}
+  selector:
+    matchLabels:
+      {{- include "silo.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "silo.selectorLabels" . | nindent 8 }}
+    spec:
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: silo
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.ports.http }}
+              protocol: TCP
+            - name: jellyfin
+              containerPort: {{ .Values.ports.jellyfin }}
+              protocol: TCP
+            - name: abs
+              containerPort: {{ .Values.ports.abs }}
+              protocol: TCP
+            {{- if .Values.metrics.enabled }}
+            - name: metrics
+              containerPort: {{ .Values.metrics.port }}
+              protocol: TCP
+            {{- end }}
+          env:
+            - name: PORT
+              value: {{ .Values.ports.http | quote }}
+            - name: JF_PORT
+              value: {{ .Values.ports.jellyfin | quote }}
+            - name: ABS_PORT
+              value: {{ .Values.ports.abs | quote }}
+            - name: PUID
+              value: {{ .Values.puid | quote }}
+            - name: PGID
+              value: {{ .Values.pgid | quote }}
+            - name: TZ
+              value: {{ .Values.timezone | quote }}
+            - name: ENABLE_REDIS
+              value: {{ .Values.redis.enabled | quote }}
+            - name: ENABLE_MEILISEARCH
+              value: {{ .Values.meilisearch.enabled | quote }}
+            - name: SILO_NET_TCP_CONGESTION
+              value: {{ .Values.network.tcpCongestion | quote }}
+            - name: SILO_NET_TCP_SEND_BUFFER
+              value: {{ .Values.network.tcpSendBuffer | quote }}
+            {{- if .Values.server.name }}
+            - name: SILO_SERVER_NAME
+              value: {{ .Values.server.name | quote }}
+            {{- end }}
+            {{- if .Values.server.publicUrl }}
+            - name: SILO_PUBLIC_URL
+              value: {{ .Values.server.publicUrl | quote }}
+            {{- end }}
+            {{- if .Values.server.localUrl }}
+            - name: SILO_LOCAL_URL
+              value: {{ .Values.server.localUrl | quote }}
+            {{- end }}
+            {{- if .Values.server.trustedProxies }}
+            - name: SILO_TRUSTED_PROXIES
+              value: {{ .Values.server.trustedProxies | quote }}
+            {{- end }}
+            {{- if ne (.Values.server.signupEnabled | toString) "" }}
+            - name: SILO_SIGNUP_ENABLED
+              value: {{ .Values.server.signupEnabled | quote }}
+            {{- end }}
+            {{- if ne (.Values.server.lanDiscovery | toString) "" }}
+            - name: SILO_LAN_DISCOVERY
+              value: {{ .Values.server.lanDiscovery | quote }}
+            {{- end }}
+            {{- if .Values.metrics.enabled }}
+            - name: SILO_METRICS_LISTEN
+              value: {{ .Values.metrics.listen | quote }}
+            {{- end }}
+            {{- if .Values.smtp.enabled }}
+            - name: SILO_SMTP_ENABLED
+              value: "true"
+            - name: SILO_SMTP_HOST
+              value: {{ .Values.smtp.host | quote }}
+            - name: SILO_SMTP_PORT
+              value: {{ .Values.smtp.port | quote }}
+            - name: SILO_SMTP_SECURITY
+              value: {{ .Values.smtp.security | quote }}
+            - name: SILO_SMTP_USER
+              value: {{ .Values.smtp.user | quote }}
+            - name: SILO_SMTP_FROM_ADDRESS
+              value: {{ .Values.smtp.fromAddress | quote }}
+            - name: SILO_SMTP_FROM_NAME
+              value: {{ .Values.smtp.fromName | quote }}
+            - name: SILO_SMTP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.smtp.existingSecret }}
+                  key: {{ .Values.smtp.existingSecretKey }}
+            {{- end }}
+            {{- if .Values.compatibility.audiobookshelf.enabled }}
+            - name: SILO_AUDIOBOOKSHELF_ENABLED
+              value: "true"
+            {{- end }}
+            {{- if .Values.compatibility.jellyfin.enabled }}
+            - name: SILO_JELLYFIN_ENABLED
+              value: "true"
+            {{- if .Values.compatibility.jellyfin.publicUrl }}
+            - name: SILO_JELLYFIN_PUBLIC_URL
+              value: {{ .Values.compatibility.jellyfin.publicUrl | quote }}
+            {{- end }}
+            {{- if .Values.compatibility.jellyfin.serverName }}
+            - name: SILO_JELLYFIN_SERVER_NAME
+              value: {{ .Values.compatibility.jellyfin.serverName | quote }}
+            {{- end }}
+            {{- end }}
+            {{- if .Values.provisioning.enabled }}
+            - name: SILO_CONFIG_FILE
+              value: {{ printf "%s/%s" .Values.provisioning.mountPath .Values.provisioning.fileName | quote }}
+            {{- end }}
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secret.name }}
+                  key: {{ .Values.secret.key }}
+            {{- range $k, $v := .Values.extraEnv }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+          {{- with .Values.extraEnvFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.probes.readiness.path }}
+              port: http
+            initialDelaySeconds: {{ .Values.probes.readiness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+            failureThreshold: {{ .Values.probes.readiness.failureThreshold }}
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.probes.liveness.path }}
+              port: http
+            initialDelaySeconds: {{ .Values.probes.liveness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.probes.liveness.periodSeconds }}
+            failureThreshold: {{ .Values.probes.liveness.failureThreshold }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            {{- if .Values.persistence.config.enabled }}
+            - name: config
+              mountPath: /config
+            {{- end }}
+            {{- if .Values.persistence.media.enabled }}
+            - name: media
+              mountPath: {{ .Values.persistence.media.mountPath }}
+              readOnly: {{ .Values.persistence.media.readOnly }}
+            {{- end }}
+            - name: transcode
+              mountPath: {{ .Values.persistence.transcode.mountPath }}
+            - name: download-artifacts
+              mountPath: {{ .Values.persistence.downloadArtifacts.mountPath }}
+            {{- if .Values.provisioning.enabled }}
+            - name: provisioning
+              mountPath: {{ .Values.provisioning.mountPath }}
+              readOnly: true
+            {{- end }}
+            {{- range .Values.provisioning.secretMounts }}
+            - name: {{ .name }}
+              mountPath: {{ .mountPath }}
+              {{- if .subPath }}
+              subPath: {{ .subPath }}
+              {{- end }}
+              readOnly: true
+            {{- end }}
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+      volumes:
+        {{- if .Values.persistence.config.enabled }}
+        - name: config
+          persistentVolumeClaim:
+            claimName: {{ .Values.persistence.config.name }}
+        {{- end }}
+        {{- if .Values.persistence.media.enabled }}
+        - name: media
+          persistentVolumeClaim:
+            claimName: {{ .Values.persistence.media.name }}
+        {{- end }}
+        - name: transcode
+          emptyDir:
+            sizeLimit: {{ .Values.persistence.transcode.emptyDir.sizeLimit }}
+        - name: download-artifacts
+          emptyDir:
+            sizeLimit: {{ .Values.persistence.downloadArtifacts.emptyDir.sizeLimit }}
+        {{- if .Values.provisioning.enabled }}
+        - name: provisioning
+          configMap:
+            name: {{ .Values.provisioning.configMapName }}
+        {{- end }}
+        {{- range .Values.provisioning.secretMounts }}
+        - name: {{ .name }}
+          secret:
+            secretName: {{ .secretName }}
+            {{- if .subPath }}
+            items:
+              - key: {{ .subPath }}
+                path: {{ .subPath }}
+            {{- end }}
+        {{- end }}
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}

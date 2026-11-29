@@ -1,0 +1,201 @@
+# Chart defaults — site overrides: ../values.yaml
+# Upstream env reference: https://github.com/Silo-Server/silo-server/blob/main/.env.example
+
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  repository: ghcr.io/silo-server/silo-server
+  tag: build-3157
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+# RWO Longhorn + omnibus single-writer — RollingUpdate cannot attach two pods.
+strategy:
+  type: Recreate
+
+terminationGracePeriodSeconds: 120
+
+puid: 1000
+pgid: 1000
+timezone: Europe/Berlin
+
+# Do not set securityContext.runAsUser — omnibus starts as root then drops to PUID.
+podSecurityContext:
+  fsGroup: 1000
+
+secret:
+  name: silo-app
+  key: SECRET_KEY
+
+server:
+  name: Silo
+  publicUrl: ""
+  # Comma-separated CIDRs for SILO_TRUSTED_PROXIES (behind Cilium Gateway)
+  trustedProxies: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+  signupEnabled: false
+  localUrl: ""
+  lanDiscovery: ""
+
+network:
+  # PSA baseline forbids NET_ADMIN — keep BBR off
+  tcpCongestion: "off"
+  tcpSendBuffer: "off"
+
+redis:
+  enabled: true
+
+meilisearch:
+  enabled: false
+
+ports:
+  http: 8080
+  jellyfin: 8096
+  abs: 13378
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 1Gi
+  limits:
+    memory: 4Gi
+
+probes:
+  readiness:
+    path: /api/v1/ready
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    failureThreshold: 30
+  liveness:
+    path: /api/v1/ready
+    initialDelaySeconds: 120
+    periodSeconds: 30
+    failureThreshold: 6
+
+persistence:
+  config:
+    enabled: true
+    name: silo-config
+    storageClassName: longhorn
+    size: 20Gi
+    accessModes:
+      - ReadWriteOnce
+    annotations:
+      longhorn.io/number-of-replicas: "1"
+  media:
+    enabled: true
+    name: silo-media
+    mountPath: /mnt/media
+    readOnly: true
+    nfs:
+      enabled: true
+      pvName: silo-media-nfs
+      server: ""
+      path: /Medien
+      size: 2Ti
+      mountOptions:
+        - vers=4.1
+  transcode:
+    emptyDir:
+      sizeLimit: 20Gi
+    mountPath: /tmp/silo-transcode
+  downloadArtifacts:
+    emptyDir:
+      sizeLimit: 5Gi
+    mountPath: /tmp/silo-download-artifacts
+
+gateway:
+  name: nxk3
+  namespace: gateway-system
+  certificate:
+    enabled: true
+    name: silo-stadthagen-dev
+    secretName: silo-tls
+    issuerRef:
+      name: letsencrypt-prod
+      kind: ClusterIssuer
+    dnsNames: []
+  httpRoute:
+    enabled: true
+    name: silo
+    sectionName: https-silo
+    hostname: ""
+    port: 8080
+  # Audiobookshelf compatibility endpoint (separate hostname → :13378)
+  abs:
+    enabled: false
+    certificate:
+      name: silo-abs-stadthagen-dev
+      secretName: silo-abs-tls
+      dnsNames: []
+    httpRoute:
+      name: silo-abs
+      sectionName: https-silo-abs
+      hostname: ""
+      port: 13378
+
+metrics:
+  enabled: false
+  listen: "0.0.0.0:9091"
+  port: 9091
+  path: /metrics
+  serviceMonitor:
+    enabled: false
+    interval: 60s
+    labels:
+      release: kube-prometheus-stack
+
+smtp:
+  enabled: false
+  host: ""
+  port: "465"
+  security: tls
+  user: ""
+  fromAddress: ""
+  fromName: Silo
+  existingSecret: silo-smtp
+  existingSecretKey: password
+
+compatibility:
+  audiobookshelf:
+    enabled: false
+  jellyfin:
+    enabled: false
+    publicUrl: ""
+    serverName: ""
+
+provisioning:
+  enabled: false
+  # Inline deployment document (apiVersion + plugins). Mounted as SILO_CONFIG_FILE.
+  document:
+    apiVersion: 1
+    plugins: {}
+  # Example OIDC (enable provisioning + secretMounts when ready):
+  # document:
+  #   apiVersion: 1
+  #   plugins:
+  #     oidc:
+  #       config:
+  #         issuer: https://idp.example.com/application/o/silo/
+  #         clientId: silo
+  #         clientSecret:
+  #           fromFile: /run/secrets/oidc_client_secret
+  secretMounts: []
+  # - name: oidc
+  #   secretName: silo-oidc
+  #   mountPath: /run/secrets/oidc_client_secret
+  #   subPath: oidc_client_secret
+  configMapName: silo-deployment
+  mountPath: /run/silo-config
+  fileName: deployment.yaml
+
+networkPolicy:
+  enabled: true
+  # Allow Prometheus scrape of metrics port from monitoring namespace
+  allowMonitoringScrape: true
+  monitoringNamespace: monitoring
+
+extraEnv: {}
+extraEnvFrom: []
+extraVolumeMounts: []
+extraVolumes: []

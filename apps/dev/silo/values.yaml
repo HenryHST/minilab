@@ -1,0 +1,134 @@
+# Site values for nXk3 — used by: helm template silo ./chart -f values.yaml -n silo
+
+image:
+  repository: ghcr.io/silo-server/silo-server
+  tag: build-3157
+  pullPolicy: IfNotPresent
+
+puid: 1000
+pgid: 1000
+timezone: Europe/Berlin
+
+secret:
+  name: silo-app
+  key: SECRET_KEY
+
+server:
+  name: Silo
+  publicUrl: https://silo.stadthagen.dev
+  trustedProxies: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+  signupEnabled: false
+
+network:
+  tcpCongestion: "off"
+  tcpSendBuffer: "off"
+
+redis:
+  enabled: true
+
+meilisearch:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 1Gi
+  limits:
+    memory: 4Gi
+
+persistence:
+  config:
+    enabled: true
+    name: silo-config
+    storageClassName: longhorn
+    size: 20Gi
+    accessModes:
+      - ReadWriteOnce
+    annotations:
+      longhorn.io/number-of-replicas: "1"
+  media:
+    enabled: true
+    name: silo-media
+    mountPath: /mnt/media
+    readOnly: true
+    nfs:
+      enabled: true
+      pvName: silo-media-nfs
+      server: 192.168.0.25
+      path: /Medien
+      size: 2Ti
+      mountOptions:
+        - vers=4.1
+  transcode:
+    emptyDir:
+      sizeLimit: 20Gi
+  downloadArtifacts:
+    emptyDir:
+      sizeLimit: 5Gi
+
+gateway:
+  name: nxk3
+  namespace: gateway-system
+  certificate:
+    enabled: true
+    name: silo-stadthagen-dev
+    secretName: silo-tls
+    issuerRef:
+      name: letsencrypt-prod
+      kind: ClusterIssuer
+    dnsNames:
+      - silo.stadthagen.dev
+  httpRoute:
+    enabled: true
+    name: silo
+    sectionName: https-silo
+    hostname: silo.stadthagen.dev
+    port: 8080
+  abs:
+    enabled: true
+    certificate:
+      name: silo-abs-stadthagen-dev
+      secretName: silo-abs-tls
+      dnsNames:
+        - silo-abs.stadthagen.dev
+    httpRoute:
+      name: silo-abs
+      sectionName: https-silo-abs
+      hostname: silo-abs.stadthagen.dev
+      port: 13378
+
+metrics:
+  enabled: true
+  listen: "0.0.0.0:9091"
+  port: 9091
+  path: /metrics
+  serviceMonitor:
+    enabled: true
+    interval: 60s
+    labels:
+      release: kube-prometheus-stack
+
+smtp:
+  enabled: true
+  host: mail.henrystadthagen.de
+  port: "465"
+  security: tls
+  user: auto@henrystadthagen.de
+  fromAddress: auto@henrystadthagen.de
+  fromName: Silo
+  existingSecret: silo-smtp
+  existingSecretKey: password
+
+compatibility:
+  audiobookshelf:
+    enabled: true
+  jellyfin:
+    enabled: false
+
+provisioning:
+  enabled: false
+
+networkPolicy:
+  enabled: true
+  allowMonitoringScrape: true
+  monitoringNamespace: monitoring

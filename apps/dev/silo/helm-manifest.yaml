@@ -441,10 +441,6 @@ spec:
             - name: podcasts
               mountPath: /mnt/podcast
               readOnly: true
-            - name: media
-              mountPath: /mnt/movies
-              subPath: Movie
-              readOnly: true
             - name: transcode
               mountPath: /tmp/silo-transcode
             - name: download-artifacts

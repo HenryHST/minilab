@@ -85,11 +85,6 @@ persistence:
       size: 500Gi
       mountOptions:
         - vers=4.1
-  movies:
-    enabled: true
-    mountPath: /mnt/movies
-    readOnly: true
-    subPath: Movie
   transcode:
     emptyDir:
       sizeLimit: 20Gi

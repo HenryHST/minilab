@@ -123,13 +123,6 @@ persistence:
       size: 500Gi
       mountOptions:
         - vers=4.1
-  # Optional: Medien/Movie as /mnt/movies via subPath of persistence.media
-  # (nested NFS path /Medien/Movie is not a reliable export mount alongside /Medien)
-  movies:
-    enabled: false
-    mountPath: /mnt/movies
-    readOnly: true
-    subPath: Movie
   transcode:
     emptyDir:
       sizeLimit: 20Gi

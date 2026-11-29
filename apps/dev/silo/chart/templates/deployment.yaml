@@ -178,12 +178,6 @@ spec:
               mountPath: {{ .Values.persistence.podcasts.mountPath }}
               readOnly: {{ .Values.persistence.podcasts.readOnly }}
             {{- end }}
-            {{- if and .Values.persistence.movies.enabled .Values.persistence.media.enabled }}
-            - name: media
-              mountPath: {{ .Values.persistence.movies.mountPath }}
-              subPath: {{ required "persistence.movies.subPath is required" .Values.persistence.movies.subPath }}
-              readOnly: {{ .Values.persistence.movies.readOnly }}
-            {{- end }}
             - name: transcode
               mountPath: {{ .Values.persistence.transcode.mountPath }}
             - name: download-artifacts

@@ -30,8 +30,14 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 app: {{ include "silo.name" . }}
 {{- end }}
 
+{{/* Immutable Deployment selector — must stay {app: silo} for existing Release. */}}
 {{- define "silo.selectorLabels" -}}
 app: {{ include "silo.name" . }}
+{{- end }}
+
+{{/* Pod template labels (mutable); includes selector + recommended labels. */}}
+{{- define "silo.podLabels" -}}
+{{- include "silo.selectorLabels" . }}
 app.kubernetes.io/name: {{ include "silo.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}

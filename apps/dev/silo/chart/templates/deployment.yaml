@@ -15,7 +15,7 @@ spec:
   template:
     metadata:
       labels:
-        {{- include "silo.selectorLabels" . | nindent 8 }}
+        {{- include "silo.podLabels" . | nindent 8 }}
     spec:
       terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
       securityContext:

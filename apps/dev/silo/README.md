@@ -32,6 +32,7 @@ Commit `helm-manifest.yaml` after value changes.
 | `/config` | Longhorn RWO 20Gi | `silo-config` (DB, Redis data, artwork) |
 | `/mnt/media` | NFS RO | `192.168.0.25:/Medien` → PVC `silo-media` |
 | `/mnt/audiobooks` | NFS RO | `192.168.0.25:/infra01/audiobookshelf/audiobooks` → PVC `silo-audiobooks` (same tree as Abs) |
+| `/mnt/podcast` | NFS RO | `192.168.0.25:/infra01/audiobookshelf/podcast` → PVC `silo-podcasts` (same tree as Abs) |
 | `/tmp/silo-transcode` | emptyDir (20Gi limit) | scratch; not persisted |
 | `/tmp/silo-download-artifacts` | emptyDir (5Gi limit) | ephemeral |
 
@@ -73,11 +74,12 @@ ansible-playbook site.yaml --tags secrets
 3. Argo sync Silo (needs Secret `silo-oidc` present or pod stays CreateContainerConfigError).
 4. Create **local Owner** in Silo UI first, then use Authentik sign-in.
 
-### Audiobook library (Abs share)
+### Audiobook / Podcast libraries (Abs share)
 
 1. After sync, Admin → Libraries → Add → **Audiobooks**, path `/mnt/audiobooks`.
-2. Add **Audiobook Metadata** to the library provider list; scan.
-3. Abs keeps writing the same NFS tree; Silo mounts RO (no Abs DB import).
+2. Add → **Podcasts**, path `/mnt/podcast`.
+3. Add **Audiobook Metadata** to the audiobook library provider list; scan.
+4. Abs keeps writing the same NFS trees; Silo mounts RO (no Abs DB import).
 
 ## Lab features
 
@@ -99,7 +101,7 @@ Listeners: [`apps/infra/gateway/gateway.yaml`](../../infra/gateway/gateway.yaml)
 1. Pod `silo` Ready; `GET /api/v1/ready` → 200
 2. HTTPS https://silo.stadthagen.dev reachable
 3. Secrets `silo-smtp` / `silo-oidc` present; ConfigMap `silo-deployment` mounted
-4. PVC `silo-audiobooks` Bound; path `/mnt/audiobooks` readable in pod
+4. PVCs `silo-audiobooks` / `silo-podcasts` Bound; `/mnt/audiobooks` and `/mnt/podcast` readable in pod
 5. Plugins installed (Admin → Integrations → Plugins)
 6. Metrics / Abs-compat TLS as before
 

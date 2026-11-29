@@ -1,0 +1,38 @@
+{{- if and .Values.persistence.podcasts.enabled .Values.persistence.podcasts.nfs.enabled }}
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ .Values.persistence.podcasts.nfs.pvName }}
+  labels:
+    {{- include "silo.labels" . | nindent 4 }}
+spec:
+  capacity:
+    storage: {{ .Values.persistence.podcasts.nfs.size }}
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  {{- with .Values.persistence.podcasts.nfs.mountOptions }}
+  mountOptions:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  nfs:
+    server: {{ required "persistence.podcasts.nfs.server is required" .Values.persistence.podcasts.nfs.server }}
+    path: {{ .Values.persistence.podcasts.nfs.path }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.persistence.podcasts.name }}
+  namespace: {{ include "silo.namespace" . }}
+  labels:
+    {{- include "silo.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: {{ .Values.persistence.podcasts.nfs.pvName }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.podcasts.nfs.size }}
+{{- end }}

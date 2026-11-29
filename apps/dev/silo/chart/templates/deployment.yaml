@@ -173,6 +173,11 @@ spec:
               mountPath: {{ .Values.persistence.audiobooks.mountPath }}
               readOnly: {{ .Values.persistence.audiobooks.readOnly }}
             {{- end }}
+            {{- if .Values.persistence.podcasts.enabled }}
+            - name: podcasts
+              mountPath: {{ .Values.persistence.podcasts.mountPath }}
+              readOnly: {{ .Values.persistence.podcasts.readOnly }}
+            {{- end }}
             - name: transcode
               mountPath: {{ .Values.persistence.transcode.mountPath }}
             - name: download-artifacts
@@ -208,6 +213,11 @@ spec:
         - name: audiobooks
           persistentVolumeClaim:
             claimName: {{ .Values.persistence.audiobooks.name }}
+        {{- end }}
+        {{- if .Values.persistence.podcasts.enabled }}
+        - name: podcasts
+          persistentVolumeClaim:
+            claimName: {{ .Values.persistence.podcasts.name }}
         {{- end }}
         - name: transcode
           emptyDir:

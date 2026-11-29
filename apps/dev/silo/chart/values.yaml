@@ -109,6 +109,20 @@ persistence:
       size: 500Gi
       mountOptions:
         - vers=4.1
+  # Optional: same NFS tree as Audiobookshelf podcasts (RO share)
+  podcasts:
+    enabled: false
+    name: silo-podcasts
+    mountPath: /mnt/podcast
+    readOnly: true
+    nfs:
+      enabled: false
+      pvName: silo-podcasts-nfs
+      server: ""
+      path: /infra01/audiobookshelf/podcast
+      size: 500Gi
+      mountOptions:
+        - vers=4.1
   transcode:
     emptyDir:
       sizeLimit: 20Gi

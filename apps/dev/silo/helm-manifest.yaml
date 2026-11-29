@@ -149,6 +149,32 @@ spec:
     path: /Medien
 
 ---
+# Source: silo/templates/podcasts-pv.yaml
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: silo-podcasts-nfs
+  labels:
+    helm.sh/chart: silo-0.1.0
+    app.kubernetes.io/name: silo
+    app.kubernetes.io/instance: silo
+    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/managed-by: Helm
+    app: silo
+spec:
+  capacity:
+    storage: 500Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions:
+    - vers=4.1
+  nfs:
+    server: 192.168.0.25
+    path: /infra01/audiobookshelf/podcast
+
+---
 # Source: silo/templates/audiobooks-pv.yaml
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -193,6 +219,29 @@ spec:
   resources:
     requests:
       storage: 2Ti
+
+---
+# Source: silo/templates/podcasts-pv.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: silo-podcasts
+  namespace: silo
+  labels:
+    helm.sh/chart: silo-0.1.0
+    app.kubernetes.io/name: silo
+    app.kubernetes.io/instance: silo
+    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/managed-by: Helm
+    app: silo
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: silo-podcasts-nfs
+  resources:
+    requests:
+      storage: 500Gi
 
 ---
 # Source: silo/templates/pvc-config.yaml
@@ -389,6 +438,9 @@ spec:
             - name: audiobooks
               mountPath: /mnt/audiobooks
               readOnly: true
+            - name: podcasts
+              mountPath: /mnt/podcast
+              readOnly: true
             - name: transcode
               mountPath: /tmp/silo-transcode
             - name: download-artifacts
@@ -410,6 +462,9 @@ spec:
         - name: audiobooks
           persistentVolumeClaim:
             claimName: silo-audiobooks
+        - name: podcasts
+          persistentVolumeClaim:
+            claimName: silo-podcasts
         - name: transcode
           emptyDir:
             sizeLimit: 20Gi

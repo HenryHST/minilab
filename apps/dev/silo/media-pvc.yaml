@@ -1,6 +1,6 @@
 # Media library: dedicated NAS export (not under infra01).
-# showmount: /var/nfs/shared/Medien — NFS clients must include all Talos node IPs
-# (currently missing .44/.45/.47; pod landed on talos-w01=.44).
+# Host export: /var/nfs/shared/Medien — NFSv4 client path is /Medien (same pattern as /infra01/...).
+# NFS clients must include all Talos node IPs (.41–.49); currently missing .44/.45/.47.
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -16,7 +16,7 @@ spec:
     - vers=4.1
   nfs:
     server: 192.168.0.25
-    path: /var/nfs/shared/Medien
+    path: /Medien
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

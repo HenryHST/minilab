@@ -36,6 +36,19 @@ resources:
   limits:
     memory: 4Gi
 
+# Medien NFS export ACL currently omits .44 (talos-w01) and .47 (talos-w04);
+# those nodes mount /Medien as an empty tree. Prefer workers on the ACL.
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: NotIn
+              values:
+                - talos-w01
+                - talos-w04
+
 persistence:
   config:
     enabled: true

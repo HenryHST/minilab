@@ -30,11 +30,13 @@ Commit `helm-manifest.yaml` after value changes.
 | Mount | Backend | Path / claim |
 |-------|---------|--------------|
 | `/config` | Longhorn RWO 20Gi | `silo-config` (DB, Redis data, artwork) |
-| `/mnt/media` | NFS RO | `192.168.0.25:/Medien` → PVC `silo-media` |
+| `/mnt/media` | NFS RO | `192.168.0.25:/Medien` → PVC `silo-media` (Filme: `/mnt/media/Movie`) |
 | `/mnt/audiobooks` | NFS RO | `192.168.0.25:/infra01/audiobookshelf/audiobooks` → PVC `silo-audiobooks` (same tree as Abs) |
 | `/mnt/podcast` | NFS RO | `192.168.0.25:/infra01/audiobookshelf/podcasts` → PVC `silo-podcasts` (same tree as Abs) |
 | `/tmp/silo-transcode` | emptyDir (20Gi limit) | scratch; not persisted |
 | `/tmp/silo-download-artifacts` | emptyDir (5Gi limit) | ephemeral |
+
+**Medien NFS ACL:** the UniFi export currently allows `.41–.43`, `.45–.46`, `.48–.49` but not `.44`/`talos-w01` or `.47`/`talos-w04`. On those nodes `/Medien` mounts empty. Lab values pin Silo off those hostnames until the NAS client list includes all workers. Do **not** add a second PV for `/Medien/Movie` (nested export path fails / RO `subPath` breaks).
 
 ## Secrets (Infra_LAB)
 

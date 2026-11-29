@@ -24,6 +24,11 @@ timezone: Europe/Berlin
 podSecurityContext:
   fsGroup: 1000
 
+# Optional scheduling (e.g. avoid nodes missing from the Medien NFS client ACL)
+affinity: {}
+nodeSelector: {}
+tolerations: []
+
 secret:
   name: silo-app
   key: SECRET_KEY

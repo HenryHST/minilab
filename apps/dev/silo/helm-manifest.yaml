@@ -333,6 +333,16 @@ spec:
       terminationGracePeriodSeconds: 120
       securityContext:
         fsGroup: 1000
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values:
+                - talos-w01
+                - talos-w04
       containers:
         - name: silo
           image: "ghcr.io/silo-server/silo-server:build-3157"

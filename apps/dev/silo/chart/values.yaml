@@ -119,7 +119,7 @@ persistence:
       enabled: false
       pvName: silo-podcasts-nfs
       server: ""
-      path: /infra01/audiobookshelf/podcast
+      path: /infra01/audiobookshelf/podcasts
       size: 500Gi
       mountOptions:
         - vers=4.1

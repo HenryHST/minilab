@@ -32,7 +32,7 @@ Commit `helm-manifest.yaml` after value changes.
 | `/config` | Longhorn RWO 20Gi | `silo-config` (DB, Redis data, artwork) |
 | `/mnt/media` | NFS RO | `192.168.0.25:/Medien` → PVC `silo-media` |
 | `/mnt/audiobooks` | NFS RO | `192.168.0.25:/infra01/audiobookshelf/audiobooks` → PVC `silo-audiobooks` (same tree as Abs) |
-| `/mnt/podcast` | NFS RO | `192.168.0.25:/infra01/audiobookshelf/podcast` → PVC `silo-podcasts` (same tree as Abs) |
+| `/mnt/podcast` | NFS RO | `192.168.0.25:/infra01/audiobookshelf/podcasts` → PVC `silo-podcasts` (same tree as Abs) |
 | `/tmp/silo-transcode` | emptyDir (20Gi limit) | scratch; not persisted |
 | `/tmp/silo-download-artifacts` | emptyDir (5Gi limit) | ephemeral |
 

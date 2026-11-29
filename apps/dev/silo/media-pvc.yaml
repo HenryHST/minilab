@@ -1,0 +1,34 @@
+# Media library on UniFi NAS (infra01). Share already exists — no NAS mkdir required.
+# Client path /infra01/Medien maps to host /var/nfs/shared/infra01/Medien.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: silo-media-nfs
+spec:
+  capacity:
+    storage: 2Ti
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions:
+    - vers=4.1
+  nfs:
+    server: 192.168.0.25
+    path: /infra01/Medien
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: silo-media
+  namespace: silo
+  labels:
+    app: silo
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: silo-media-nfs
+  resources:
+    requests:
+      storage: 2Ti

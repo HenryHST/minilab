@@ -369,6 +369,19 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    - name: https-silo
+      protocol: HTTPS
+      port: 443
+      hostname: "silo.stadthagen.dev"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: silo-tls
+            namespace: silo
+      allowedRoutes:
+        namespaces:
+          from: All
     - name: https-status
       protocol: HTTPS
       port: 443

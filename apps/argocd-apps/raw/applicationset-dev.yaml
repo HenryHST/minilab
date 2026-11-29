@@ -67,6 +67,10 @@ spec:
             path: apps/dev/audiobookshelf
             namespace: audiobookshelf
             syncWave: "3"
+          - app: silo
+            path: apps/dev/silo
+            namespace: silo
+            syncWave: "3"
           - app: excalidash
             path: apps/dev/excalidash
             namespace: excalidash

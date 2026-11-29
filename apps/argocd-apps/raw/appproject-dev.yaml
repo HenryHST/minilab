@@ -40,6 +40,8 @@ spec:
     - server: "*"
       namespace: audiobookshelf
     - server: "*"
+      namespace: silo
+    - server: "*"
       namespace: excalidash
     - server: "*"
       namespace: podcraft

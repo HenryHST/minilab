@@ -1,0 +1,107 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: silo
+  namespace: silo
+  labels:
+    app: silo
+spec:
+  replicas: 1
+  # RWO Longhorn PVCs cannot attach to two nodes during RollingUpdate.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: silo
+  template:
+    metadata:
+      labels:
+        app: silo
+    spec:
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: silo
+          image: ghcr.io/silo-server/silo-server:build-3157
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            capabilities:
+              add:
+                - NET_ADMIN
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: jellyfin
+              containerPort: 8096
+              protocol: TCP
+            - name: abs
+              containerPort: 13378
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "8080"
+            - name: JF_PORT
+              value: "8096"
+            - name: ABS_PORT
+              value: "13378"
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "1000"
+            - name: TZ
+              value: Europe/Berlin
+            - name: ENABLE_REDIS
+              value: "true"
+            - name: ENABLE_MEILISEARCH
+              value: "false"
+            - name: SILO_PUBLIC_URL
+              value: https://silo.stadthagen.dev
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: silo-app
+                  key: SECRET_KEY
+          readinessProbe:
+            httpGet:
+              path: /api/v1/ready
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /api/v1/ready
+              port: http
+            initialDelaySeconds: 120
+            periodSeconds: 30
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              memory: 4Gi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: media
+              mountPath: /mnt/media
+              readOnly: true
+            - name: transcode
+              mountPath: /tmp/silo-transcode
+            - name: download-artifacts
+              mountPath: /tmp/silo-download-artifacts
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: silo-config
+        - name: media
+          persistentVolumeClaim:
+            claimName: silo-media
+        - name: transcode
+          persistentVolumeClaim:
+            claimName: silo-transcode
+        - name: download-artifacts
+          emptyDir: {}

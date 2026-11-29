@@ -93,6 +93,11 @@
         href: https://audiobookshelf.stadthagen.dev
         icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/audiobookshelf.svg
         description: Hörbücher / Podcasts
+    - Silo:
+        id: silo
+        href: https://silo.stadthagen.dev
+        icon: mdi-movie-open-play
+        description: Media streaming
 - Monitoring:
     - Longhorn:
         href: https://longhorn.stadthagen.dev

@@ -13,8 +13,8 @@ Self-hosted media streaming ([Silo-Server/silo-server](https://github.com/Silo-S
 |-------|---------|--------------|
 | `/config` | Longhorn RWO 20Gi | `silo-config` (DB, Redis data, artwork) |
 | `/mnt/media` | NFS RO | `192.168.0.25:/Medien` (host export `/var/nfs/shared/Medien`) → PVC `silo-media` |
-| `/tmp/silo-transcode` | Longhorn RWO 50Gi | `silo-transcode` |
-| `/tmp/silo-download-artifacts` | emptyDir | ephemeral |
+| `/tmp/silo-transcode` | emptyDir (20Gi limit) | scratch; not persisted |
+| `/tmp/silo-download-artifacts` | emptyDir (5Gi limit) | ephemeral |
 
 ## Secrets (Infra_LAB)
 

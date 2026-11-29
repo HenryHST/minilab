@@ -104,7 +104,8 @@ spec:
           persistentVolumeClaim:
             claimName: silo-media
         - name: transcode
-          persistentVolumeClaim:
-            claimName: silo-transcode
+          emptyDir:
+            sizeLimit: 20Gi
         - name: download-artifacts
-          emptyDir: {}
+          emptyDir:
+            sizeLimit: 5Gi

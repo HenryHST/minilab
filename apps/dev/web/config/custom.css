@@ -1,4 +1,10 @@
-/* Auth badges (SSO / OIDC / FA) — injected by custom.js */
+/* Service cards — squircle when corner-shape is supported */
+.service-card {
+  border-radius: 1.25rem;
+  corner-shape: squircle;
+}
+
+/* Auth / version badges (SSO / OIDC / FA / version) — injected by custom.js */
 .auth-badge {
   display: inline-flex;
   align-items: center;
@@ -32,6 +38,12 @@
 .auth-badge--fa {
   border-color: rgba(251, 191, 36, 0.45);
   background: rgba(217, 119, 6, 0.25);
+}
+
+.auth-badge--version {
+  border-color: rgba(148, 163, 184, 0.45);
+  background: rgba(71, 85, 105, 0.35);
+  font-variant-numeric: tabular-nums;
 }
 
 .auth-badge::after {
@@ -83,4 +95,56 @@
 .nxk3-robot-mascot canvas {
   display: block;
   overflow: visible;
+}
+
+/* Duo outer landscape / narrow phones — light header densify */
+@media (max-width: 600px) {
+  #information-widgets {
+    gap: 0.5rem;
+    row-gap: 0.35rem;
+  }
+
+  #information-widgets .information-widget-datetime {
+    font-size: 0.95rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+/* Duo outer portrait (~382) / Split View (~385) — compact layout */
+@media (max-width: 420px) {
+  #information-widgets {
+    gap: 0.35rem;
+    padding-inline: 0.25rem;
+  }
+
+  #information-widgets .information-widget-datetime {
+    font-size: 0.85rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    hyphens: auto;
+  }
+
+  .service-card {
+    padding: 0.55rem 0.65rem;
+  }
+
+  .auth-badge {
+    margin-left: 0.25rem;
+    padding: 0.02rem 0.25rem;
+    font-size: 0.55rem;
+  }
+
+  .auth-badge::after {
+    display: none;
+  }
+
+  .nxk3-robot-mascot {
+    width: 64px;
+    height: 64px;
+    right: calc(0.5rem + env(safe-area-inset-right, 0px));
+    bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  }
 }

@@ -50,10 +50,49 @@
       title: "Single Sign-On über Authentik",
       kind: "sso",
     },
+    silo: {
+      label: "OIDC",
+      title: "Anmeldung über Authentik (OIDC)",
+      kind: "oidc",
+    },
+  };
+
+  const VERSION_BADGES = {
+    authentik: "2026.8.7",
+    forgejo: "17.0.2",
+    wud: "9.8.0",
+    excalidash: "0.6.5",
+    termix: "2.9.2",
+    vaultwarden: "1.37.5",
+    podcraft: "0.4.2",
+    bytestash: "1.5.12",
+    audiobookshelf: "2.38.0",
+    silo: "build-3157",
+    hubble: "1.20.4",
   };
 
   const ROBOT_POLL_MS = 10000;
   const ROBOT_ROOT_ID = "nxk3-robot-root";
+
+  function appendBadge(serviceId, badge) {
+    const root = document.getElementById(serviceId);
+    if (!root) {
+      return;
+    }
+
+    const nameEl = root.querySelector(".service-name");
+    if (!nameEl) {
+      root.appendChild(badge);
+      return;
+    }
+
+    const desc = nameEl.querySelector(".service-description");
+    if (desc) {
+      nameEl.insertBefore(badge, desc);
+    } else {
+      nameEl.appendChild(badge);
+    }
+  }
 
   function ensureBadge(serviceId, meta) {
     const root = document.getElementById(serviceId);
@@ -70,24 +109,37 @@
     badge.setAttribute("tabindex", "0");
     badge.setAttribute("role", "note");
     badge.setAttribute("aria-label", meta.title);
+    appendBadge(serviceId, badge);
+  }
 
-    const nameEl = root.querySelector(".service-name");
-    if (!nameEl) {
-      root.appendChild(badge);
+  function ensureVersionBadge(serviceId, version) {
+    const root = document.getElementById(serviceId);
+    if (!root || root.querySelector(`.auth-badge[data-version-id="${serviceId}"]`)) {
       return;
     }
 
-    const desc = nameEl.querySelector(".service-description");
-    if (desc) {
-      nameEl.insertBefore(badge, desc);
-    } else {
-      nameEl.appendChild(badge);
-    }
+    const title = `Version ${version}`;
+    const badge = document.createElement("span");
+    badge.className = "auth-badge auth-badge--version";
+    badge.textContent = version;
+    badge.title = title;
+    badge.setAttribute("data-tooltip", title);
+    badge.setAttribute("data-version-id", serviceId);
+    badge.setAttribute("tabindex", "0");
+    badge.setAttribute("role", "note");
+    badge.setAttribute("aria-label", title);
+    appendBadge(serviceId, badge);
   }
 
   function injectAuthBadges() {
     Object.entries(AUTH_BADGES).forEach(([serviceId, meta]) => {
       ensureBadge(serviceId, meta);
+    });
+  }
+
+  function injectVersionBadges() {
+    Object.entries(VERSION_BADGES).forEach(([serviceId, version]) => {
+      ensureVersionBadge(serviceId, version);
     });
   }
 
@@ -274,6 +326,7 @@ createRoot(mountEl).render(React.createElement(Mascot));
 
   function start() {
     injectAuthBadges();
+    injectVersionBadges();
     startRobotMascot();
 
     let scheduled = false;
@@ -283,6 +336,7 @@ createRoot(mountEl).render(React.createElement(Mascot));
       requestAnimationFrame(() => {
         scheduled = false;
         injectAuthBadges();
+        injectVersionBadges();
         ensureRobotRoot();
       });
     });

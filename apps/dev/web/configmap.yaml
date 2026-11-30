@@ -54,10 +54,6 @@ data:
               username: "{{HOMEPAGE_VAR_PROXMOX_USER}}"
               password: "{{HOMEPAGE_VAR_PROXMOX_TOKEN}}"
               fields: ["vms", "lxc", "resources.cpu", "resources.mem"]
-        - Traefik:
-            href: https://traefik.stadthagen.dev
-            icon: traefik.png
-            description: Ingress LB 192.168.0.215
         - Authentik:
             id: authentik
             href: https://idp.stadthagen.dev
@@ -71,9 +67,8 @@ data:
         - WUD:
             id: wud
             href: https://wupd.stadthagen.dev
-            icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/wud.svg
-            description: ContainerUpdates
-
+            icon: wud.png
+            description: Updates Downloader
     - Tools:
         - Omni Tools:
             href: https://omni-tools.stadthagen.dev
@@ -133,6 +128,11 @@ data:
             href: https://audiobookshelf.stadthagen.dev
             icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/audiobookshelf.svg
             description: Hörbücher / Podcasts
+        - Silo:
+            id: silo
+            href: https://silo.stadthagen.dev
+            icon: mdi-movie-open-play
+            description: Media streaming
     - Monitoring:
         - Longhorn:
             href: https://longhorn.stadthagen.dev
@@ -198,6 +198,7 @@ data:
     
     cardBlur: sm
     useEqualHeights: true
+    fullWidth: true
     
     layout:
       nXk3:
@@ -218,11 +219,11 @@ data:
         refresh: 3000
     
     - datetime:
-        text_size: xl
+        text_size: md
         locale: de
         format:
-            timeStyle: long
-            dateStyle: long
+            timeStyle: medium
+            dateStyle: medium
             hourCycle: h23
     
     - kubernetes:
@@ -258,7 +259,13 @@ data:
     #     cache: 5
     #     label: Griesheim
   custom.css: |
-    /* Auth badges (SSO / OIDC / FA) — injected by custom.js */
+    /* Service cards — squircle when corner-shape is supported */
+    .service-card {
+      border-radius: 1.25rem;
+      corner-shape: squircle;
+    }
+
+    /* Auth / version badges (SSO / OIDC / FA / version) — injected by custom.js */
     .auth-badge {
       display: inline-flex;
       align-items: center;
@@ -292,6 +299,12 @@ data:
     .auth-badge--fa {
       border-color: rgba(251, 191, 36, 0.45);
       background: rgba(217, 119, 6, 0.25);
+    }
+
+    .auth-badge--version {
+      border-color: rgba(148, 163, 184, 0.45);
+      background: rgba(71, 85, 105, 0.35);
+      font-variant-numeric: tabular-nums;
     }
 
     .auth-badge::after {
@@ -344,6 +357,58 @@ data:
       display: block;
       overflow: visible;
     }
+
+    /* Duo outer landscape / narrow phones — light header densify */
+    @media (max-width: 600px) {
+      #information-widgets {
+        gap: 0.5rem;
+        row-gap: 0.35rem;
+      }
+
+      #information-widgets .information-widget-datetime {
+        font-size: 0.95rem;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+    }
+
+    /* Duo outer portrait (~382) / Split View (~385) — compact layout */
+    @media (max-width: 420px) {
+      #information-widgets {
+        gap: 0.35rem;
+        padding-inline: 0.25rem;
+      }
+
+      #information-widgets .information-widget-datetime {
+        font-size: 0.85rem;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        hyphens: auto;
+      }
+
+      .service-card {
+        padding: 0.55rem 0.65rem;
+      }
+
+      .auth-badge {
+        margin-left: 0.25rem;
+        padding: 0.02rem 0.25rem;
+        font-size: 0.55rem;
+      }
+
+      .auth-badge::after {
+        display: none;
+      }
+
+      .nxk3-robot-mascot {
+        width: 64px;
+        height: 64px;
+        right: calc(0.5rem + env(safe-area-inset-right, 0px));
+        bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+      }
+    }
   custom.js: |
     (() => {
       const AUTH_BADGES = {
@@ -367,6 +432,11 @@ data:
           title: "Anmeldung über Authentik (OIDC)",
           kind: "oidc",
         },
+        podcraft: {
+          label: "OIDC",
+          title: "Anmeldung über Authentik (OIDC)",
+          kind: "oidc",
+        },
         vaultwarden: {
           label: "SSO",
           title: "Single Sign-On über Authentik",
@@ -382,15 +452,59 @@ data:
           title: "Anmeldung über Authentik (OIDC)",
           kind: "oidc",
         },
+        wud: {
+          label: "OIDC",
+          title: "Anmeldung über Authentik (OIDC)",
+          kind: "oidc",
+        },
         hubble: {
           label: "SSO",
           title: "Single Sign-On über Authentik",
           kind: "sso",
         },
+        silo: {
+          label: "OIDC",
+          title: "Anmeldung über Authentik (OIDC)",
+          kind: "oidc",
+        },
+      };
+
+      const VERSION_BADGES = {
+        authentik: "2026.8.7",
+        forgejo: "17.0.2",
+        wud: "9.8.0",
+        excalidash: "0.6.5",
+        termix: "2.9.2",
+        vaultwarden: "1.37.5",
+        podcraft: "0.4.2",
+        bytestash: "1.5.12",
+        audiobookshelf: "2.38.0",
+        silo: "build-3157",
+        hubble: "1.20.4",
       };
 
       const ROBOT_POLL_MS = 10000;
       const ROBOT_ROOT_ID = "nxk3-robot-root";
+
+      function appendBadge(serviceId, badge) {
+        const root = document.getElementById(serviceId);
+        if (!root) {
+          return;
+        }
+
+        const nameEl = root.querySelector(".service-name");
+        if (!nameEl) {
+          root.appendChild(badge);
+          return;
+        }
+
+        const desc = nameEl.querySelector(".service-description");
+        if (desc) {
+          nameEl.insertBefore(badge, desc);
+        } else {
+          nameEl.appendChild(badge);
+        }
+      }
 
       function ensureBadge(serviceId, meta) {
         const root = document.getElementById(serviceId);
@@ -407,24 +521,37 @@ data:
         badge.setAttribute("tabindex", "0");
         badge.setAttribute("role", "note");
         badge.setAttribute("aria-label", meta.title);
+        appendBadge(serviceId, badge);
+      }
 
-        const nameEl = root.querySelector(".service-name");
-        if (!nameEl) {
-          root.appendChild(badge);
+      function ensureVersionBadge(serviceId, version) {
+        const root = document.getElementById(serviceId);
+        if (!root || root.querySelector(`.auth-badge[data-version-id="${serviceId}"]`)) {
           return;
         }
 
-        const desc = nameEl.querySelector(".service-description");
-        if (desc) {
-          nameEl.insertBefore(badge, desc);
-        } else {
-          nameEl.appendChild(badge);
-        }
+        const title = `Version ${version}`;
+        const badge = document.createElement("span");
+        badge.className = "auth-badge auth-badge--version";
+        badge.textContent = version;
+        badge.title = title;
+        badge.setAttribute("data-tooltip", title);
+        badge.setAttribute("data-version-id", serviceId);
+        badge.setAttribute("tabindex", "0");
+        badge.setAttribute("role", "note");
+        badge.setAttribute("aria-label", title);
+        appendBadge(serviceId, badge);
       }
 
       function injectAuthBadges() {
         Object.entries(AUTH_BADGES).forEach(([serviceId, meta]) => {
           ensureBadge(serviceId, meta);
+        });
+      }
+
+      function injectVersionBadges() {
+        Object.entries(VERSION_BADGES).forEach(([serviceId, version]) => {
+          ensureVersionBadge(serviceId, version);
         });
       }
 
@@ -611,6 +738,7 @@ data:
 
       function start() {
         injectAuthBadges();
+        injectVersionBadges();
         startRobotMascot();
 
         let scheduled = false;
@@ -620,6 +748,7 @@ data:
           requestAnimationFrame(() => {
             scheduled = false;
             injectAuthBadges();
+            injectVersionBadges();
             ensureRobotRoot();
           });
         });

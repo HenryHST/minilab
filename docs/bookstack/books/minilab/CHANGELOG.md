@@ -2,6 +2,13 @@
 
 - 2026-11-28: UniFi NFS `192.168.0.25` Cluster-weit → **NFSv4.1** (relative `/infra01/...`-Pfade)
 
+## [1.6.0] - 2026-11-30
+
+### Changed
+
+- Kapitel **Homepage**: Auth-/Versions-Badges (`custom.js`), Squircle auf Service-Cards, Silo-Kachel, Traefik-Manager-Link entfernt, ConfigMap-Sync-Hinweis; Robot-Heads als Unterabschnitt
+- Apps & Hosts: Silo-Eintrag; Web-Hinweis auf Badges
+
 ## [1.5.0] - 2026-11-06
 
 ### Added

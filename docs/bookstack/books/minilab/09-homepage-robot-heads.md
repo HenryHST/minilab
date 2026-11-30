@@ -1,16 +1,14 @@
 ---
-title: Homepage Robot-Heads
-book_version: "1.4.0"
-updated: "2026-10-31"
+title: Homepage
+book_version: "1.6.0"
+updated: "2026-11-30"
 ---
 
-# Homepage: Robot-Heads Mascot
+# Homepage
 
-> **Buch** v1.4.0 · Stand: 2026-10-31
+> **Buch** v1.6.0 · Stand: 2026-11-30
 
-Auf [web.stadthagen.dev](https://web.stadthagen.dev) (gethomepage) sitzt unten rechts ein animierter **robot-heads**-Kopf. Der State folgt der Cluster-Gesundheit (Node `Ready`).
-
-Library: [fayazara/robot-heads](https://github.com/fayazara/robot-heads) (npm `robot-heads`, MIT) — React-Canvas, kein WebGL.
+[web.stadthagen.dev](https://web.stadthagen.dev) ist die gethomepage-Instanz (Argo App `web`, Namespace `homepage`). Custom-Verhalten sitzt in `config/custom.js` / `config/custom.css` und muss in ConfigMap `homepage-config` mitlanden.
 
 ## Überblick
 
@@ -22,6 +20,55 @@ Library: [fayazara/robot-heads](https://github.com/fayazara/robot-heads) (npm `r
 | Integration | `config/custom.js` + `config/custom.css` (ConfigMap `homepage-config`) |
 | Vendor-Bundle | ConfigMap `homepage-robot-vendor` → `/vendor/nxk3-robot.mjs` |
 | Upstream-Mirror | `https://git.stadthagen.dev/ops/robot-heads` (Forgejo Mirror, Intervall **8h**) |
+
+## Services / Kacheln
+
+Quelle: [`apps/dev/web/config/services.yaml`](../../../../apps/dev/web/config/services.yaml).
+
+- **Silo** ist unter Tools mit `id: silo` und `https://silo.stadthagen.dev` eingetragen.
+- Die Traefik-Manager-Kachel (`traefik.stadthagen.dev`) ist entfernt.
+- Kacheln, die Auth- oder Versions-Badges bekommen sollen, brauchen ein **`id:`** (wird Element-`id` auf der Service-Card). Ohne `id` greift die Badge-Injection in `custom.js` nicht.
+
+Nach jeder Änderung an `config/services.yaml`, `custom.js` oder `custom.css`: eingebettete Blöcke in [`configmap.yaml`](../../../../apps/dev/web/configmap.yaml) synchron halten (Argo-SoT).
+
+## Auth- & Versions-Badges
+
+DOM-Injection nach dem gethomepage-Render (MutationObserver):
+
+| Map | Datei | Wirkung |
+|-----|--------|---------|
+| `AUTH_BADGES` | `custom.js` | Chip **OIDC** / **SSO** (`.auth-badge--oidc` / `--sso`) |
+| `VERSION_BADGES` | `custom.js` | Chip mit Image-/App-Version (`.auth-badge--version`) |
+
+Styles: [`custom.css`](../../../../apps/dev/web/config/custom.css). Versionen sind **statisch** (manuell aus Image-Tag / Chart `appVersion` pflegen).
+
+Neue App mit Badges:
+
+1. `id: <slug>` in `services.yaml`
+2. Eintrag in `AUTH_BADGES` (falls Authentik) und/oder `VERSION_BADGES`
+3. `configmap.yaml` aktualisieren → Argo sync / Rollout → Browser hard-reload
+
+## Squircle
+
+Service-Cards nutzen Progressive Enhancement:
+
+```css
+.service-card {
+  border-radius: 1.25rem;
+  corner-shape: squircle;
+}
+```
+
+Browser ohne `corner-shape` behalten den normalen `border-radius`.
+
+## Robot-Heads Mascot
+
+Unten rechts sitzt ein animierter **robot-heads**-Kopf. Der State folgt der Cluster-Gesundheit (Node `Ready`).
+
+Library: [fayazara/robot-heads](https://github.com/fayazara/robot-heads) (npm `robot-heads`, MIT) — React-Canvas, kein WebGL.
+
+| | |
+|--|--|
 | Platzierung | fixed unten rechts (`.nxk3-robot-mascot`) |
 | Props | `shape="circle"`, `antenna: true`, `interactive: true`, `speed: 1`, `size: 100` |
 
@@ -36,7 +83,7 @@ flowchart TB
   FJ -.->|"Referenz / Diff / Audit"| Vendor
 ```
 
-## State-Mapping
+### State-Mapping
 
 Datenquelle: same-origin Homepage-API **`/api/widgets/kubernetes?lang=de`** (bereits RBAC + Widget; Response enthält pro Node `ready`).
 
@@ -52,8 +99,9 @@ Poll alle **10 s**; bei Tab `visibilityState === hidden` pausiert der Poll. To
 
 | Datei | Rolle |
 |-------|--------|
-| [`apps/dev/web/config/custom.js`](../../../../apps/dev/web/config/custom.js) | Auth-Badges + Robot-Mount (lokales ESM) |
-| [`apps/dev/web/config/custom.css`](../../../../apps/dev/web/config/custom.css) | `.nxk3-robot-mascot` fixed corner |
+| [`apps/dev/web/config/services.yaml`](../../../../apps/dev/web/config/services.yaml) | Kachel-Liste inkl. `id:` für Badges |
+| [`apps/dev/web/config/custom.js`](../../../../apps/dev/web/config/custom.js) | Auth- + Versions-Badges + Robot-Mount (lokales ESM) |
+| [`apps/dev/web/config/custom.css`](../../../../apps/dev/web/config/custom.css) | Badge-Styles, Squircle, `.nxk3-robot-mascot` |
 | [`apps/dev/web/configmap.yaml`](../../../../apps/dev/web/configmap.yaml) | Argo-SoT — **muss** mit `config/*` synchron bleiben |
 | [`apps/dev/web/vendor/`](../../../../apps/dev/web/vendor/) | npm pins + esbuild → `dist/nxk3-robot.mjs` |
 | [`apps/dev/web/homepage-robot-vendor.configmap.yaml`](../../../../apps/dev/web/homepage-robot-vendor.configmap.yaml) | Dist als ConfigMap (generiert via `npm run sync-configmap`; Argo **ServerSideApply** wegen Größe) |
@@ -111,20 +159,23 @@ kubectl apply -f apps/dev/web/deployment.yaml
 kubectl -n homepage rollout restart deploy/web
 ```
 
-Argo CD AppSet `dev` → Pfad `apps/dev/web` synct dasselbe. Browser: hart neu laden (Cache von `custom.js`).
+Argo CD AppSet `dev` → Pfad `apps/dev/web` synct dasselbe. Browser: hart neu laden (Cache von `custom.js`). Init-Container kopiert ConfigMap in emptyDir — ohne Rollout/Neustart sieht die laufende Pod-Instanz Config-Änderungen nicht.
 
 ## Verifikation
 
 ```bash
 curl -sk https://web.stadthagen.dev/vendor/nxk3-robot.mjs | head -c 80
-curl -sk https://web.stadthagen.dev/api/config/custom.js | grep -E 'vendor/nxk3-robot|antenna|speed'
+curl -sk https://web.stadthagen.dev/api/config/custom.js | grep -E 'vendor/nxk3-robot|antenna|speed|VERSION_BADGES|AUTH_BADGES'
+curl -sk https://web.stadthagen.dev/api/config/custom.css | grep -E 'auth-badge--version|corner-shape'
+# services: Silo-id, kein Traefik-Host
+kubectl -n homepage get cm homepage-config -o jsonpath='{.data.services\.yaml}' | grep -E 'id: silo|traefik\.stadthagen'
 # Mirror (auth): Tags inkl. v0.3.0
 # Renovate: packageRules groupName homepage-robot-vendor
 curl -sk https://web.stadthagen.dev/api/widgets/kubernetes?lang=de | \
   jq '{nodes: (.nodes|length), ready: ([.nodes[]|select(.ready)]|length)}'
 ```
 
-Im Browser: Element `#nxk3-robot-root` mit Canvas; Network-Tab ohne `esm.sh`; `title` z. B. `nXk3: 13/13 Ready`.
+Im Browser: Element `#nxk3-robot-root` mit Canvas; Network-Tab ohne `esm.sh`; `title` z. B. `nXk3: 13/13 Ready`; Service-Cards mit OIDC/SSO- und Versions-Chips wo `id` gesetzt ist.
 
 ## Warum Vendor-ConfigMap statt Image-Build?
 

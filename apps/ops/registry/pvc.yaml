@@ -15,5 +15,6 @@ spec:
     - ReadWriteOnce
   resources:
     requests:
-      # Fresh lab registry; expand later if image cache grows (online expand via Longhorn)
-      storage: 2Gi
+      # Dual-arch paperless-erechnung (+ JRE/FOP) blew the 2Gi Dist PVC (ENOSPC → invalid content range).
+      # Online expand via Longhorn (allowVolumeExpansion on longhorn-loki-local).
+      storage: 20Gi

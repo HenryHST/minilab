@@ -85,6 +85,7 @@ data:
       <img alt="termix" title="Termix — HTTP 200" src="/api/v1/endpoints/apps_termix/health/badge.svg">
       <img alt="bytestash" title="ByteStash — HTTP 200" src="/api/v1/endpoints/apps_bytestash/health/badge.svg">
       <img alt="audiobookshelf" title="Audiobookshelf — HTTP 200" src="/api/v1/endpoints/apps_audiobookshelf/health/badge.svg">
+      <img alt="silo" title="Silo — HTTP 200 (/api/v1/ready)" src="/api/v1/endpoints/apps_silo/health/badge.svg">
       <img alt="homepage" title="Homepage — HTTP 200" src="/api/v1/endpoints/apps_homepage/health/badge.svg">
       <img alt="pgweb" title="pgweb — HTTP 200" src="/api/v1/endpoints/apps_pgweb/health/badge.svg">
       <img alt="vaultwarden" title="Vaultwarden — HTTP 200 (/alive)" src="/api/v1/endpoints/apps_vaultwarden/health/badge.svg">

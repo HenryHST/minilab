@@ -34,6 +34,8 @@ spec:
         app: paperless
     spec:
       enableServiceLinks: false
+      imagePullSecrets:
+        - name: registry-pull
       securityContext:
         fsGroup: 1000
       initContainers:
@@ -51,7 +53,9 @@ spec:
             - until nc -z redis.redis.svc.cluster.local 6379; do echo waiting-for-redis; sleep 3; done
       containers:
         - name: paperless
-          image: ghcr.io/paperless-ngx/paperless-ngx:3.5.1
+          # Custom: paperless-ngx:3.5.1 + paperless-ngx-erechnung==0.1.4 (FOP/JRE).
+          # Edit mirror: apps/dev/paperless-erechnung/
+          image: git.stadthagen.dev/dev/paperless-erechnung:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

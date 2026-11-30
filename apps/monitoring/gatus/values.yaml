@@ -253,6 +253,15 @@ config:
       conditions:
         - "[STATUS] == 200"
       alerts: *pushover
+    - name: silo
+      group: apps
+      url: https://silo.stadthagen.dev/api/v1/ready
+      interval: 2m
+      client:
+        timeout: 10s
+      conditions:
+        - "[STATUS] == 200"
+      alerts: *pushover
     - name: homepage
       group: apps
       url: https://web.stadthagen.dev

@@ -55,6 +55,26 @@
       title: "Anmeldung über Authentik (OIDC)",
       kind: "oidc",
     },
+    bookstack: {
+      label: "OIDC",
+      title: "Anmeldung über Authentik (OIDC)",
+      kind: "oidc",
+    },
+    paperless: {
+      label: "OIDC",
+      title: "Anmeldung über Authentik (OIDC)",
+      kind: "oidc",
+    },
+    grafana: {
+      label: "OIDC",
+      title: "Anmeldung über Authentik (OIDC)",
+      kind: "oidc",
+    },
+    gatus: {
+      label: "OIDC",
+      title: "Anmeldung über Authentik (OIDC)",
+      kind: "oidc",
+    },
   };
 
   const VERSION_BADGES = {
@@ -69,6 +89,20 @@
     audiobookshelf: "2.38.0",
     silo: "build-3157",
     hubble: "1.20.4",
+    bookstack: "v26.09.2",
+    paperless: "3.5.1",
+    grafana: "13.2.3",
+    gatus: "v5.38.0",
+    omnitools: "0.7.0",
+    drawio: "32.6.10",
+    longhorn: "v1.13.0",
+    prometheus: "v3.16.0",
+    kromgo: "0.16.4",
+    alertmanager: "v0.34.2",
+    loki: "3.7.8",
+    argocd: "v3.6.3",
+    headlamp: "v0.45.0",
+    ittools: "2024.10.22",
   };
 
   const ROBOT_POLL_MS = 10000;

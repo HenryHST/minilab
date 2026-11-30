@@ -1,6 +1,7 @@
 ---
 - nXk3:
     - Argo CD:
+        id: argocd
         href: https://argocd.stadthagen.dev
         icon: argo-cd.png
         description: GitOps
@@ -36,10 +37,12 @@
         description: Updates Downloader
 - Tools:
     - Omni Tools:
+        id: omnitools
         href: https://omni-tools.stadthagen.dev
         icon: si-docker-#2496ED
         description: omni-tools
     - IT Tools:
+        id: ittools
         href: https://it-tools.stadthagen.dev
         icon: si-docker-#2496ED
         description: it-tools
@@ -52,6 +55,7 @@
         icon: si-postgresql-#4169E1
         description: PostgreSQL Web UI
     - Draw.io:
+        id: drawio
         href: https://drawio.stadthagen.dev
         icon: si-diagramsdotnet-#F08705
         description: Diagram editor
@@ -76,6 +80,7 @@
         icon: si-bitwarden-#175DDC
         description: backup restore (admins)
     - BookStack:
+        id: bookstack
         href: https://book.stadthagen.dev
         icon: bookstack.png
         description: Bedienungshandbuch
@@ -85,6 +90,7 @@
         icon: bytestash.png
         description: code snippets
     - Paperless:
+        id: paperless
         href: https://paperless.stadthagen.dev
         icon: https://www.svgrepo.com/show/518457/paperless.svg
         description: Dokumente / OCR
@@ -100,14 +106,17 @@
         description: Media streaming
 - Monitoring:
     - Longhorn:
+        id: longhorn
         href: https://longhorn.stadthagen.dev
         icon: si-rancher-#0075A8
         description: distributed storage
     - Grafana:
+        id: grafana
         href: https://grafana.stadthagen.dev
         icon: si-grafana-#F46800
         description: dashboards & alerting
     - Headlamp:
+        id: headlamp
         href: https://headlamp.stadthagen.dev
         icon: si-docker-#2496ED
         description: dashboards
@@ -117,22 +126,27 @@
         icon: si-cilium-#F8C21A
         description: Cilium flow visualization
     - Prometheus:
+        id: prometheus
         href: https://prometheus.stadthagen.dev
         icon: si-prometheus-#E6522C
         description: metrics & scrape targets
     - Kromgo:
+        id: kromgo
         href: https://kromgo.stadthagen.dev
         icon: si-prometheus-#E6522C
         description: metric badges (LAN)
     - Alertmanager:
+        id: alertmanager
         href: https://alert-manager.stadthagen.dev
         icon: si-prometheus-#E6522C
         description: alert routing & silences
     - Loki:
+        id: loki
         href: https://loki.stadthagen.dev
         icon: si-grafana-#F46800
         description: log aggregation
     - Gatus:
+        id: gatus
         href: https://status.stadthagen.dev
         icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/gatus.png
         description: status.stadthagen.dev

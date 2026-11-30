@@ -17,6 +17,8 @@ spec:
         app: paperless-worker
     spec:
       enableServiceLinks: false
+      imagePullSecrets:
+        - name: registry-pull
       securityContext:
         fsGroup: 1000
       # Must share node with web: Longhorn RWO data/media/export cannot multi-attach.
@@ -29,7 +31,8 @@ spec:
               topologyKey: kubernetes.io/hostname
       containers:
         - name: worker
-          image: ghcr.io/paperless-ngx/paperless-ngx:3.5.1
+          # Same tag as web — consumer/worker runs E-Rechnung parsers.
+          image: git.stadthagen.dev/dev/paperless-erechnung:1.0.0
           imagePullPolicy: IfNotPresent
           # Bypass s6 multi-service boot — `args: [worker]` exits with "worker: not found"
           # after init and kills the container. Run Celery directly (same as svc-worker).

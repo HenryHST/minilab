@@ -18,6 +18,7 @@ background:
 
 cardBlur: sm
 useEqualHeights: true
+fullWidth: true
 
 layout:
   nXk3:

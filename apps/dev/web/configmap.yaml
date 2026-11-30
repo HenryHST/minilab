@@ -36,6 +36,7 @@ data:
     ---
     - nXk3:
         - Argo CD:
+            id: argocd
             href: https://argocd.stadthagen.dev
             icon: argo-cd.png
             description: GitOps
@@ -71,10 +72,12 @@ data:
             description: Updates Downloader
     - Tools:
         - Omni Tools:
+            id: omnitools
             href: https://omni-tools.stadthagen.dev
             icon: si-docker-#2496ED
             description: omni-tools
         - IT Tools:
+            id: ittools
             href: https://it-tools.stadthagen.dev
             icon: si-docker-#2496ED
             description: it-tools
@@ -87,6 +90,7 @@ data:
             icon: si-postgresql-#4169E1
             description: PostgreSQL Web UI
         - Draw.io:
+            id: drawio
             href: https://drawio.stadthagen.dev
             icon: si-diagramsdotnet-#F08705
             description: Diagram editor
@@ -111,6 +115,7 @@ data:
             icon: si-bitwarden-#175DDC
             description: backup restore (admins)
         - BookStack:
+            id: bookstack
             href: https://book.stadthagen.dev
             icon: bookstack.png
             description: Bedienungshandbuch
@@ -120,6 +125,7 @@ data:
             icon: bytestash.png
             description: code snippets
         - Paperless:
+            id: paperless
             href: https://paperless.stadthagen.dev
             icon: https://www.svgrepo.com/show/518457/paperless.svg
             description: Dokumente / OCR
@@ -135,14 +141,17 @@ data:
             description: Media streaming
     - Monitoring:
         - Longhorn:
+            id: longhorn
             href: https://longhorn.stadthagen.dev
             icon: si-rancher-#0075A8
             description: distributed storage
         - Grafana:
+            id: grafana
             href: https://grafana.stadthagen.dev
             icon: si-grafana-#F46800
             description: dashboards & alerting
         - Headlamp:
+            id: headlamp
             href: https://headlamp.stadthagen.dev
             icon: si-docker-#2496ED
             description: dashboards
@@ -152,22 +161,27 @@ data:
             icon: si-cilium-#F8C21A
             description: Cilium flow visualization
         - Prometheus:
+            id: prometheus
             href: https://prometheus.stadthagen.dev
             icon: si-prometheus-#E6522C
             description: metrics & scrape targets
         - Kromgo:
+            id: kromgo
             href: https://kromgo.stadthagen.dev
             icon: si-prometheus-#E6522C
             description: metric badges (LAN)
         - Alertmanager:
+            id: alertmanager
             href: https://alert-manager.stadthagen.dev
             icon: si-prometheus-#E6522C
             description: alert routing & silences
         - Loki:
+            id: loki
             href: https://loki.stadthagen.dev
             icon: si-grafana-#F46800
             description: log aggregation
         - Gatus:
+            id: gatus
             href: https://status.stadthagen.dev
             icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/gatus.png
             description: status.stadthagen.dev
@@ -177,6 +191,7 @@ data:
               classes: h-72
               allowScrolling: yes
               refreshInterval: 60000
+
   settings.yaml: |
     ---
     title: Stadthagen Home
@@ -467,6 +482,26 @@ data:
           title: "Anmeldung über Authentik (OIDC)",
           kind: "oidc",
         },
+        bookstack: {
+          label: "OIDC",
+          title: "Anmeldung über Authentik (OIDC)",
+          kind: "oidc",
+        },
+        paperless: {
+          label: "OIDC",
+          title: "Anmeldung über Authentik (OIDC)",
+          kind: "oidc",
+        },
+        grafana: {
+          label: "OIDC",
+          title: "Anmeldung über Authentik (OIDC)",
+          kind: "oidc",
+        },
+        gatus: {
+          label: "OIDC",
+          title: "Anmeldung über Authentik (OIDC)",
+          kind: "oidc",
+        },
       };
 
       const VERSION_BADGES = {
@@ -481,6 +516,20 @@ data:
         audiobookshelf: "2.38.0",
         silo: "build-3157",
         hubble: "1.20.4",
+        bookstack: "v26.09.2",
+        paperless: "3.5.1",
+        grafana: "13.2.3",
+        gatus: "v5.38.0",
+        omnitools: "0.7.0",
+        drawio: "32.6.10",
+        longhorn: "v1.13.0",
+        prometheus: "v3.16.0",
+        kromgo: "0.16.4",
+        alertmanager: "v0.34.2",
+        loki: "3.7.8",
+        argocd: "v3.6.3",
+        headlamp: "v0.45.0",
+        ittools: "2024.10.22",
       };
 
       const ROBOT_POLL_MS = 10000;

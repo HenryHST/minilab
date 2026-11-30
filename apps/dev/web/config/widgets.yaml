@@ -6,11 +6,11 @@
     refresh: 3000
 
 - datetime:
-    text_size: xl
+    text_size: md
     locale: de
     format:
-        timeStyle: long
-        dateStyle: long
+        timeStyle: medium
+        dateStyle: medium
         hourCycle: h23
 
 - kubernetes:

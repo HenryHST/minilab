@@ -5,7 +5,8 @@ Document management with OCR (deu+eng, deskew/rotate on), Authentik OIDC, Gotenb
 | | |
 |--|--|
 | Argo | ApplicationSet `dev`, wave `3`, NS `paperless` |
-| Images | `paperless-ngx:3.4.1`, `postgres:18`, `gotenberg:8.38.0`, `tika:4.1.0`, helpers `k8s-toolbox:1.0.2` |
+| Images | `git.stadthagen.dev/dev/paperless-erechnung:1.0.0` (base `paperless-ngx:3.5.1` + plugin `0.1.4`), `gotenberg:9.4.1`, `tika:4.2.0`, helpers `k8s-toolbox:1.0.2` |
+| E-Rechnung | Parsers via entry-points (not `PAPERLESS_APPS`); image tree `apps/dev/paperless-erechnung/`; OCI + Git backed up by Forgejo → pi7cl `forgejo-backups` |
 | Valkey | `redis://redis.redis.svc.cluster.local:6379/0` (`apps/infra/redis`, `valkey/valkey:9.1.2-alpine`) |
 | LAN | https://paperless.stadthagen.dev |
 | Ext | https://paperless-ext.stadthagen.dev (pangolin-publish `enabled: false` until flipped) |
@@ -31,7 +32,7 @@ See `secret.example.yaml.txt`.
 1. Host paths on `nxk3-w01` (uid/gid `1000`): Infra_LAB `ansible-playbook site.yaml --tags prereq --limit nxk3-w01` — or manual `mkdir`/`chown` for `/var/lib/paperless-{data,media,export}`. Details: BookStack **Paperless → Deploy & Verify**.
 2. un10 HPScan NFS ACL includes k3s node IPs.
 3. LAN DNS `paperless.stadthagen.dev` → `192.168.0.215`.
-4. NFS dir `192.168.0.25:/var/nfs/shared/infra01/paperless-backups` exists.
+4. NFS dir `192.168.0.25:/infra01/paperless-backups` exists.
 5. Mailbox `paperless@stadthagen.dev` on `mail.henrystadthagen.de` + `PAPERLESS_IMAP_PASSWORD` set.
 
 ## Verify
@@ -45,6 +46,17 @@ kubectl -n paperless get pods -o wide | rg 'paperless-|paperless-worker'
 ```
 
 OIDC login via LAN; drop a scan into HPScan → consume. IMAP: send a PDF to `paperless@stadthagen.dev` → Settings → Mail shows account/rule; document gets tag `inbox` (~10 min poll).
+
+**E-Rechnung parsers** (after image switch):
+
+```bash
+kubectl -n paperless get secret registry-pull
+kubectl -n paperless logs deploy/paperless | rg -i "Loaded third-party parser"
+kubectl -n paperless exec deploy/paperless -- fop -version
+kubectl -n paperless exec deploy/paperless -- python -c 'import paperless_ngx_erechnung'
+```
+
+Expect `XRechnung` / `ZUGFeRD` in logs. Ingest an XRechnung XML and a ZUGFeRD PDF to confirm metadata + archive PDF.
 
 **Gotenberg / Tika smoke** (CronJob `paperless-gt-smoke`, every 6h): LibreOffice convert → PDF → Tika text extract; then system status (workloads, CNPG, PVC, health, backups), **Paperless API** (Secret `paperless-gt-smoke` / `api-token`), app **version** + image, and optional **Trivy** VulnerabilityReports (`TRIVY_REPORT=1` default). Report language: `REPORT_LANG=de|en` (default `de`). PDF mailed to `paperless@stadthagen.dev` (Subject `SMOKE=… SYS=… TRIVY=…`, optional `[FAIL-PDF]`). After bumping `gotenberg.yaml` / `tika.yaml` tags, run manually:
 
@@ -71,9 +83,9 @@ ADR: [`docs/adr/0026-paperless-ngx.md`](../../docs/adr/0026-paperless-ngx.md) ·
 
 ## Trivy residuals (accepted until upstream)
 
-Pin helpers to `git.stadthagen.dev/ops/k8s-toolbox:1.0.2` (DB jobs) or `:1.0.2-slim` (kubectl-only). Remaining **HIGH** on app images need newer upstream releases (do not custom-patch here):
+Pin helpers to `git.stadthagen.dev/ops/k8s-toolbox:1.0.2` (DB jobs) or `:1.0.2-slim` (kubectl-only). App image is custom `paperless-erechnung` (JRE/FOP layers may add findings — rebuild after upstream base bumps; do not ad-hoc patch in-cluster):
 
-- `paperless-ngx:3.4.1` — re-check VulnerabilityReports after bump (3.4.0 shipped DRF/msgpack/setuptools security bumps); residual only if still HIGH
-- `gotenberg:8.38.0` — Chromium ≥155.0.8059.79 (or 156.x); wait for next Gotenberg stable
+- `paperless-erechnung:1.0.0` (base `paperless-ngx:3.5.1`) — re-check VulnerabilityReports after base/plugin bump
+- `gotenberg:9.4.1` — wait for upstream Chromium bumps if HIGH remains
 - CNPG `18.6-202610190957` — newest dated bookworm tag at pin time
 - `k8s-toolbox:1.0.2` still ships kubectl **v1.37.1** (same Go `stdlib`/`x/net` as 1.0.0); further Go hygiene = Forgejo kubectl bump, not a SemVer-only retarget

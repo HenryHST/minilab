@@ -20,8 +20,10 @@ env:
   TZ: Europe/Berlin
   PUID: "911"
   PGID: "911"
-  # Public OIDC/callback host via Pangolin Newt (LAN book.stadthagen.dev shares SESSION_DOMAIN).
-  APP_URL: https://book-ext.stadthagen.dev
+  # Canonical host. book-ext has no DNS (LAN or public) and no Gateway listener,
+  # so APP_URL=book-ext makes every page, asset, and OIDC link unresolvable.
+  # Switch back to book-ext only after its A record and HTTPS listener exist.
+  APP_URL: https://book.stadthagen.dev
   # Share session/CSRF cookie across book + book-ext (avoids 419 when hosts differ).
   SESSION_DOMAIN: ".stadthagen.dev"
   APP_LANG: de

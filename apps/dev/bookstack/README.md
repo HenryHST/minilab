@@ -7,7 +7,7 @@ Wiki / Wissensdatenbank:
 | LAN | `https://book.stadthagen.dev` (Traefik) |
 | Internet | `https://book-ext.stadthagen.dev` (Pangolin → Newt → ClusterIP) |
 
-`APP_URL` is the public host (`book-ext`) so OIDC callbacks work from the internet. `SESSION_DOMAIN=.stadthagen.dev` shares the session/CSRF cookie across LAN `book` and `book-ext` (otherwise LAN `/login` POSTs to `book-ext` and Laravel returns **419 Page Expired**). Argo applies **`helm-manifest.yaml`** (regenerate after values changes: `helm template bookstack ./charts/bookstack -f values.yaml --namespace bookstack > helm-manifest.yaml`). Authentik also allows LAN redirects (`bookstack_url` + `bookstack_external_url`).
+`APP_URL` is `https://book.stadthagen.dev` until `book-ext` has DNS and a Gateway listener. With `APP_URL=book-ext` the LAN host redirects and every asset/OIDC link points at a name that does not resolve. `SESSION_DOMAIN=.stadthagen.dev` stays so a later `book-ext` host can share the session cookie. Argo applies **`helm-manifest.yaml`** (regenerate after values changes: `helm template bookstack ./charts/bookstack -f values.yaml --namespace bookstack > helm-manifest.yaml`). Authentik also allows LAN redirects (`bookstack_url` + `bookstack_external_url`).
 
 ## Überblick
 
@@ -38,7 +38,7 @@ Vor dem ersten Sync SecretSpecs / Ansible anlegen — Vorlage: [`secret.example.
 ## Authentik
 
 1. Application + OAuth2/OIDC Provider, Slug `bookstack`
-2. Redirect URI (strict): `https://book-ext.stadthagen.dev/oidc/callback` (primary via `APP_URL`) plus LAN `https://book.stadthagen.dev/oidc/callback`
+2. Redirect URI (strict): `https://book.stadthagen.dev/oidc/callback` (primary via `APP_URL`) plus `https://book-ext.stadthagen.dev/oidc/callback` once that host exists
 3. Post-Logout / login URIs on both hosts (`bookstack_url` + `bookstack_external_url`)
 4. Gruppen (Namen = BookStack-Rollen): `BookStack Admin` / `BookStack Editor` / `BookStack Familie` (OIDC `groups` claim; Bootstrap legt die Rollen an)
 5. Client-Secret → SecretSpec `bookstack-oauth`

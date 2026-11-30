@@ -40,7 +40,7 @@
       title: "Anmeldung über Authentik (OIDC)",
       kind: "oidc",
     },
-    wud: {
+    wupd: {
       label: "OIDC",
       title: "Anmeldung über Authentik (OIDC)",
       kind: "oidc",

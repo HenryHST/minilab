@@ -30,10 +30,10 @@
         href: https://git.stadthagen.dev
         icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/forgejo.svg
         description: Git + OCI Registry
-    - WUD:
-        id: wud
+    - WUPD:
+        id: wupd
         href: https://wupd.stadthagen.dev
-        icon: wud.png
+        icon: wupd.png
         description: Updates Downloader
 - Tools:
     - Omni Tools:

@@ -49,9 +49,10 @@ Login-Incidents (State-Race, `external_auth_id` nach Authentik-Restore, 419/`SES
 
 ### OIDC Relink nach Authentik-Restore
 
-ConfigMap `bookstack-oidc-relink` (`enabled` / `dry_run`) + PostSync-Job [`oidc-relink.yaml`](oidc-relink.yaml). Authentik-Exec-RBAC: [`../../ops/authentik/bookstack-oidc-relink-rbac.yaml`](../../ops/authentik/bookstack-oidc-relink-rbac.yaml).
+[`oidc-relink.yaml`](oidc-relink.yaml): ConfigMap-Script + **CronJob** (alle 6 h, apply) + PostSync-Job (manuell via `enabled`/`dry_run`). Authentik-Exec-RBAC: [`../../ops/authentik/bookstack-oidc-relink-rbac.yaml`](../../ops/authentik/bookstack-oidc-relink-rbac.yaml). Authentik-Restore triggert `bookstack-oidc-relink-post-ak-restore`.
 
-Nach IdP-Restore: `enabled=true` + `dry_run=true` → Sync/Logs → bei `DRIFT` `dry_run=false` → Sync → `enabled=false`.
+Sofort: `kubectl -n bookstack create job --from=cronjob/bookstack-oidc-relink bookstack-oidc-relink-manual`.
+Manuell PostSync: `enabled=true` (+ optional `dry_run=false`) → Argo Sync → danach `enabled=false`.
 
 ## Theme modules & PDF fonts (GitOps)
 
@@ -61,7 +62,7 @@ Argo **PostSync**-Job [`theme-modules-sync.yaml`](theme-modules-sync.yaml) insta
 |------|--------|
 | [`hacks/`](hacks/) | Modul-ZIPs (siehe [`hacks/SOURCES.md`](hacks/SOURCES.md)) |
 | [`fonts/dompdf/`](fonts/dompdf/) | Noto TTFs — nur `NotoSans.ttf` / `NotoSans-Bold.ttf` als ConfigMap (siehe [`fonts/SOURCES.md`](fonts/SOURCES.md)) |
-| [`theme-overlay/`](theme-overlay/) | `functions.php` + PDF-Font-CSS für dompdf |
+| [`theme-overlay/`](theme-overlay/) | `functions.php` + PDF-Font-CSS + Duo/Schmalbildschirm-CSS (`duo-mobile-head`) |
 
 ConfigMaps (`hack-cm-*.yaml`, `font-cm-notosans*.yaml`, `theme-overlay-cm.yaml`) tragen die Binaries; der Job mountet sie und `kubectl cp`/`install-module` in den BookStack-Pod.
 
@@ -102,6 +103,15 @@ Fehleranalyse (Incident 2026-10-17, Hypothesen/Evidenz/Verify): BookStack-Buch [
 - Fonts: hinted `NotoSans.ttf` / `NotoSans-Bold.ttf` → PVC `/config/www/fonts/dompdf/` + ephemeral `/app/www/storage/fonts/dompdf/` (PostSync Job). **Must be writable by `abc`** (`.ufm` + `installed-fonts.json`); root-owned metrics from CLI `artisan` PDF break UI export until `chown -R abc:abc` that dir
 - Rollen: UI-Export braucht System-Permission **`content-export`** (Rolle **BookStack Familie** enthält sie seit Bootstrap/`docs-import-configmap.yaml`)
 - CSS (Theme-Root): `pdf-fonts-head.blade.php` + `functions.php` (`renderBefore` base-body-start) — Sans für Fließtext; `code`/`pre` mit Mono-Stack (Fallback DejaVu, bis Mono separat geliefert wird)
+
+### Duo / Schmalbildschirm
+
+Theme-Overlay `duo-mobile-head.blade.php` verdichtet Header, Breadcrumbs, Content und Actions für Duo Outer / Split View — **gleiche Breakpoints wie Homepage** (`apps/dev/web/config/custom.css`):
+
+- `@media (max-width: 600px)` — leichte Verdichtung
+- `@media (max-width: 420px)` — kompaktes Layout inkl. `safe-area-inset-*`
+
+Kein Dual-Pane; nur CSS. Nach Overlay-Änderung: PostSync-Job bzw. `kubectl -n bookstack delete job bookstack-theme-modules-sync --ignore-not-found` + Argo Sync.
 
 ## Helm neu rendern
 

@@ -157,11 +157,14 @@ spec:
                  # Drop root-owned metrics so first FPM export regenerates as abc if needed
                  find /app/www/storage/fonts/dompdf -maxdepth 1 \( -name "*.ufm" -o -name "installed-fonts.json" \) ! -user abc -delete 2>/dev/null || true'
 
-              echo "Sync theme overlay (PDF font CSS)..."
+              echo "Sync theme overlay (PDF font CSS + Duo mobile densify)..."
               # Theme views resolve from theme_path() root (not views/)
               kcp /overlay/functions.php "$NS/$POD:/config/www/themes/custom/functions.php"
               kcp /overlay/pdf-fonts-head.blade.php "$NS/$POD:/config/www/themes/custom/pdf-fonts-head.blade.php"
-              kubectl -n "$NS" exec "$POD" -- rm -f /config/www/themes/custom/views/pdf-fonts-head.blade.php
+              kcp /overlay/duo-mobile-head.blade.php "$NS/$POD:/config/www/themes/custom/duo-mobile-head.blade.php"
+              kubectl -n "$NS" exec "$POD" -- rm -f \
+                /config/www/themes/custom/views/pdf-fonts-head.blade.php \
+                /config/www/themes/custom/views/duo-mobile-head.blade.php
 
               # Book covers (docs-import): php-fpm runs as abc; ensure cover_book is writable.
               # Fresh PVCs often have /config/www/uploads/images owned by root without cover_book.

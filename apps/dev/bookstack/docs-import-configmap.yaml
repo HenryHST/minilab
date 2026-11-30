@@ -280,9 +280,11 @@ data:
     H1_RE = re.compile(r"^#\s+(.+)$", re.MULTILINE)
     CHAPTER_MD_RE = re.compile(r"^\d{2}-.+\.md$")
     
-    # Content ACL: only these roles see/edit shelf Familie (+ its books).
+    # Content ACL for shelf Familie (+ its books).
+    # Include GitOps Import so the docs-import token can still list/upsert after ACL
+    # is applied — otherwise every CronJob creates a new Familie / Wichtige Kontakte.
     FAMILIE_SHELF_NAME = "Familie"
-    FAMILIE_ACL_ROLE_NAMES = ("BookStack Admin", "BookStack Familie")
+    FAMILIE_ACL_ROLE_NAMES = ("BookStack Admin", "BookStack Familie", "GitOps Import")
     
     
     def die(msg: str, code: int = 1) -> None:

@@ -190,28 +190,23 @@ Am 2026-10-23 erneut: Henry nach weiterem Authentik-Restore (`a3e40827…` → l
 
 | Maßnahme | Status | Hinweis |
 |--|--|--|
-| Relink-Job nach Authentik-Restore | **umgesetzt** | ConfigMap `bookstack-oidc-relink` + PostSync-Job; Default `enabled=false`, `dry_run=true` |
+| Relink CronJob (alle 6 h, apply) | **umgesetzt** | Auto-Heal ohne manuelles CM-Patch |
+| Relink nach Authentik-Restore | **umgesetzt** | Restore erzeugt `bookstack-oidc-relink-post-ak-restore` aus dem CronJob |
+| Relink PostSync (manuell) | **umgesetzt** | CM `enabled`/`dry_run`; Default `enabled=false` |
 | Terraform `sub_mode` → `user_uuid` | nicht gewählt | bliebe Migration aller App-Links; `hashed_user_id` bleibt SoT |
 
-**SECRET_KEY** und User-PKs bei Restore weiterhin strikt mitführen (siehe Authentik Backup/Verify). Zusätzlich nach jedem Restore mit möglichem Drift:
+**SECRET_KEY** und User-PKs bei Restore weiterhin strikt mitführen (siehe Authentik Backup/Verify). Zusätzlich:
 
 ```bash
-# 1) Dry-run (Default)
+# Sofort-Relink (Apply)
+kubectl -n bookstack create job --from=cronjob/bookstack-oidc-relink bookstack-oidc-relink-manual
+kubectl -n bookstack logs -f job/bookstack-oidc-relink-manual -c relink
+
+# Optional PostSync-Pfad (Dry-run → Apply → Reset)
 kubectl -n bookstack patch cm bookstack-oidc-relink --type merge \
   -p '{"data":{"enabled":"true","dry_run":"true"}}'
-# Argo Sync App bookstack (PostSync-Job) — oder:
-kubectl -n bookstack delete job bookstack-oidc-relink --ignore-not-found
-# (nach Sync legt Argo den Hook neu an; Logs:)
-kubectl -n bookstack logs job/bookstack-oidc-relink -c relink
-
-# 2) Apply bei DRIFT-Zeilen
-kubectl -n bookstack patch cm bookstack-oidc-relink --type merge \
-  -p '{"data":{"enabled":"true","dry_run":"false"}}'
-# Sync / Job erneut → summary updated=N
-
-# 3) wieder absichern
-kubectl -n bookstack patch cm bookstack-oidc-relink --type merge \
-  -p '{"data":{"enabled":"false","dry_run":"true"}}'
+# Argo Sync App bookstack → Logs job/bookstack-oidc-relink
+# bei DRIFT: dry_run=false → Sync → enabled=false / dry_run=true
 ```
 
 GitOps: [`apps/dev/bookstack/oidc-relink.yaml`](../../../../apps/dev/bookstack/oidc-relink.yaml), RBAC Authentik-Exec: [`apps/ops/authentik/bookstack-oidc-relink-rbac.yaml`](../../../../apps/ops/authentik/bookstack-oidc-relink-rbac.yaml).

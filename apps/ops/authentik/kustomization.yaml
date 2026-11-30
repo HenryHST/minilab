@@ -19,6 +19,7 @@ resources:
   - podmonitor.yaml
   - backup-cronjob.yaml
   - restore-bootstrap.yaml
+  - bookstack-oidc-relink-rbac.yaml
   - certificate.yaml
   - referencegrant-gateway-tls.yaml
   - httproute.yaml

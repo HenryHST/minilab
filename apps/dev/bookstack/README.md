@@ -49,7 +49,7 @@ Login-Incidents (State-Race, `external_auth_id` nach Authentik-Restore, 419/`SES
 
 ### OIDC Relink nach Authentik-Restore
 
-[`oidc-relink.yaml`](oidc-relink.yaml): ConfigMap-Script + **CronJob** (alle 6 h, apply) + PostSync-Job (manuell via `enabled`/`dry_run`). Authentik-Exec-RBAC: [`../../ops/authentik/bookstack-oidc-relink-rbac.yaml`](../../ops/authentik/bookstack-oidc-relink-rbac.yaml). Authentik-Restore triggert `bookstack-oidc-relink-post-ak-restore`.
+[`oidc-relink.yaml`](oidc-relink.yaml): ConfigMap-Script + **CronJob** `bookstack-oidc-relink` (alle 6 h, apply) + PostSync-Job `bookstack-oidc-relink-hook` (manuell via `enabled`/`dry_run`; eigener Name, sonst Argo CronJob-Health-Timeout). Authentik-Exec-RBAC: [`../../ops/authentik/bookstack-oidc-relink-rbac.yaml`](../../ops/authentik/bookstack-oidc-relink-rbac.yaml). Authentik-Restore triggert `bookstack-oidc-relink-post-ak-restore`.
 
 Sofort: `kubectl -n bookstack create job --from=cronjob/bookstack-oidc-relink bookstack-oidc-relink-manual`.
 Manuell PostSync: `enabled=true` (+ optional `dry_run=false`) → Argo Sync → danach `enabled=false`.

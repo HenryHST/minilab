@@ -219,10 +219,12 @@ spec:
                   - key: relink.sh
                     path: relink.sh
 ---
+# Distinct name from CronJob bookstack-oidc-relink — same-name Job+CronJob
+# makes Argo CD CronJob health Lua hit "context deadline exceeded".
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: bookstack-oidc-relink
+  name: bookstack-oidc-relink-hook
   namespace: bookstack
   annotations:
     argocd.argoproj.io/hook: PostSync

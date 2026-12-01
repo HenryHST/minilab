@@ -33,7 +33,7 @@ spec:
     spec:
       containers:
         - name: gotenberg
-          image: gotenberg/gotenberg:9.4.1
+          image: gotenberg/gotenberg:9.11.0
           imagePullPolicy: IfNotPresent
           args:
             - gotenberg

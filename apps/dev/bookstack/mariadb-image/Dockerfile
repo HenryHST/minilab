@@ -2,7 +2,7 @@
 # Rebuild gosu with Go 1.25.7 and replace the binary.
 ARG GOLANG_VERSION=1.25.7
 ARG GOSU_VERSION=1.19
-ARG MARIADB_TAG=11.8.9
+ARG MARIADB_TAG=11.8.10
 
 FROM golang:${GOLANG_VERSION}-bookworm AS gosu
 ARG GOSU_VERSION

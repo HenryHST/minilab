@@ -66,6 +66,9 @@ spec:
               protocol: TCP
             - port: "443"
               protocol: TCP
+            # unifi-sms BFF proxy (Service :8080)
+            - port: "8080"
+              protocol: TCP
     # UniFi NFS for Vaultwarden backup archives (RO mount /backup)
     - toCIDRSet:
         - cidr: 192.168.0.25/32

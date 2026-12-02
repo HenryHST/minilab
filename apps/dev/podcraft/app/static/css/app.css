@@ -293,70 +293,36 @@ html[data-theme="light"] #tooltip { background: #0f172a; }
 }
 .sidebar .avatar { background: radial-gradient(circle at 30% 30%, #60a5fa, #1d4ed8 70%); color: #fff; }
 
-/* Brand logo scene (layered SVG) */
+/* Brand logo scene (intro SVG assets) */
 .topbar-left .brand-logo {
-  width: 56px; height: 56px; flex-shrink: 0; perspective: 420px; perspective-origin: 50% 40%;
+  width: 56px; height: 62px; flex-shrink: 0; perspective: 420px; perspective-origin: 50% 40%;
   cursor: pointer; background: none; border: 0; padding: 0;
 }
 .topbar-left .brand-logo:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 12px; }
 .brand-logo-scene {
   width: 100%; height: 100%; transform-style: preserve-3d;
-  transform: rotateY(-14deg) rotateX(10deg); border-radius: 12px;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent), 4px 8px 16px rgba(2, 6, 23, 0.45);
+  transform: rotateY(-8deg) rotateX(6deg); border-radius: 12px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent), 4px 8px 16px rgba(2, 6, 23, 0.35);
+  overflow: hidden; background: transparent;
 }
-.brand-logo-scene .logo-svg { width: 100%; height: 100%; display: block; overflow: visible; transform-style: preserve-3d; }
-.brand-logo-scene .logo-layer { transform-box: fill-box; transform-origin: center; transform-style: preserve-3d; }
-.brand-logo-scene .logo-layer-tile { transform: translateZ(0); }
-.brand-logo-scene .logo-layer-water { transform: translateZ(5px); }
-.brand-logo-scene .logo-layer-hull { transform: translateZ(9px); }
-.brand-logo-scene .logo-layer-sail { transform: translateZ(14px); }
+.brand-logo-scene .logo-intro {
+  width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; user-select: none;
+}
 @keyframes logoFloatScene {
-  0%, 100% { transform: rotateY(-14deg) rotateX(10deg) translateY(0); }
-  50% { transform: rotateY(-10deg) rotateX(14deg) translateY(-2px); }
-}
-@keyframes logoFloatSail {
-  0%, 100% { transform: translateZ(14px) translateY(0) rotateZ(0deg); }
-  50% { transform: translateZ(16px) translateY(-1.5px) rotateZ(-2deg); }
-}
-@keyframes logoFloatWater {
-  0%, 100% { transform: translateZ(5px) scaleX(1); opacity: 0.95; }
-  50% { transform: translateZ(6px) scaleX(1.04); opacity: 1; }
+  0%, 100% { transform: rotateY(-8deg) rotateX(6deg) translateY(0); }
+  50% { transform: rotateY(-4deg) rotateX(10deg) translateY(-2px); }
 }
 @keyframes logoSetSailScene {
-  0% { transform: rotateY(22deg) rotateX(18deg) scale(0.86); opacity: 0.55; }
-  55% { transform: rotateY(-18deg) rotateX(8deg) scale(1.04); opacity: 1; }
-  100% { transform: rotateY(-14deg) rotateX(10deg) scale(1); opacity: 1; }
-}
-@keyframes logoSetSailHull {
-  0% { transform: translateZ(0) translateY(6px); opacity: 0; }
-  40% { opacity: 1; }
-  100% { transform: translateZ(9px) translateY(0); opacity: 1; }
-}
-@keyframes logoSetSailSail {
-  0% { transform: translateZ(2px) translateY(10px) scaleY(0.35); opacity: 0; }
-  45% { opacity: 1; }
-  70% { transform: translateZ(18px) translateY(-2px) scaleY(1.05); }
-  100% { transform: translateZ(14px) translateY(0) scaleY(1); opacity: 1; }
-}
-@keyframes logoSetSailWater {
-  0% { transform: translateZ(0) scaleX(0.4); opacity: 0; }
-  50% { opacity: 1; }
-  100% { transform: translateZ(5px) scaleX(1); opacity: 1; }
+  0% { transform: rotateY(14deg) rotateX(12deg) scale(0.92); opacity: 0.7; }
+  55% { transform: rotateY(-10deg) rotateX(4deg) scale(1.03); opacity: 1; }
+  100% { transform: rotateY(-8deg) rotateX(6deg) scale(1); opacity: 1; }
 }
 .brand-logo-scene[data-logo-anim="float"] { animation: logoFloatScene 3.6s ease-in-out infinite; }
-.brand-logo-scene[data-logo-anim="float"] .logo-layer-sail { animation: logoFloatSail 3.6s ease-in-out infinite; }
-.brand-logo-scene[data-logo-anim="float"] .logo-layer-water { animation: logoFloatWater 3.6s ease-in-out infinite; }
-.brand-logo-scene.logo-setsail-play { animation: logoSetSailScene 0.95s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.brand-logo-scene.logo-setsail-play .logo-layer-hull { animation: logoSetSailHull 0.95s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.brand-logo-scene.logo-setsail-play .logo-layer-sail { animation: logoSetSailSail 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both; }
-.brand-logo-scene.logo-setsail-play .logo-layer-water { animation: logoSetSailWater 0.85s ease-out 0.12s both; }
+.brand-logo-scene.logo-setsail-play { animation: logoSetSailScene 0.85s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .brand-logo[data-parallax="1"] { perspective: 160px; perspective-origin: 50% 45%; }
 .brand-logo-scene[data-logo-anim="parallax"] {
   animation: none; transition: transform 0.06s linear, box-shadow 0.12s ease-out;
   will-change: transform; transform-style: preserve-3d;
-}
-.brand-logo-scene[data-logo-anim="parallax"] .logo-layer {
-  animation: none; transition: transform 0.06s linear; will-change: transform; transform-style: preserve-3d;
 }
 
 /* KPI rings */
@@ -627,8 +593,8 @@ html[data-theme="light"] #tooltip { background: #0f172a; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-logo-scene, .brand-logo-scene .logo-layer { transform: none; opacity: 1; }
-  .brand-logo-scene { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .brand-logo-scene { transform: none; opacity: 1; animation: none !important;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent); }
 }
 
 /* —— Mockup parity 0.4.4: Podinfo / Logs / Settings / Docs —— */
@@ -892,6 +858,111 @@ html[data-theme="light"] #tooltip { background: #0f172a; }
 .restore-review .rr-name { font-family: var(--mono); font-size: 0.85rem; font-weight: 600; word-break: break-all; }
 .restore-review .rr-meta { font-size: 0.78rem; color: var(--muted); }
 .restore-review.is-empty .rr-name { color: var(--muted); font-family: var(--font); font-weight: 500; }
+
+/* SMS page — nested corners + Hero A modem strip */
+#page-sms {
+  --r-out: 12px;
+  --bd: 1px;
+  --pad-nest: 4px;
+  --r-in: calc(var(--r-out) - var(--bd) - var(--pad-nest));
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 720px;
+}
+#page-sms .card {
+  border-radius: var(--r-out);
+  border-width: var(--bd);
+  padding: var(--pad-nest);
+  overflow: hidden;
+}
+#page-sms .card-head { padding: 0.55rem 0.65rem 0.2rem; }
+#page-sms .card-head h2 { margin: 0; }
+.sms-card-body { padding: 0.35rem 0.35rem 0.45rem; }
+.sms-bridge-link { color: var(--accent); font-weight: 500; }
+.sms-bridge-link:hover { text-decoration: underline; }
+.modem-a-hero {
+  display: flex; flex-wrap: nowrap; gap: 1.75rem; align-items: center;
+  padding: 0.65rem 0.7rem; border-radius: var(--r-in);
+  background: var(--panel-2); border: 1px solid var(--border);
+  overflow-x: auto;
+}
+.modem-a-status { display: flex; align-items: center; gap: 0.7rem; flex: 0 0 auto; }
+.modem-a-status .signal-icon { display: grid; place-items: center; color: var(--ok); }
+.modem-a-status.is-down .signal-icon { color: var(--danger); }
+.modem-a-status .signal-icon svg {
+  width: 32px; height: 32px; stroke: currentColor; fill: none;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.modem-a-status .badge-pill {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.4rem 0.75rem; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ok) 40%, var(--border));
+  background: color-mix(in srgb, var(--ok) 12%, var(--panel));
+  font-weight: 600; font-size: 0.95rem; white-space: nowrap;
+}
+.modem-a-status.is-down .badge-pill {
+  border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
+  background: color-mix(in srgb, var(--danger) 12%, var(--panel));
+}
+.modem-a-meta {
+  display: flex; flex-wrap: nowrap; gap: 1.75rem; flex: 1 1 auto; align-items: center; min-width: 0;
+}
+.modem-chip {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0; border: 0; background: transparent;
+  font-size: 0.9rem; flex: 0 0 auto; white-space: nowrap;
+}
+.modem-chip .chip-ico { display: grid; place-items: center; color: var(--muted); }
+.modem-chip .chip-ico svg {
+  width: 26px; height: 26px; stroke: currentColor; fill: none;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.modem-chip .chip-k { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.modem-chip .chip-v { font-weight: 600; font-size: 0.98rem; }
+.sms-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0;
+}
+.sms-dot.ok { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); }
+.sms-dot.err { background: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 25%, transparent); }
+.sms-form { display: grid; gap: 0.75rem; }
+.sms-form .row {
+  display: grid;
+  grid-template-columns: minmax(140px, 200px) 1fr auto;
+  gap: 0.55rem;
+  align-items: start;
+}
+.sms-form .row > label { display: grid; gap: 0.35rem; align-content: start; }
+.sms-form input,
+.sms-form textarea {
+  border-radius: var(--r-in);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+.sms-form input { min-height: var(--touch); padding: 0.5rem 0.7rem; }
+.sms-form textarea { min-height: 88px; padding: 0.55rem 0.7rem; resize: vertical; }
+.sms-form .send-wrap { display: grid; gap: 0.35rem; align-content: start; }
+.sms-form .send-wrap .label-spacer {
+  font-size: 0.85rem; line-height: 1.2; visibility: hidden; user-select: none;
+}
+.sms-form .btn.primary {
+  min-height: var(--touch); padding: 0 1.1rem; white-space: nowrap;
+  border-radius: var(--r-in);
+}
+.sms-form .btn.primary[disabled] { opacity: 0.55; cursor: wait; }
+.toast.ok {
+  background: color-mix(in srgb, var(--ok) 16%, var(--panel));
+  border-color: color-mix(in srgb, var(--ok) 40%, var(--border));
+}
+
+@media (max-width: 900px) {
+  .sms-form .row { grid-template-columns: 1fr; }
+  .modem-a-hero, .modem-a-meta { gap: 1.25rem; }
+}
 
 @media (max-width: 820px) {
   .podinfo-layout {

@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>PROTOTYPE — Podcraft SMS UI</title>
+  <link rel="stylesheet" href="/app/static/css/app.css" />
+  <!-- Serve from apps/dev/podcraft: python3 -m http.server 8765 → /prototypes/sms-ui-mockup.html -->
+  <style>
+    /* Prototype-only extras (not in production CSS) */
+    .proto-banner {
+      position: sticky; top: 0; z-index: 90;
+      background: color-mix(in srgb, var(--warn) 18%, var(--panel));
+      border-bottom: 1px solid color-mix(in srgb, var(--warn) 45%, var(--border));
+      padding: 0.45rem 1rem; font-size: 0.82rem; color: var(--text);
+      display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center;
+    }
+    .proto-banner strong { color: var(--warn); }
+    .proto-bar {
+      position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%);
+      z-index: 100; display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center;
+      padding: 0.45rem; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 999px; box-shadow: 0 8px 28px rgba(0,0,0,0.35); max-width: calc(100vw - 1.5rem);
+    }
+    .proto-bar button {
+      min-height: 36px; padding: 0 0.75rem; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--panel-2); font-size: 0.78rem;
+    }
+    .proto-bar button.active { border-color: var(--accent); background: var(--accent-soft); }
+    /*
+     * Nested corners — "Share the center"
+     * Outer − Border − Padding = Inner  (e.g. 12 − 1 − 4 = 7)
+     */
+    #page-sms {
+      --r-out: 12px;
+      --bd: 1px;
+      --pad-nest: 4px;
+      --r-in: calc(var(--r-out) - var(--bd) - var(--pad-nest));
+      display: flex; flex-direction: column; gap: 0.75rem; max-width: 720px;
+    }
+    #page-sms .card {
+      border-radius: var(--r-out);
+      border-width: var(--bd);
+      padding: var(--pad-nest);
+      overflow: hidden;
+    }
+    #page-sms .card-head {
+      padding: 0.55rem 0.65rem 0.2rem;
+    }
+    #page-sms .card-head h2 { margin: 0; }
+    .sms-card-body {
+      padding: 0.35rem 0.35rem 0.45rem;
+    }
+    .modem-layout { display: none; }
+    .modem-layout.is-active { display: block; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); }
+    .dot.warn { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 25%, transparent); }
+    .dot.err { background: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 25%, transparent); }
+    .ico {
+      width: 18px; height: 18px; flex-shrink: 0; color: var(--muted);
+      stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .ico.lg { width: 28px; height: 28px; }
+    .ico.status-ok { color: var(--ok); }
+    .ico.status-err { color: var(--danger); }
+
+    /* A — Hero strip: one row, icons without frames */
+    .modem-a-hero {
+      display: flex; flex-wrap: nowrap; gap: 1.75rem; align-items: center;
+      padding: 0.65rem 0.7rem; border-radius: var(--r-in);
+      background: var(--panel-2); border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .modem-a-status {
+      display: flex; align-items: center; gap: 0.7rem; flex: 0 0 auto;
+    }
+    .modem-a-status .signal-icon {
+      display: grid; place-items: center; color: var(--ok);
+    }
+    .modem-a-status.is-down .signal-icon { color: var(--danger); }
+    .modem-a-status .signal-icon .ico {
+      width: 32px; height: 32px; color: inherit; stroke-width: 1.7;
+    }
+    .modem-a-status .badge-pill {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.4rem 0.75rem; border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--ok) 40%, var(--border));
+      background: color-mix(in srgb, var(--ok) 12%, var(--panel));
+      font-weight: 600; font-size: 0.95rem; white-space: nowrap;
+    }
+    .modem-a-status.is-down .badge-pill {
+      border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
+      background: color-mix(in srgb, var(--danger) 12%, var(--panel));
+    }
+    .modem-a-meta {
+      display: flex; flex-wrap: nowrap; gap: 1.75rem; flex: 1 1 auto; align-items: center;
+      min-width: 0;
+    }
+    .modem-chip {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0; border: 0; background: transparent;
+      font-size: 0.9rem; flex: 0 0 auto; white-space: nowrap;
+    }
+    .modem-chip .chip-ico {
+      display: grid; place-items: center;
+      background: none; border: 0; padding: 0;
+      color: var(--muted);
+    }
+    .modem-chip .chip-ico .ico {
+      width: 26px; height: 26px; color: inherit; stroke-width: 1.7;
+    }
+    .modem-chip .chip-k { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .modem-chip .chip-v { font-weight: 600; font-size: 0.98rem; }
+
+    /* B — Signal + quota */
+    .modem-b {
+      display: grid; grid-template-columns: auto 1fr; gap: 0.85rem; align-items: center;
+      padding: 0.65rem 0.7rem; border-radius: var(--r-in);
+      background: var(--panel-2); border: 1px solid var(--border);
+    }
+    .modem-b-signal {
+      width: 64px; height: 64px; border-radius: calc(var(--r-in) + 2px);
+      display: grid; place-items: center;
+      background: color-mix(in srgb, var(--ok) 14%, var(--panel));
+      border: 1px solid color-mix(in srgb, var(--ok) 35%, var(--border));
+      color: var(--ok);
+    }
+    .modem-b.is-down .modem-b-signal {
+      background: color-mix(in srgb, var(--danger) 14%, var(--panel));
+      border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+      color: var(--danger);
+    }
+    .signal-bars { display: flex; align-items: flex-end; gap: 3px; height: 28px; }
+    .signal-bars span {
+      width: 6px; border-radius: 2px; background: currentColor; opacity: 0.35;
+    }
+    .signal-bars span:nth-child(1) { height: 8px; }
+    .signal-bars span:nth-child(2) { height: 14px; }
+    .signal-bars span:nth-child(3) { height: 20px; }
+    .signal-bars span:nth-child(4) { height: 28px; }
+    .modem-b:not(.is-down) .signal-bars span { opacity: 1; }
+    .modem-b.is-down .signal-bars span:nth-child(-n+1) { opacity: 1; }
+    .modem-b.is-down .signal-bars span:nth-child(n+2) { opacity: 0.25; }
+    .modem-b-main { min-width: 0; display: grid; gap: 0.45rem; }
+    .modem-b-title { display: flex; flex-wrap: wrap; gap: 0.35rem 0.75rem; align-items: baseline; }
+    .modem-b-title strong { font-size: 1.05rem; }
+    .modem-b-title .host { color: var(--muted); font-family: var(--mono); font-size: 0.82rem; }
+    .quota {
+      display: grid; gap: 0.25rem;
+    }
+    .quota-top { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .quota-top .val { color: var(--text); font-weight: 600; }
+    .quota-bar {
+      height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--border) 70%, transparent); overflow: hidden;
+    }
+    .quota-bar > i {
+      display: block; height: 100%; width: var(--q, 6%); border-radius: inherit;
+      background: var(--accent);
+    }
+    .modem-b-rate { font-size: 0.78rem; color: var(--muted); }
+
+    /* C — Icon KPIs */
+    .modem-c-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem;
+    }
+    .modem-c-tile {
+      display: grid; gap: 0.35rem; justify-items: start;
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: var(--r-in); padding: 0.7rem 0.75rem;
+    }
+    .modem-c-tile .ico-wrap {
+      width: 34px; height: 34px; border-radius: calc(var(--r-in) - 1px);
+      display: grid; place-items: center;
+      background: var(--panel); border: 1px solid var(--border);
+    }
+    .modem-c-tile .k { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .modem-c-tile .v { font-weight: 600; font-size: 0.98rem; display: flex; align-items: center; gap: 0.35rem; }
+
+    .proto-modem-bar {
+      position: fixed; left: 50%; top: 2.6rem; transform: translateX(-50%);
+      z-index: 95; display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center;
+      padding: 0.4rem; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 999px; box-shadow: 0 8px 28px rgba(0,0,0,0.28); max-width: calc(100vw - 1.5rem);
+    }
+    .proto-modem-bar button {
+      min-height: 34px; padding: 0 0.7rem; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--panel-2); font-size: 0.76rem;
+    }
+    .proto-modem-bar button.active { border-color: var(--accent); background: var(--accent-soft); }
+    .sms-form { display: grid; gap: 0.75rem; }
+    .sms-form .row {
+      display: grid;
+      grid-template-columns: minmax(140px, 200px) 1fr auto;
+      gap: 0.55rem;
+      align-items: start;
+    }
+    .sms-form .row > label { display: grid; gap: 0.35rem; align-content: start; }
+    .sms-form input,
+    .sms-form textarea {
+      border-radius: var(--r-in);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .sms-form input {
+      min-height: var(--touch);
+      padding: 0.5rem 0.7rem;
+    }
+    .sms-form textarea {
+      min-height: 88px; padding: 0.55rem 0.7rem; resize: vertical;
+    }
+    .sms-form .send-wrap { display: grid; gap: 0.35rem; align-content: start; }
+    .sms-form .send-wrap .label-spacer {
+      font-size: 0.85rem; line-height: 1.2; visibility: hidden; user-select: none;
+    }
+    .sms-form .btn.primary {
+      min-height: var(--touch); padding: 0 1.1rem; white-space: nowrap;
+      border-radius: var(--r-in);
+    }
+    .sms-form .btn.primary[disabled] { opacity: 0.55; cursor: wait; }
+    #page-sms .hint { padding: 0 0.5rem 0.35rem; }
+    .bridge-link {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      color: var(--accent); font-size: 0.9rem; font-weight: 500;
+    }
+    .bridge-link:hover { text-decoration: underline; }
+    .toast.ok {
+      background: color-mix(in srgb, var(--ok) 16%, var(--panel));
+      border-color: color-mix(in srgb, var(--ok) 40%, var(--border));
+    }
+    .nav button svg { width: 20px; height: 20px; }
+    @media (max-width: 900px) {
+      .modem-c-grid { grid-template-columns: 1fr 1fr; }
+      .modem-b { grid-template-columns: 1fr; }
+      .sms-form .row { grid-template-columns: 1fr; }
+      .proto-bar { bottom: 0.5rem; border-radius: 14px; }
+      .proto-modem-bar { top: auto; bottom: 4.2rem; border-radius: 14px; }
+      .modem-a-hero { gap: 1.25rem; }
+      .modem-a-meta { gap: 1.25rem; }
+    }
+    /* Keep Podcraft sidebar visible in narrow IDE side panels */
+    @media (max-width: 560px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="proto-banner">
+    <strong>PROTOTYPE</strong>
+    <span data-i18n="protoBanner">Podcraft SMS-Integration — throwaway Mockup, kein Backend.</span>
+    <span class="hint" data-i18n="protoHint">Zustände unten umschalten · Sprache oben (DE/EN)</span>
+  </div>
+
+  <div class="app sidebar-expanded" id="appShell">
+    <aside class="sidebar" aria-label="Navigation">
+      <div class="avatar" aria-hidden="true">HS</div>
+      <nav class="nav">
+        <button type="button" data-i18n-aria="navDashboard" data-i18n-tip="navDashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13h7V4H4v9Zm9 7h7V4h-7v16ZM4 20h7v-5H4v5Z"/></svg><span class="label" data-i18n="navDashboard">Dashboard</span></button>
+        <button type="button" data-i18n-aria="navSchedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg><span class="label" data-i18n="navSchedule">Schedule</span></button>
+        <button type="button" data-i18n-aria="navRestore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v12H4V7Zm3-3h10v3H7V4Z"/></svg><span class="label" data-i18n="navRestore">Restore</span></button>
+        <button type="button" data-i18n-aria="navSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6l1.4 1.4m10 10 1.4 1.4m0-12.8-1.4 1.4m-10 10L5.6 18.4"/></svg><span class="label" data-i18n="navSettings">Settings</span></button>
+        <button type="button" data-i18n-aria="navLogs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14M5 12h14M5 18h10"/></svg><span class="label" data-i18n="navLogs">Logs</span></button>
+        <button type="button" class="active" aria-current="page" data-i18n-aria="navSms">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h11l5 5v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><path d="M15 6v5h5"/><path d="M7 13h6M7 17h4"/></svg>
+          <span class="label" data-i18n="navSms">SMS</span>
+        </button>
+      </nav>
+      <div class="sidebar-foot">
+        <button type="button" class="logout-btn" data-i18n-aria="logout"><span class="label" data-i18n="logout">Abmelden</span></button>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <strong>podcraft</strong>
+          <span class="hint" style="margin-left:0.35rem">/ sms</span>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="ghost-btn" id="langBtn" data-i18n-aria="tipLang" data-i18n-tip="tipLang">DE</button>
+          <button type="button" class="ghost-btn" id="themeBtn" data-i18n-aria="tipTheme" data-i18n-tip="tipTheme">☾</button>
+        </div>
+      </header>
+
+      <main class="content" id="main">
+        <section id="page-sms" aria-label="SMS">
+          <p class="hint" style="margin:0" id="smsIntro"></p>
+
+          <article class="card" id="statusCard">
+            <div class="card-head"><h2 data-i18n="smsModem">Modem</h2></div>
+            <div class="sms-card-body">
+              <!-- A: Hero strip + chips -->
+              <div class="modem-layout" data-modem="a" id="modemA">
+                <div class="modem-a-hero" data-modem-shell>
+                  <div class="modem-a-status" data-modem-status-wrap>
+                    <div class="signal-icon" aria-hidden="true">
+                      <svg class="ico" data-modem-icon viewBox="0 0 24 24"><path d="M7 17a5 5 0 0 1 10 0"/><path d="M5 14a8 8 0 0 1 14 0"/><path d="M3 11a11 11 0 0 1 18 0"/><circle cx="12" cy="20" r="1.2" fill="currentColor" stroke="none"/></svg>
+                    </div>
+                    <span class="badge-pill"><span class="dot ok" data-status-dot></span><span data-status-text>verbunden</span></span>
+                  </div>
+                  <div class="modem-a-meta">
+                    <div class="modem-chip">
+                      <div class="chip-ico" aria-hidden="true">
+                        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h10"/></svg>
+                      </div>
+                      <div>
+                        <div class="chip-k" data-i18n="smsHost">Host</div>
+                        <div class="chip-v" data-status-host>192.168.0.92</div>
+                      </div>
+                    </div>
+                    <div class="modem-chip">
+                      <div class="chip-ico" aria-hidden="true">
+                        <svg class="ico" viewBox="0 0 24 24"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg>
+                      </div>
+                      <div>
+                        <div class="chip-k" data-i18n="smsSentToday">Heute gesendet</div>
+                        <div class="chip-v" data-status-sent>3 / 50</div>
+                      </div>
+                    </div>
+                    <div class="modem-chip">
+                      <div class="chip-ico" aria-hidden="true">
+                        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg>
+                      </div>
+                      <div>
+                        <div class="chip-k" data-i18n="smsRate">Rate</div>
+                        <div class="chip-v">10/min</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- B: Signal + daily quota bar -->
+              <div class="modem-layout" data-modem="b" id="modemB">
+                <div class="modem-b" data-modem-shell>
+                  <div class="modem-b-signal" aria-hidden="true">
+                    <div class="signal-bars" data-signal-bars>
+                      <span></span><span></span><span></span><span></span>
+                    </div>
+                  </div>
+                  <div class="modem-b-main">
+                    <div class="modem-b-title">
+                      <strong><span class="dot ok" data-status-dot></span> <span data-status-text>verbunden</span></strong>
+                      <span class="host" data-status-host>192.168.0.92</span>
+                    </div>
+                    <div class="quota">
+                      <div class="quota-top">
+                        <span data-i18n="smsQuotaLabel">Tageskontingent</span>
+                        <span class="val" data-status-sent>3 / 50</span>
+                      </div>
+                      <div class="quota-bar" aria-hidden="true"><i data-quota-fill style="--q:6%"></i></div>
+                    </div>
+                    <div class="modem-b-rate"><span data-i18n="smsRate">Rate</span>: 10/min</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- C: Icon KPI tiles -->
+              <div class="modem-layout" data-modem="c" id="modemC">
+                <div class="modem-c-grid">
+                  <div class="modem-c-tile">
+                    <div class="ico-wrap">
+                      <svg class="ico status-ok" data-modem-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17a5 5 0 0 1 10 0"/><path d="M5 14a8 8 0 0 1 14 0"/><path d="M3 11a11 11 0 0 1 18 0"/><circle cx="12" cy="20" r="1.2" fill="currentColor" stroke="none"/></svg>
+                    </div>
+                    <div class="k" data-i18n="smsStatus">Status</div>
+                    <div class="v"><span class="dot ok" data-status-dot></span><span data-status-text>verbunden</span></div>
+                  </div>
+                  <div class="modem-c-tile">
+                    <div class="ico-wrap">
+                      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h10"/></svg>
+                    </div>
+                    <div class="k" data-i18n="smsHost">Host</div>
+                    <div class="v" data-status-host>192.168.0.92</div>
+                  </div>
+                  <div class="modem-c-tile">
+                    <div class="ico-wrap">
+                      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg>
+                    </div>
+                    <div class="k" data-i18n="smsSentToday">Heute gesendet</div>
+                    <div class="v" data-status-sent>3 / 50</div>
+                  </div>
+                  <div class="modem-c-tile">
+                    <div class="ico-wrap">
+                      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg>
+                    </div>
+                    <div class="k" data-i18n="smsRate">Rate</div>
+                    <div class="v">10/min</div>
+                  </div>
+                </div>
+              </div>
+
+              <p class="hint status-error" data-status-error hidden style="margin:0.55rem 0 0;color:var(--danger);padding:0"></p>
+              <p class="hint" data-i18n="smsAllowHint" style="margin:0.55rem 0 0;padding:0">Erlaubte Prefixe: +49 · max. 64 UTF-8-Bytes pro SMS-Teil</p>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2 data-i18n="smsSendTitle">SMS senden</h2></div>
+            <div class="sms-card-body">
+              <form class="sms-form" id="sendForm">
+                <div class="row">
+                  <label>
+                    <span data-i18n="smsTo">An</span>
+                    <input id="to" name="to" type="tel" placeholder="+49170…" value="+491701234567" required inputmode="tel" autocomplete="tel" />
+                  </label>
+                  <label>
+                    <span data-i18n="smsMessage">Nachricht</span>
+                    <textarea id="msg" name="message" maxlength="480" required data-i18n-value="smsMessageSample">Hallo von Podcraft (Mockup)</textarea>
+                  </label>
+                  <div class="send-wrap">
+                    <span class="label-spacer" aria-hidden="true" data-i18n="smsTo">An</span>
+                    <button class="btn primary" type="submit" id="sendBtn" data-i18n="smsSend">Senden</button>
+                  </div>
+                </div>
+                <p class="hint" id="charHint" style="padding:0;margin:0"></p>
+              </form>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast ok" id="toast" hidden role="status"></div>
+
+  <div class="proto-modem-bar" role="group" data-i18n-aria="protoModemLayouts">
+    <button type="button" data-modem-pick="a" class="active" data-i18n="modemLayoutA">A · Hero</button>
+    <button type="button" data-modem-pick="b" data-i18n="modemLayoutB">B · Signal</button>
+    <button type="button" data-modem-pick="c" data-i18n="modemLayoutC">C · KPIs</button>
+  </div>
+
+  <div class="proto-bar" role="group" data-i18n-aria="protoStates">
+    <button type="button" data-state="idle" class="active" data-i18n="stateIdle">Idle</button>
+    <button type="button" data-state="sending" data-i18n="stateSending">Sending</button>
+    <button type="button" data-state="success" data-i18n="stateSuccess">Success</button>
+    <button type="button" data-state="error" data-i18n="stateError">Error</button>
+    <button type="button" data-state="down" data-i18n="stateDown">Modem down</button>
+  </div>
+
+  <script>
+    const STRINGS = {
+      de: {
+        protoBanner: "Podcraft SMS-Integration — throwaway Mockup, kein Backend.",
+        protoHint: "Modem-Layouts oben · Zustände unten · Sprache in der Topbar",
+        protoStates: "Mockup-Zustände",
+        protoModemLayouts: "Modem-Layout-Vorschläge",
+        modemLayoutA: "A · Hero",
+        modemLayoutB: "B · Signal",
+        modemLayoutC: "C · KPIs",
+        navDashboard: "Dashboard",
+        navSchedule: "Schedule",
+        navRestore: "Vaultwarden Restore",
+        navSettings: "Einstellungen",
+        navLogs: "Logs",
+        navSms: "SMS",
+        logout: "Abmelden",
+        tipLang: "Sprache umschalten",
+        tipTheme: "Theme umschalten",
+        smsIntroBefore: "Test-SMS über den UniFi-Bridge-Service. Modem-Logs und Authentik-Webhooks bleiben unter ",
+        smsIntroAfter: ".",
+        smsModem: "Modem",
+        smsStatus: "Status",
+        smsHost: "Host",
+        smsSentToday: "Heute gesendet",
+        smsRate: "Rate",
+        smsQuotaLabel: "Tageskontingent",
+        smsAllowHint: "Erlaubte Prefixe: +49 · max. 64 UTF-8-Bytes pro SMS-Teil",
+        smsSendTitle: "SMS senden",
+        smsTo: "An",
+        smsMessage: "Nachricht",
+        smsMessageSample: "Hallo von Podcraft (Mockup)",
+        smsSend: "Senden",
+        smsSending: "Senden…",
+        smsCharHint: "{n} / 480 · ~{parts} SMS-Teil(e)",
+        smsConnected: "verbunden",
+        smsDown: "offline",
+        smsToastSent: "Gesendet ({parts} Teil)",
+        smsToastE164: "Nummer muss E.164 sein (z. B. +491701234567)",
+        smsLastError: "Letzter Fehler: Host-Key für 192.168.0.92 nicht vertrauenswürdig",
+        smsHostKeyErr: "Host-Key für 192.168.0.92 nicht vertrauenswürdig",
+        stateIdle: "Idle",
+        stateSending: "Sending",
+        stateSuccess: "Success",
+        stateError: "Error",
+        stateDown: "Modem down",
+      },
+      en: {
+        protoBanner: "Podcraft SMS integration — throwaway mockup, no backend.",
+        protoHint: "Modem layouts above · states below · language in top bar",
+        protoStates: "Mockup states",
+        protoModemLayouts: "Modem layout proposals",
+        modemLayoutA: "A · Hero",
+        modemLayoutB: "B · Signal",
+        modemLayoutC: "C · KPIs",
+        navDashboard: "Dashboard",
+        navSchedule: "Schedule",
+        navRestore: "Vaultwarden Restore",
+        navSettings: "Settings",
+        navLogs: "Logs",
+        navSms: "SMS",
+        logout: "Log out",
+        tipLang: "Switch language",
+        tipTheme: "Toggle theme",
+        smsIntroBefore: "Test SMS via the UniFi bridge service. Modem logs and Authentik webhooks stay at ",
+        smsIntroAfter: ".",
+        smsModem: "Modem",
+        smsStatus: "Status",
+        smsHost: "Host",
+        smsSentToday: "Sent today",
+        smsRate: "Rate",
+        smsQuotaLabel: "Daily quota",
+        smsAllowHint: "Allow prefixes: +49 · max 64 UTF-8 bytes per SMS part",
+        smsSendTitle: "Send SMS",
+        smsTo: "To",
+        smsMessage: "Message",
+        smsMessageSample: "Hello from Podcraft (mockup)",
+        smsSend: "Send",
+        smsSending: "Sending…",
+        smsCharHint: "{n} / 480 · ~{parts} SMS part(s)",
+        smsConnected: "connected",
+        smsDown: "down",
+        smsToastSent: "Sent ({parts} part)",
+        smsToastE164: "phone must be E.164 (e.g. +491701234567)",
+        smsLastError: "Last error: Host key is not trusted for host 192.168.0.92",
+        smsHostKeyErr: "Host key is not trusted for host 192.168.0.92",
+        stateIdle: "Idle",
+        stateSending: "Sending",
+        stateSuccess: "Success",
+        stateError: "Error",
+        stateDown: "Modem down",
+      },
+    };
+
+    const LOCALE_KEY = "podcraft.locale";
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => [...document.querySelectorAll(sel)];
+    const params = new URLSearchParams(location.search);
+    let uiState = params.get("state") || "idle";
+    let modemLayout = ["a", "b", "c"].includes(params.get("modem")) ? params.get("modem") : "a";
+    let locale = params.get("lang") === "en" || params.get("lang") === "de"
+      ? params.get("lang")
+      : (localStorage.getItem(LOCALE_KEY) === "en" ? "en" : "de");
+    let sampleTouched = false;
+    let sentCount = 3;
+    const SENT_CAP = 50;
+
+    function t(key, vars = {}) {
+      const table = STRINGS[locale] || STRINGS.de;
+      let s = table[key] || STRINGS.en[key] || key;
+      for (const [k, v] of Object.entries(vars)) {
+        s = s.replaceAll(`{${k}}`, String(v));
+      }
+      return s;
+    }
+
+    function utf8Parts(text, max = 64) {
+      const enc = new TextEncoder().encode(text || "");
+      return Math.max(1, Math.ceil(enc.length / max));
+    }
+
+    function updateCharHint() {
+      const msg = $("#msg").value;
+      $("#charHint").textContent = t("smsCharHint", { n: msg.length, parts: utf8Parts(msg) });
+    }
+
+    function setTheme(light) {
+      document.documentElement.setAttribute("data-theme", light ? "light" : "");
+      $("#themeBtn").textContent = light ? "☀" : "☾";
+      localStorage.setItem("podcraft.smsMock.theme", light ? "light" : "dark");
+    }
+
+    function applyI18n() {
+      document.documentElement.lang = locale;
+      localStorage.setItem(LOCALE_KEY, locale);
+      const url = new URL(location.href);
+      url.searchParams.set("lang", locale);
+      history.replaceState({}, "", url);
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t(el.getAttribute("data-i18n"));
+      });
+      document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+        el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+      });
+      document.querySelectorAll("[data-i18n-tip]").forEach((el) => {
+        el.setAttribute("data-tooltip", t(el.getAttribute("data-i18n-tip")));
+      });
+
+      const intro = $("#smsIntro");
+      intro.replaceChildren();
+      intro.append(document.createTextNode(t("smsIntroBefore")));
+      const link = document.createElement("a");
+      link.className = "bridge-link";
+      link.href = "https://sms.stadthagen.dev";
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "sms.stadthagen.dev";
+      intro.append(link);
+      intro.append(document.createTextNode(t("smsIntroAfter")));
+
+      if (!sampleTouched) {
+        $("#msg").value = t("smsMessageSample");
+      }
+      $("#langBtn").textContent = locale.toUpperCase();
+      updateCharHint();
+      applyModemLayout(modemLayout);
+      applyState(uiState);
+    }
+
+    function applyModemLayout(name) {
+      modemLayout = name;
+      const url = new URL(location.href);
+      url.searchParams.set("modem", name);
+      history.replaceState({}, "", url);
+      $$(".modem-layout").forEach((el) => {
+        el.classList.toggle("is-active", el.dataset.modem === name);
+      });
+      $$("[data-modem-pick]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.modemPick === name);
+      });
+    }
+
+    function setModemHealth(ok) {
+      $$("[data-status-dot]").forEach((d) => {
+        d.className = ok ? "dot ok" : "dot err";
+      });
+      $$("[data-status-text]").forEach((el) => {
+        el.textContent = ok ? t("smsConnected") : t("smsDown");
+      });
+      $$("[data-modem-shell]").forEach((el) => el.classList.toggle("is-down", !ok));
+      $$("[data-modem-status-wrap]").forEach((el) => el.classList.toggle("is-down", !ok));
+      $$("[data-modem-icon]").forEach((el) => {
+        el.classList.toggle("status-ok", ok);
+        el.classList.toggle("status-err", !ok);
+      });
+    }
+
+    function setSent(n) {
+      sentCount = n;
+      const label = `${n} / ${SENT_CAP}`;
+      $$("[data-status-sent]").forEach((el) => { el.textContent = label; });
+      const pct = Math.min(100, Math.round((n / SENT_CAP) * 100));
+      $$("[data-quota-fill]").forEach((el) => { el.style.setProperty("--q", `${pct}%`); });
+    }
+
+    function applyState(name) {
+      uiState = name;
+      const url = new URL(location.href);
+      url.searchParams.set("state", name);
+      history.replaceState({}, "", url);
+
+      $$(".proto-bar [data-state]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.state === name);
+      });
+
+      const toast = $("#toast");
+      const sendBtn = $("#sendBtn");
+      const err = $("[data-status-error]");
+
+      toast.hidden = true;
+      toast.classList.remove("ok");
+      sendBtn.disabled = false;
+      sendBtn.textContent = t("smsSend");
+      err.hidden = true;
+      err.textContent = "";
+      setModemHealth(true);
+      setSent(3);
+
+      if (name === "sending") {
+        sendBtn.disabled = true;
+        sendBtn.textContent = t("smsSending");
+      } else if (name === "success") {
+        toast.hidden = false;
+        toast.classList.add("ok");
+        toast.textContent = t("smsToastSent", { parts: 1 });
+        setSent(4);
+      } else if (name === "error") {
+        toast.hidden = false;
+        toast.textContent = t("smsToastE164");
+      } else if (name === "down") {
+        setModemHealth(false);
+        err.hidden = false;
+        err.textContent = t("smsLastError");
+        toast.hidden = false;
+        toast.textContent = t("smsHostKeyErr");
+      }
+    }
+
+    $("#msg").addEventListener("input", () => {
+      sampleTouched = true;
+      updateCharHint();
+    });
+    $("#to").addEventListener("input", updateCharHint);
+
+    $("#sendForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      applyState("sending");
+      setTimeout(() => applyState("success"), 700);
+    });
+
+    $("#themeBtn").addEventListener("click", () => {
+      const light = document.documentElement.getAttribute("data-theme") !== "light";
+      setTheme(light);
+    });
+
+    $("#langBtn").addEventListener("click", () => {
+      locale = locale === "de" ? "en" : "de";
+      applyI18n();
+    });
+
+    $$(".proto-bar [data-state]").forEach((btn) => {
+      btn.addEventListener("click", () => applyState(btn.dataset.state));
+    });
+    $$("[data-modem-pick]").forEach((btn) => {
+      btn.addEventListener("click", () => applyModemLayout(btn.dataset.modemPick));
+    });
+
+    setTheme(localStorage.getItem("podcraft.smsMock.theme") === "light");
+    applyI18n();
+  </script>
+</body>
+</html>

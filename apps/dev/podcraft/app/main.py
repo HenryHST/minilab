@@ -165,6 +165,7 @@ def login_page() -> FileResponse:
 @app.get("/settings")
 @app.get("/schedule")
 @app.get("/restore/vaultwarden")
+@app.get("/sms")
 @app.get("/logs")
 @app.get("/podinfo")
 @app.get("/docs")

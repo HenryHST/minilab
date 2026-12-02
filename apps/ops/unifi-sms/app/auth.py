@@ -118,3 +118,15 @@ async def require_machine_token(
     if not _token_ok(token):
         raise HTTPException(status_code=401, detail="Invalid or missing bearer token")
     return token or ""
+
+
+async def require_reader_or_machine(
+    request: Request,
+    creds: HTTPAuthorizationCredentials | None = Depends(_bearer),
+    credentials: HTTPBasicCredentials | None = Depends(_basic),
+) -> Principal | str:
+    """OIDC/Basic reader, or machine Bearer (for Podcraft BFF status)."""
+    token = creds.credentials if creds else None
+    if _token_ok(token):
+        return token or ""
+    return await require_reader(await require_user(request, credentials))

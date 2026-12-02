@@ -103,6 +103,14 @@ spec:
               value: vaultwarden
             - name: VW_REPLICAS
               value: "1"
+            - name: PODCRAFT_UNIFI_SMS_BASE_URL
+              value: "http://unifi-sms.authentik.svc.cluster.local:8080"
+            - name: PODCRAFT_UNIFI_SMS_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: podcraft-unifi-sms
+                  key: api-token
+                  optional: true
           volumeMounts:
             - name: workloads
               mountPath: /config

@@ -56,6 +56,11 @@ class Settings(BaseSettings):
     backup_dir: str = Field(default="/backup")
     vw_restore_namespace: str = Field(default="vaultwarden")
     vw_replicas: str = Field(default="1")
+    # UniFi SMS bridge (machine Bearer → unifi-sms in authentik ns)
+    unifi_sms_base_url: str = Field(
+        default="http://unifi-sms.authentik.svc.cluster.local:8080"
+    )
+    unifi_sms_api_token: str = Field(default="")
 
 
 @dataclass

@@ -75,6 +75,7 @@ const state = {
   route: location.pathname,
   error: "",
   toast: "",
+  toastOk: false,
   logPaused: false,
   haBasicOnce: null,
   haPassVisible: false,
@@ -96,6 +97,8 @@ const state = {
   logQuery: "",
   logLevelFilter: "ALL",
   logItems: [],
+  smsStatus: null,
+  smsSending: false,
 };
 
 let tipEl;
@@ -104,6 +107,8 @@ let logTimer;
 let restoreTimer;
 let restorePolling = false;
 let scheduleClockTimer;
+let smsTimer;
+let smsPolling = false;
 let toastTimer;
 
 /* ───────────────────────── helpers ───────────────────────── */
@@ -120,6 +125,7 @@ function firstAllowedRoute() {
   const p = perms();
   if (p.dashboard) return "/";
   if (p.restore) return "/restore/vaultwarden";
+  if (p.sms) return "/sms";
   if (p.settings) return "/settings";
   return "/";
 }
@@ -129,6 +135,7 @@ function routeAllowed(path) {
   if (path === "/" || path === "") return !!p.dashboard;
   if (path.startsWith("/schedule")) return !!p.schedule;
   if (path.startsWith("/restore")) return !!p.restore;
+  if (path.startsWith("/sms")) return !!p.sms;
   if (path.startsWith("/settings")) return !!p.settings;
   if (path.startsWith("/logs")) return !!p.logs;
   if (path.startsWith("/podinfo")) return !!p.podinfo;
@@ -147,11 +154,18 @@ function applyChrome() {
     teal ? "rgba(15, 118, 110, 0.18)" : "rgba(29, 78, 216, 0.16)",
   );
   const icon = document.querySelector('link[rel="icon"][data-theme-icon]');
-  if (icon) icon.href = brandLogoSrc();
+  if (icon) icon.href = "/static/brand/favicon.svg";
 }
 
 function brandLogoSrc() {
   return state.theme === "light" ? "/static/brand/logo-light.svg" : "/static/brand/logo-dark.svg";
+}
+
+function brandIntroSrc(fast = false) {
+  if (fast) return `/static/brand/ani/podcraft-intro-schnell.svg?t=${Date.now()}`;
+  return state.theme === "light"
+    ? "/static/brand/ani/podcraft-intro.svg"
+    : "/static/brand/ani/podcraft-intro-dunkel.svg";
 }
 
 function headers(json = true) {
@@ -219,6 +233,7 @@ function navIcon(name) {
     podinfo:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4z"/><path d="M12 12 4 7m8 5 8-5M12 12v10"/></svg>',
     docs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 4h9l3 3v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M14 4v4h4M8 12h8M8 16h8M8 8h3"/></svg>',
+    sms: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h11l5 5v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M15 6v5h5"/><path d="M7 13h6M7 17h4"/></svg>',
     logout:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H4"/><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/></svg>',
   };
@@ -422,25 +437,7 @@ function brandLogoHtml() {
   <button type="button" class="brand-logo" id="brandLogo" data-parallax="${state.logoAnim === "parallax" ? "1" : "0"}"
     data-tooltip="${escapeHtml(t(state.locale, tips[state.logoAnim]))}" data-tooltip-always aria-label="podcraft">
     <div class="brand-logo-scene" id="brandLogoScene" data-logo-anim="${state.logoAnim}">
-      <svg class="logo-svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="logoTileGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/>
-          </linearGradient>
-          <linearGradient id="logoCyanGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#67e8f9"/><stop offset="55%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#0891b2"/>
-          </linearGradient>
-          <filter id="logoSoftShadow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="1.5" stdDeviation="1.2" flood-color="#020617" flood-opacity="0.55"/>
-          </filter>
-        </defs>
-        <g class="logo-layer logo-layer-tile"><rect width="64" height="64" rx="14" fill="url(#logoTileGrad)"/></g>
-        <g class="logo-layer logo-layer-water" filter="url(#logoSoftShadow)">
-          <path fill="none" stroke="url(#logoCyanGrad)" stroke-width="2.25" stroke-linecap="round" d="M16 50h32"/>
-        </g>
-        <g class="logo-layer logo-layer-hull" filter="url(#logoSoftShadow)"><path fill="url(#logoCyanGrad)" d="M18 38h28l-3 8H21l-3-8z"/></g>
-        <g class="logo-layer logo-layer-sail" filter="url(#logoSoftShadow)"><path fill="url(#logoCyanGrad)" d="M22 36 30 18l4 10 6-8 3 16H22z"/></g>
-      </svg>
+      <img class="logo-intro" id="brandLogoImg" src="${brandIntroSrc()}" alt="" width="56" height="62" draggable="false" />
     </div>
   </button>`;
 }
@@ -451,33 +448,21 @@ function logoParts() {
   return {
     scene,
     logo: document.getElementById("brandLogo"),
-    layers: {
-      tile: scene.querySelector(".logo-layer-tile"),
-      water: scene.querySelector(".logo-layer-water"),
-      hull: scene.querySelector(".logo-layer-hull"),
-      sail: scene.querySelector(".logo-layer-sail"),
-    },
+    img: document.getElementById("brandLogoImg"),
   };
 }
 
 function clearLogoInline(parts) {
   parts.scene.style.transform = "";
   parts.scene.style.boxShadow = "";
-  Object.values(parts.layers).forEach((n) => {
-    if (n) n.style.transform = "";
-  });
 }
 
 function resetLogoParallax() {
   const parts = logoParts();
   if (!parts || state.logoAnim !== "parallax" || reduceMotion) return;
-  parts.scene.style.transform = "rotateY(-18deg) rotateX(12deg) scale3d(1,1,1)";
+  parts.scene.style.transform = "rotateY(-12deg) rotateX(8deg) scale3d(1,1,1)";
   parts.scene.style.boxShadow =
-    "0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent), 6px 10px 18px rgba(2, 6, 23, 0.5)";
-  parts.layers.tile.style.transform = "translate3d(0,0,0)";
-  parts.layers.water.style.transform = "translate3d(0,0,12px)";
-  parts.layers.hull.style.transform = "translate3d(0,0,22px)";
-  parts.layers.sail.style.transform = "translate3d(0,0,34px)";
+    "0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent), 4px 8px 14px rgba(2, 6, 23, 0.4)";
 }
 
 function applyLogoParallax(clientX, clientY) {
@@ -490,32 +475,26 @@ function applyLogoParallax(clientX, clientY) {
   const cy = logo.top + logo.height / 2;
   const nx = Math.max(-1, Math.min(1, (clientX - cx) / Math.max(bar.width * 0.42, 120)));
   const ny = Math.max(-1, Math.min(1, (clientY - cy) / Math.max(bar.height * 0.7, 28)));
-  const lift = 1 + Math.abs(nx) * 0.06 + Math.abs(ny) * 0.04;
-  parts.scene.style.transform = `rotateY(${-18 + nx * 38}deg) rotateX(${12 - ny * 28}deg) scale3d(${lift}, ${lift}, 1)`;
-  parts.scene.style.boxShadow = `${6 + nx * 8}px ${10 - ny * 6}px 22px rgba(2, 6, 23, 0.55)`;
-  parts.layers.tile.style.transform = `translate3d(${nx}px, ${ny * 0.8}px, 0)`;
-  parts.layers.water.style.transform = `translate3d(${nx * 5}px, ${ny * 3.5}px, ${12 + Math.abs(nx) * 4}px)`;
-  parts.layers.hull.style.transform = `translate3d(${nx * 9}px, ${ny * 6}px, ${22 + Math.abs(nx) * 6}px)`;
-  parts.layers.sail.style.transform = `translate3d(${nx * 14}px, ${ny * 9}px, ${34 + Math.abs(nx) * 10}px) rotateZ(${nx * -8}deg)`;
+  const lift = 1 + Math.abs(nx) * 0.05 + Math.abs(ny) * 0.03;
+  parts.scene.style.transform = `rotateY(${-12 + nx * 28}deg) rotateX(${8 - ny * 20}deg) scale3d(${lift}, ${lift}, 1)`;
+  parts.scene.style.boxShadow = `${4 + nx * 6}px ${8 - ny * 4}px 16px rgba(2, 6, 23, 0.45)`;
 }
 
-/** One-shot "set sail" overlay; works in every animation mode. */
+/** Replay intro-schnell SVG; works in every animation mode. */
 function playLogoSetSail() {
   if (reduceMotion) return;
   const parts = logoParts();
-  if (!parts) return;
-  const { scene } = parts;
-  scene.classList.remove("logo-setsail-play");
-  void scene.offsetWidth;
+  if (!parts?.img) return;
+  const { scene, img } = parts;
   clearLogoInline(parts);
   scene.classList.add("logo-setsail-play");
-  const onEnd = (e) => {
-    if (e.target !== scene) return;
+  img.src = brandIntroSrc(true);
+  window.clearTimeout(playLogoSetSail._timer);
+  playLogoSetSail._timer = window.setTimeout(() => {
     scene.classList.remove("logo-setsail-play");
-    scene.removeEventListener("animationend", onEnd);
+    img.src = brandIntroSrc(false);
     resetLogoParallax();
-  };
-  scene.addEventListener("animationend", onEnd);
+  }, 2000);
 }
 
 function bindBrandLogo(root) {
@@ -570,6 +549,7 @@ function shellStart(activePage) {
     p.settings && { id: "settings", path: "/settings", label: "navSettings", icon: "settings" },
     p.logs && { id: "logs", path: "/logs", label: "navLogs", icon: "logs" },
     p.podinfo && { id: "podinfo", path: "/podinfo", label: "navPodinfo", icon: "podinfo" },
+    p.sms && { id: "sms", path: "/sms", label: "navSms", icon: "sms" },
     p.docs &&
       state.showDocs && { id: "docs", path: "/docs", label: "navDocs", icon: "docs" },
   ].filter(Boolean);
@@ -645,7 +625,7 @@ function shellStart(activePage) {
         </div>
       </header>
       <main class="content" id="main">
-        ${state.toast ? `<div class="toast" role="status">${escapeHtml(state.toast)}</div>` : ""}
+        ${state.toast ? `<div class="toast${state.toastOk ? " ok" : ""}" role="status">${escapeHtml(state.toast)}</div>` : ""}
         ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
 `;
 }
@@ -1276,6 +1256,178 @@ function backupDetailHtml() {
     <div class="backup-ring" style="--p:${pct}%"><span>${escapeHtml(sizeLabel)}</span></div>
     <p class="bd-body">${escapeHtml(`${fmtArchiveTime(a)} · ${dayNote}`)}</p>
     <button type="button" class="backup-detail-btn" id="bdAction">${escapeHtml(t(state.locale, "bdApply"))}</button>`;
+}
+
+function smsUtf8Parts(text, max = 64) {
+  const enc = new TextEncoder().encode(text || "");
+  return Math.max(1, Math.ceil(enc.length / max));
+}
+
+function smsStatusLabel(st) {
+  if (!st) return "…";
+  if (!st.bridge_configured) return t(state.locale, "smsNotConfigured");
+  if (st.last_error || !st.connected) return t(state.locale, "smsDown");
+  if (st.dry_run) return t(state.locale, "smsDryRun");
+  return t(state.locale, "smsConnected");
+}
+
+function smsModemHealthy(st) {
+  return !!(st && st.bridge_configured && st.connected && !st.last_error);
+}
+
+function pageSms() {
+  const st = state.smsStatus;
+  const healthy = smsModemHealthy(st);
+  const sent = st ? `${st.sent_today ?? 0} / ${st.daily_cap ?? 0}` : "—";
+  const host = st?.host || "—";
+  const rate = st?.rate_per_minute != null ? `${st.rate_per_minute}/min` : "—";
+  const prefixes = st?.allow_prefixes || "+49";
+  const statusCls = healthy ? "ok" : "err";
+  const downCls = healthy ? "" : "is-down";
+  return `
+    <section id="page-sms" aria-label="${escapeHtml(t(state.locale, "navSms"))}">
+      <p class="hint" style="margin:0">
+        ${escapeHtml(t(state.locale, "smsIntroBefore"))}<a class="sms-bridge-link" href="https://sms.stadthagen.dev" target="_blank" rel="noopener">sms.stadthagen.dev</a>${escapeHtml(t(state.locale, "smsIntroAfter"))}
+      </p>
+      <article class="card" id="statusCard">
+        <div class="card-head"><h2>${escapeHtml(t(state.locale, "smsModem"))}</h2></div>
+        <div class="sms-card-body">
+          <div class="modem-a-hero">
+            <div class="modem-a-status ${downCls}">
+              <div class="signal-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M7 17a5 5 0 0 1 10 0"/><path d="M5 14a8 8 0 0 1 14 0"/><path d="M3 11a11 11 0 0 1 18 0"/><circle cx="12" cy="20" r="1.2" fill="currentColor" stroke="none"/></svg>
+              </div>
+              <span class="badge-pill"><span class="sms-dot ${statusCls}"></span><span>${escapeHtml(smsStatusLabel(st))}</span></span>
+            </div>
+            <div class="modem-a-meta">
+              <div class="modem-chip">
+                <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h10"/></svg></div>
+                <div>
+                  <div class="chip-k">${escapeHtml(t(state.locale, "smsHost"))}</div>
+                  <div class="chip-v">${escapeHtml(host)}</div>
+                </div>
+              </div>
+              <div class="modem-chip">
+                <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg></div>
+                <div>
+                  <div class="chip-k">${escapeHtml(t(state.locale, "smsSentToday"))}</div>
+                  <div class="chip-v">${escapeHtml(sent)}</div>
+                </div>
+              </div>
+              <div class="modem-chip">
+                <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg></div>
+                <div>
+                  <div class="chip-k">${escapeHtml(t(state.locale, "smsRate"))}</div>
+                  <div class="chip-v">${escapeHtml(rate)}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          ${
+            st?.last_error
+              ? `<p class="hint" style="margin:0.55rem 0 0;color:var(--danger);padding:0">${escapeHtml(st.last_error)}</p>`
+              : ""
+          }
+          <p class="hint" style="margin:0.55rem 0 0;padding:0">${escapeHtml(t(state.locale, "smsAllowHint", { prefixes }))}</p>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-head"><h2>${escapeHtml(t(state.locale, "smsSendTitle"))}</h2></div>
+        <div class="sms-card-body">
+          <form class="sms-form" id="smsSendForm">
+            <div class="row">
+              <label>
+                <span>${escapeHtml(t(state.locale, "smsTo"))}</span>
+                <input id="smsTo" name="to" type="tel" placeholder="+49170…" required inputmode="tel" autocomplete="tel" />
+              </label>
+              <label>
+                <span>${escapeHtml(t(state.locale, "smsMessage"))}</span>
+                <textarea id="smsMsg" name="message" maxlength="480" required></textarea>
+              </label>
+              <div class="send-wrap">
+                <span class="label-spacer" aria-hidden="true">${escapeHtml(t(state.locale, "smsTo"))}</span>
+                <button class="btn primary" type="submit" id="smsSendBtn" ${state.smsSending ? "disabled" : ""}>
+                  ${escapeHtml(t(state.locale, state.smsSending ? "smsSending" : "smsSend"))}
+                </button>
+              </div>
+            </div>
+            <p class="hint" id="smsCharHint" style="padding:0;margin:0"></p>
+          </form>
+        </div>
+      </article>
+    </section>`;
+}
+
+async function refreshSms() {
+  try {
+    state.smsStatus = await api("/api/v1/sms/status");
+  } catch (err) {
+    state.smsStatus = {
+      configured: false,
+      bridge_configured: false,
+      connected: false,
+      last_error: String(err.message || err).slice(0, 200),
+    };
+  }
+}
+
+async function pollSms() {
+  if (smsPolling || !state.me || activePageId() !== "sms" || document.hidden) return;
+  smsPolling = true;
+  try {
+    await refreshSms();
+    if (activePageId() === "sms") {
+      const root = document.getElementById("app");
+      const card = root?.querySelector("#statusCard");
+      if (card) {
+        const tmp = el(`<div>${pageSms()}</div>`);
+        const next = tmp.querySelector("#statusCard");
+        if (next) card.replaceWith(next);
+      }
+    }
+  } finally {
+    smsPolling = false;
+  }
+}
+
+function bindSms(root) {
+  const msg = root.querySelector("#smsMsg");
+  const hint = root.querySelector("#smsCharHint");
+  const updateHint = () => {
+    if (!hint || !msg) return;
+    hint.textContent = t(state.locale, "smsCharHint", {
+      n: msg.value.length,
+      parts: smsUtf8Parts(msg.value),
+    });
+  };
+  msg?.addEventListener("input", updateHint);
+  updateHint();
+
+  root.querySelector("#smsSendForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const to = root.querySelector("#smsTo")?.value?.trim() || "";
+    const message = msg?.value || "";
+    if (!to || !message || state.smsSending) return;
+    state.smsSending = true;
+    state.error = "";
+    render();
+    try {
+      const out = await api("/api/v1/sms/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...headers() },
+        body: JSON.stringify({ to, message }),
+      });
+      state.toastOk = true;
+      state.toast = t(state.locale, "smsToastSent", { parts: out?.parts || 1 });
+      await refreshSms();
+    } catch (err) {
+      state.toastOk = false;
+      state.error = String(err.message || err).slice(0, 300);
+    } finally {
+      state.smsSending = false;
+      render();
+    }
+  });
 }
 
 function pageRestore() {
@@ -2345,6 +2497,7 @@ function activePageId() {
   const path = state.route;
   if (path.startsWith("/schedule")) return "schedule";
   if (path.startsWith("/restore")) return "restore";
+  if (path.startsWith("/sms")) return "sms";
   if (path.startsWith("/settings")) return "settings";
   if (path.startsWith("/logs")) return "logs";
   if (path.startsWith("/podinfo")) return "podinfo";
@@ -2358,6 +2511,12 @@ function syncPollers(page) {
   } else if (restoreTimer) {
     clearInterval(restoreTimer);
     restoreTimer = undefined;
+  }
+  if (page === "sms") {
+    if (!smsTimer) smsTimer = setInterval(pollSms, 15_000);
+  } else if (smsTimer) {
+    clearInterval(smsTimer);
+    smsTimer = undefined;
   }
   if (page === "schedule") {
     if (!scheduleClockTimer) scheduleClockTimer = setInterval(paintClock, 10_000);
@@ -2380,6 +2539,7 @@ function renderApp() {
   if (page === "dashboard") body = pageDashboard();
   else if (page === "schedule") body = pageSchedule();
   else if (page === "restore") body = pageRestore();
+  else if (page === "sms") body = pageSms();
   else if (page === "settings") body = pageSettings();
   else if (page === "logs") body = pageLogs();
   else if (page === "podinfo") body = pagePodinfo();
@@ -2430,6 +2590,14 @@ function renderApp() {
   scheduleForm?.addEventListener("change", paintClock);
 
   if (page === "restore") bindRestore(root);
+  if (page === "sms") {
+    bindSms(root);
+    if (!state.smsStatus) {
+      refreshSms().then(() => {
+        if (activePageId() === "sms") render();
+      });
+    }
+  }
   if (page === "settings") bindSettings(root);
   if (page === "podinfo") {
     bindPodinfo(root);
@@ -2488,6 +2656,7 @@ function renderApp() {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       state.toast = "";
+      state.toastOk = false;
       document.querySelector(".toast")?.remove();
     }, 4000);
   }

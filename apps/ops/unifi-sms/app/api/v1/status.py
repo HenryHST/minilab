@@ -3,7 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from app.auth import Principal, require_reader
+from app.auth import Principal, require_reader_or_machine
 from app.config import state
 from app.modem import modem
 from app.rate_limit import limiter
@@ -25,7 +25,7 @@ class StatusOut(BaseModel):
 
 
 @router.get("/status", response_model=StatusOut)
-def get_status(_: Principal = Depends(require_reader)) -> StatusOut:
+def get_status(_: Principal | str = Depends(require_reader_or_machine)) -> StatusOut:
     modem.refresh_config()
     s = state.settings
     return StatusOut(

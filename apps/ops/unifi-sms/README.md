@@ -67,6 +67,13 @@ Authorization: Bearer <token>
 
 → `{"ok":true,"parts":1}`
 
+```http
+GET /api/v1/status
+Authorization: Bearer <token>
+```
+
+Machine Bearer (`WEBHOOK_TOKEN` or `API_TOKEN`) is accepted for both send and status (Podcraft BFF). OIDC readers still work for status when UI is enabled.
+
 OTP/notify webhooks are **not** exposed on the public HTTPRoute.
 
 ## Argo

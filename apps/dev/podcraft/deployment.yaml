@@ -32,7 +32,7 @@ spec:
         - name: podcraft
           # Pin digest after CI + crane mirror — see README.md
           # semver: 0.4.6
-          image: git.stadthagen.dev/dev/podcraft:0.4.6@sha256:3608606a50015ac3efe966093e0512c0636263532f91c4a970b60cc90129dd4b
+          image: git.stadthagen.dev/dev/podcraft:0.4.6@sha256:54900d63e29396173ea260be68563a23059d341e8ebd9a6594ecea56da724c5a
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

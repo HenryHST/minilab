@@ -4,12 +4,13 @@ k3s workload control plane for minilab (Classic sidebar SPA) + Vaultwarden resto
 
 - Lab image (SoT): `git.stadthagen.dev/dev/podcraft:<semver>` (+ Dist mirror `registry.stadthagen.dev/dev/podcraft`)
 - Forgejo repo: https://git.stadthagen.dev/dev/podcraft (`.forgejo/workflows/image.yml`, `sbom.yml`)
-- SemVer: file [`VERSION`](VERSION) (current **0.4.5**)
+- SemVer: file [`VERSION`](VERSION) (current **0.4.6**)
 - SBOM: BuildKit OCI attest on push; downloadable CycloneDX/SPDX via Actions workflow **`sbom`** (`workflow_dispatch` / tags `v*`)
 - Runtime host: `https://podcraft.stadthagen.dev`
-- OpenAPI: `/openapi.json`, Swagger `/docs`
+- OpenAPI: `/openapi.json`, Swagger `/api/docs` (SPA help remains `/docs`)
+- API (SMS): [`docs/api.md`](docs/api.md)
 - Auth: native Authentik OIDC (Termix-style) — **not** Gateway ExternalAuth; see `EXTERNALAUTH.md`
-- Bookstack (Infra_LAB): Authentik Kap. 15, K3s 25–29; Integrations `docs/integrations/authentik/podcraft.md`
+- Bookstack (Infra_LAB): Authentik Kap. 15 + 19 (SMS Bridge), K3s 25–29 + 33 (SMS); Integrations `docs/integrations/authentik/podcraft.md` / `unifi-sms.md`
 - UI mockups: Infra_LAB `docs/mockups/podcraft/`
 
 App sources + Dockerfile: Forgejo `dev/podcraft` (sync from this tree). K8s manifests stay here.
@@ -21,7 +22,7 @@ App sources + Dockerfile: Forgejo `dev/podcraft` (sync from this tree). K8s mani
 - Sidebar SPA: Dashboard, Schedule, Vaultwarden Restore, Settings, Logs, **Podinfo**, **SMS**, **Dokumentation** (group-filtered; docs toggle under Settings → Anzeige)
 - SMS (`/sms`, `podcraft_admins` SSO, `PODCRAFT_SMS_ENABLED`): Hero-status + send form via BFF → `unifi-sms` (`sms.stadthagen.dev` remains for logs/webhooks)
 - Podinfo lab page (`/podinfo`, `podcraft_admins`): status tiles, runtime/endpoints, readiness drain, parsed Metrics sample, fault/delay/status
-- In-app docs (`/docs`): Dashboard, Vaultwarden Restore, Podinfo help — `podcraft_admins` or `vaultwarden_admins`
+- In-app docs (`/docs`): Dashboard, Vaultwarden Restore, Podinfo, SMS help — `podcraft_admins` or `vaultwarden_admins`
 - Logs: search + level filter (INFO/WARN/DEBUG/ERROR), pause/clear
 - Settings: Profil / HA / Anzeige / Session tabs
 - Restore: archive text filter, review strip, backup size as KB/MB

@@ -48,6 +48,7 @@ Format angelehnt an [Michael Nygard](https://cognitect.com/blog/2011/11/15/docum
 | [0035](0035-paperless-cnpg.md) | Paperless-ngx Postgres auf CloudNativePG | Accepted |
 | [0039](0039-krr-report-only.md) | KRR — report-only, kein Auto-Apply | Accepted |
 | [0040](0040-prometheus-operator-perun.md) | Prometheus Operator — Perun-Gates (Lab) | Accepted |
+| [0041](0041-podcraft-unifi-sms-bff.md) | Podcraft BFF für UniFi-SMS neben unifi-sms Bridge | Accepted |
 
 ## Neues ADR anlegen
 

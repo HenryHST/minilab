@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: unifi-sms
+  namespace: authentik
+  labels:
+    app.kubernetes.io/name: unifi-sms
+    app.kubernetes.io/part-of: unifi-sms
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: unifi-sms
+  namespaceSelector:
+    matchNames:
+      - authentik
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s

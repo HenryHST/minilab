@@ -78,3 +78,30 @@ spec:
               protocol: TCP
             - port: "2049"
               protocol: UDP
+---
+# Argo excludes cilium.io/CiliumNetworkPolicy (resource.exclusions) — CNP edits never
+# sync. This networking.k8s.io policy is what actually opens unifi-sms for the BFF.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: podcraft-egress-unifi-sms
+  namespace: podcraft
+  labels:
+    app: podcraft
+spec:
+  podSelector:
+    matchLabels:
+      app: podcraft
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: authentik
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: unifi-sms
+      ports:
+        - protocol: TCP
+          port: 8080

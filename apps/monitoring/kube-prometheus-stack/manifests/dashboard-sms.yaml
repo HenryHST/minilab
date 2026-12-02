@@ -1,0 +1,109 @@
+# SMS / unifi-sms + Podcraft BFF HTTP RED (ServiceMonitors authentik/unifi-sms, podcraft/podcraft).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-sms
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+  annotations:
+    grafana_folder: SMS
+data:
+  sms-overview.json: |
+    {
+      "annotations": { "list": [] },
+      "description": "HTTP RED for unifi-sms bridge and Podcraft SMS BFF paths.",
+      "editable": true,
+      "fiscalYearStartMonth": 0,
+      "graphTooltip": 1,
+      "id": null,
+      "links": [],
+      "panels": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+          "id": 1,
+          "targets": [
+            {
+              "expr": "sum(rate(unifi_sms_http_requests_total[5m])) by (handler)",
+              "legendFormat": "unifi {{handler}}",
+              "refId": "A"
+            },
+            {
+              "expr": "sum(rate(podcraft_http_requests_total{handler=~\".*sms.*\"}[5m])) by (handler)",
+              "legendFormat": "podcraft {{handler}}",
+              "refId": "B"
+            }
+          ],
+          "title": "Request rate",
+          "type": "timeseries"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+          "id": 2,
+          "targets": [
+            {
+              "expr": "sum(rate(unifi_sms_http_requests_total{status=~\"5..\"}[5m])) by (handler)",
+              "legendFormat": "unifi 5xx {{handler}}",
+              "refId": "A"
+            },
+            {
+              "expr": "sum(rate(podcraft_http_requests_total{handler=~\".*sms.*\",status=~\"5..\"}[5m])) by (handler)",
+              "legendFormat": "podcraft 5xx {{handler}}",
+              "refId": "B"
+            }
+          ],
+          "title": "Error rate (5xx)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+          "id": 3,
+          "targets": [
+            {
+              "expr": "histogram_quantile(0.95, sum(rate(unifi_sms_http_request_duration_seconds_bucket[5m])) by (le, handler))",
+              "legendFormat": "unifi p95 {{handler}}",
+              "refId": "A"
+            },
+            {
+              "expr": "histogram_quantile(0.95, sum(rate(podcraft_http_request_duration_seconds_bucket{handler=~\".*sms.*\"}[5m])) by (le, handler))",
+              "legendFormat": "podcraft p95 {{handler}}",
+              "refId": "B"
+            }
+          ],
+          "title": "Latency p95",
+          "type": "timeseries"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "mappings": [], "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] } }, "overrides": [] },
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+          "id": 4,
+          "options": { "colorMode": "value", "graphMode": "none", "justifyMode": "auto", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "textMode": "auto" },
+          "targets": [
+            {
+              "expr": "up{job=~\".*unifi-sms.*|.*podcraft.*\"}",
+              "legendFormat": "{{job}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Scrape up",
+          "type": "stat"
+        }
+      ],
+      "refresh": "30s",
+      "schemaVersion": 39,
+      "tags": ["sms", "unifi-sms", "podcraft"],
+      "templating": { "list": [] },
+      "time": { "from": "now-6h", "to": "now" },
+      "timepicker": {},
+      "timezone": "browser",
+      "title": "SMS overview",
+      "uid": "sms-overview",
+      "version": 1
+    }

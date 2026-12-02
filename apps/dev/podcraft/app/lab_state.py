@@ -69,6 +69,8 @@ FAULT_EXEMPT_PREFIXES = (
     "/api/v1/lab",
     "/static",
     "/docs",
+    "/api/docs",
+    "/api/redoc",
     "/redoc",
     "/openapi.json",
 )

@@ -55,6 +55,10 @@ app = FastAPI(
     version=APP_VERSION,
     description="minilab k3s workload control plane",
     lifespan=lifespan,
+    # SPA owns /docs (in-app help); Swagger/Redoc under /api/*
+    docs_url="/api/docs",
+    redoc_url="/api/redoc",
+    openapi_url="/openapi.json",
 )
 app.add_middleware(FaultInjectionMiddleware)
 app.include_router(api_router)

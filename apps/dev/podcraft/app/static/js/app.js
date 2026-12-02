@@ -1266,13 +1266,14 @@ function smsUtf8Parts(text, max = 64) {
 function smsStatusLabel(st) {
   if (!st) return "…";
   if (!st.bridge_configured) return t(state.locale, "smsNotConfigured");
-  if (st.last_error || !st.connected) return t(state.locale, "smsDown");
+  // SSH is lazy: connected=false with no last_error still means bridge+modem config OK
+  if (st.last_error) return t(state.locale, "smsDown");
   if (st.dry_run) return t(state.locale, "smsDryRun");
   return t(state.locale, "smsConnected");
 }
 
 function smsModemHealthy(st) {
-  return !!(st && st.bridge_configured && st.connected && !st.last_error);
+  return !!(st && st.bridge_configured && !st.last_error);
 }
 
 function pageSms() {
@@ -1288,6 +1289,7 @@ function pageSms() {
     <section id="page-sms" aria-label="${escapeHtml(t(state.locale, "navSms"))}">
       <p class="hint" style="margin:0">
         ${escapeHtml(t(state.locale, "smsIntroBefore"))}<a class="sms-bridge-link" href="https://sms.stadthagen.dev" target="_blank" rel="noopener">sms.stadthagen.dev</a>${escapeHtml(t(state.locale, "smsIntroAfter"))}
+        ${escapeHtml(t(state.locale, "smsIntroDocsBefore"))}<a class="sms-bridge-link" href="/docs#docs-sms">${escapeHtml(t(state.locale, "smsIntroDocsLink"))}</a>${escapeHtml(t(state.locale, "smsIntroDocsAfter"))}
       </p>
       <article class="card" id="statusCard">
         <div class="card-head"><h2>${escapeHtml(t(state.locale, "smsModem"))}</h2></div>
@@ -2155,6 +2157,7 @@ function pageDocs() {
         <a href="#docs-dashboard">${escapeHtml(t(state.locale, "docsTocDashboard"))}</a>
         <a href="#docs-restore">${escapeHtml(t(state.locale, "docsTocRestore"))}</a>
         <a href="#docs-podinfo">${escapeHtml(t(state.locale, "docsTocPodinfo"))}</a>
+        <a href="#docs-sms">${escapeHtml(t(state.locale, "docsTocSms"))}</a>
       </nav>
       <article class="card docs-card" id="docs-dashboard">
         <div class="card-head"><h2>${escapeHtml(t(state.locale, "docsDashTitle"))}</h2></div>
@@ -2190,6 +2193,17 @@ function pageDocs() {
         <h3 class="docs-sub">${escapeHtml(t(state.locale, "docsPerm"))}</h3>
         ${docsList(["docsPodinfoPerm1"])}
         <p class="docs-callout">${t(state.locale, "docsPodinfoTip")}</p>
+      </article>
+      <article class="card docs-card" id="docs-sms">
+        <div class="card-head"><h2>${escapeHtml(t(state.locale, "docsSmsTitle"))}</h2></div>
+        <p class="docs-lead">${escapeHtml(t(state.locale, "docsSmsLead"))}</p>
+        <h3 class="docs-sub">${escapeHtml(t(state.locale, "docsSmsSee"))}</h3>
+        ${docsList(["docsSmsSee1", "docsSmsSee2", "docsSmsSee3"])}
+        <h3 class="docs-sub">${escapeHtml(t(state.locale, "docsSmsSend"))}</h3>
+        ${docsList(["docsSmsSend1", "docsSmsSend2", "docsSmsSend3"])}
+        <h3 class="docs-sub">${escapeHtml(t(state.locale, "docsPerm"))}</h3>
+        ${docsList(["docsSmsPerm1", "docsSmsPerm2"])}
+        <p class="docs-callout">${t(state.locale, "docsSmsTip")}</p>
       </article>
     </section>`;
 }

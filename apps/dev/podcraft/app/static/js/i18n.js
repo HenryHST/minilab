@@ -176,13 +176,14 @@ const STRINGS = {
     permDocs: "Dokumentation → podcraft_admins oder vaultwarden_admins (Sidebar-Toggle unter Anzeige)",
     permSettings: "Settings (Profil/Anzeige) → beide; HA-Block nur podcraft_admins",
     showDocs: "Dokumentation in der Sidebar anzeigen",
-    showDocsHelp: "Schaltet den Menüpunkt „Dokumentation“ frei — Hilfen zu Dashboard, Restore und Podinfo.",
+    showDocsHelp: "Schaltet den Menüpunkt „Dokumentation“ frei — Hilfen zu Dashboard, Restore, Podinfo und SMS.",
     docsNote:
       "Bedienhilfe für die wichtigsten Bereiche. Den Menüpunkt schaltest du unter Settings → Anzeige → Dokumentation in der Sidebar anzeigen ein oder aus.",
     docsTocAria: "Themen",
     docsTocDashboard: "Dashboard",
     docsTocRestore: "Vaultwarden Restore",
     docsTocPodinfo: "Podinfo",
+    docsTocSms: "SMS",
     docsDashTitle: "Dashboard",
     docsDashLead:
       "Zentrale Steuerung für registrierte k3s-Workloads. Hier siehst du auf einen Blick, ob das Day/Night-Fenster offen ist, wie viele Deployments laufen und ob ein Restore ansteht.",
@@ -257,6 +258,32 @@ const STRINGS = {
       "Nur <code>podcraft_admins</code>. Vaultwarden-Admins ohne diese Gruppe sehen Podinfo nicht.",
     docsPodinfoTip:
       "<strong>Tipp:</strong> Fault und Drain nach dem Test wieder ausschalten, sonst wirken Folge-Checks (Health, Sync) verwirrend.",
+    docsSmsTitle: "SMS",
+    docsSmsLead:
+      "Test-SMS über den UniFi-Bridge-Service. Modem-Status und Senden laufen im Podcraft-BFF; Logs und Authentik-Webhooks bleiben unter sms.stadthagen.dev.",
+    docsSmsSee: "Was du siehst",
+    docsSmsSee1:
+      "<strong>Modem</strong> — Hero-Status mit Signal, Badge (verbunden / offline / dry-run) und Chips für Host, heute gesendet und Rate.",
+    docsSmsSee2:
+      "<strong>Fehlerzeile</strong> — erscheint nur bei <code>last_error</code> (z. B. SSH/Host-Key).",
+    docsSmsSee3:
+      "<strong>Prefix-Hinweis</strong> — erlaubte Nummernprefixe und 64-UTF-8-Byte-Teile pro SMS.",
+    docsSmsSend: "Test-SMS senden",
+    docsSmsSend1:
+      "Nur <code>+49…</code> (E.164). Nachricht max. 480 Zeichen; lange Texte werden in 64-Byte-Teile gesplittet.",
+    docsSmsSend2:
+      "Senden nutzt den BFF (<code>POST /api/v1/sms/send</code>) mit deiner Authentik-Session — kein Machine-Token im Browser.",
+    docsSmsSend3:
+      "Rate-Limit und Tagescap setzt die Bridge (Status zeigt <code>sent_today</code> / Cap / Rate).",
+    docsSmsPerm1:
+      "Nur <code>podcraft_admins</code> über Authentik-SSO. Basic-HA hat keinen SMS-Zugriff; ohne Flag <code>PODCRAFT_SMS_ENABLED</code> fehlt der Menüpunkt.",
+    docsSmsPerm2:
+      "Ops-UI, Modem-Logs und Webhooks: <a class=\"sms-bridge-link\" href=\"https://sms.stadthagen.dev\" target=\"_blank\" rel=\"noopener\">sms.stadthagen.dev</a>.",
+    docsSmsTip:
+      "<strong>Tipp:</strong> Bleibt der Status offline mit Host-Key-Fehler, Host-Key am Modem neu pinnen (<code>UNIFI_SMS_HOST_KEY</code>) und unifi-sms neu starten. SSH verbindet lazy beim ersten Send.",
+    smsIntroDocsBefore: " Bedienung: ",
+    smsIntroDocsLink: "Dokumentation",
+    smsIntroDocsAfter: ".",
     podinfoIntro:
       "Lab-Tools: Runtime, Readiness-Drain, Metrics und Chaos — nur podcraft_admins.",
     podinfoRuntime: "Runtime",
@@ -530,13 +557,14 @@ const STRINGS = {
     permDocs: "Documentation → podcraft_admins or vaultwarden_admins (sidebar toggle under Display)",
     permSettings: "Settings (profile/display) → both; HA block podcraft_admins only",
     showDocs: "Show Documentation in the sidebar",
-    showDocsHelp: "Enables the Documentation menu — help for Dashboard, Restore and Podinfo.",
+    showDocsHelp: "Enables the Documentation menu — help for Dashboard, Restore, Podinfo and SMS.",
     docsNote:
       "Help for the main areas. Toggle the menu under Settings → Display → Show Documentation in the sidebar.",
     docsTocAria: "Topics",
     docsTocDashboard: "Dashboard",
     docsTocRestore: "Vaultwarden Restore",
     docsTocPodinfo: "Podinfo",
+    docsTocSms: "SMS",
     docsDashTitle: "Dashboard",
     docsDashLead:
       "Central control for registered k3s workloads. See at a glance whether the day/night window is open, how many deployments are running, and if a restore is pending.",
@@ -611,6 +639,32 @@ const STRINGS = {
       "<code>podcraft_admins</code> only. Vaultwarden admins without that group do not see Podinfo.",
     docsPodinfoTip:
       "<strong>Tip:</strong> Turn fault and drain off after testing, or follow-up checks (health, sync) look confusing.",
+    docsSmsTitle: "SMS",
+    docsSmsLead:
+      "Test SMS via the UniFi bridge service. Modem status and send go through the Podcraft BFF; logs and Authentik webhooks stay on sms.stadthagen.dev.",
+    docsSmsSee: "What you see",
+    docsSmsSee1:
+      "<strong>Modem</strong> — hero status with signal, badge (connected / offline / dry-run) and chips for host, sent today and rate.",
+    docsSmsSee2:
+      "<strong>Error line</strong> — only when <code>last_error</code> is set (e.g. SSH/host key).",
+    docsSmsSee3:
+      "<strong>Prefix hint</strong> — allowed number prefixes and 64 UTF-8 byte parts per SMS.",
+    docsSmsSend: "Send a test SMS",
+    docsSmsSend1:
+      "Only <code>+49…</code> (E.164). Message max 480 characters; long texts split into 64-byte parts.",
+    docsSmsSend2:
+      "Send uses the BFF (<code>POST /api/v1/sms/send</code>) with your Authentik session — no machine token in the browser.",
+    docsSmsSend3:
+      "Rate limit and daily cap are enforced by the bridge (status shows <code>sent_today</code> / cap / rate).",
+    docsSmsPerm1:
+      "Only <code>podcraft_admins</code> via Authentik SSO. Basic HA has no SMS access; without <code>PODCRAFT_SMS_ENABLED</code> the menu item is hidden.",
+    docsSmsPerm2:
+      "Ops UI, modem logs and webhooks: <a class=\"sms-bridge-link\" href=\"https://sms.stadthagen.dev\" target=\"_blank\" rel=\"noopener\">sms.stadthagen.dev</a>.",
+    docsSmsTip:
+      "<strong>Tip:</strong> If status stays offline with a host-key error, re-pin the modem host key (<code>UNIFI_SMS_HOST_KEY</code>) and restart unifi-sms. SSH connects lazily on first send.",
+    smsIntroDocsBefore: " Help: ",
+    smsIntroDocsLink: "Documentation",
+    smsIntroDocsAfter: ".",
     podinfoIntro:
       "Lab tools: runtime, readiness drain, metrics and chaos — podcraft_admins only.",
     podinfoRuntime: "Runtime",

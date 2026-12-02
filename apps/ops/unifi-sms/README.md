@@ -5,6 +5,7 @@ UniFi U5G SMS bridge for Authentik (MFA OTP + `login_failed` notify) with a Podc
 - Public UI: `https://sms.stadthagen.dev`
 - Cluster webhooks: `http://unifi-sms.authentik.svc.cluster.local:8080/v1/{otp,notify}`
 - Image: `git.stadthagen.dev/ops/unifi-sms:<semver>` (mirror `registry.stadthagen.dev/ops/unifi-sms`)
+- API reference: [`docs/api.md`](docs/api.md) · OpenAPI `/api/docs` · Metrics `/metrics`
 
 ## Features
 
@@ -13,6 +14,7 @@ UniFi U5G SMS bridge for Authentik (MFA OTP + `login_failed` notify) with a Podc
 - Auth: OIDC / Basic / both (Podcraft pattern); UI login is OIDC-only
 - **UI (Podcraft design parity):** login-shell + Authentik `btn-oidc`, Hero-A modem strip, nested radii, de/en i18n, Dashboard + Logs
 - Rate limit + daily cap + `+49` prefix allowlist
+- Prometheus HTTP RED + ServiceMonitor; Grafana folder **SMS**
 
 ## Secrets
 

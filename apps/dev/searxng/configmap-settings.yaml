@@ -66,6 +66,10 @@ data:
         disabled: false
       - name: imdb
         disabled: false
+      -name: wikipedia
+        disabled: false
+      - name: wikidata
+        disabled: false
     plugins:
       searx.plugins.calculator.SXNGPlugin:
         active: true

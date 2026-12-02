@@ -85,7 +85,7 @@ spec:
             syncWave: "1"
             helmRepo: ghcr.io/tarampampam/error-pages/charts
             helmChart: error-pages
-            helmVersion: "4.2.7"
+            helmVersion: "4.2.8"
             helmReleaseName: error-pages
             helmValuesFile: apps/infra/error-pages/values.yaml
             extras: true

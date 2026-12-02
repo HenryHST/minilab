@@ -45,7 +45,7 @@ spec:
             syncWave: "0"
             helmRepo: https://charts.fossorial.io
             helmChart: newt
-            helmVersion: "1.6.0"
+            helmVersion: "1.6.1"
             helmReleaseName: newt
             helmValuesFile: apps/ops/newt/values.yaml
           - app: system-upgrade-controller

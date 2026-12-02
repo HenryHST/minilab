@@ -103,6 +103,8 @@ spec:
               value: vaultwarden
             - name: VW_REPLICAS
               value: "1"
+            - name: PODCRAFT_SMS_ENABLED
+              value: "true"
             - name: PODCRAFT_UNIFI_SMS_BASE_URL
               value: "http://unifi-sms.authentik.svc.cluster.local:8080"
             - name: PODCRAFT_UNIFI_SMS_API_TOKEN

@@ -140,7 +140,12 @@ async def require_restore(
 async def require_sms(
     user: Principal = Depends(require_user),
 ) -> Principal:
-    """SMS send/status via BFF: podcraft_admins over Authentik SSO only."""
+    """SMS send/status via BFF: feature flag + podcraft_admins over Authentik SSO."""
+    if not state.settings.sms_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="SMS is disabled",
+        )
     if user.auth_mode == "basic":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

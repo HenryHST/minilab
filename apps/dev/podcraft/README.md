@@ -19,7 +19,7 @@ App sources + Dockerfile: Forgejo `dev/podcraft` (sync from this tree). K8s mani
 - Scale registered Deployments via OpenAPI / Dashboard
 - Day/Night scheduler (default 06:30–23:45 `Europe/Berlin`)
 - Sidebar SPA: Dashboard, Schedule, Vaultwarden Restore, Settings, Logs, **Podinfo**, **SMS**, **Dokumentation** (group-filtered; docs toggle under Settings → Anzeige)
-- SMS (`/sms`, `podcraft_admins` SSO): Hero-status + send form via BFF → `unifi-sms` (`sms.stadthagen.dev` remains for logs/webhooks)
+- SMS (`/sms`, `podcraft_admins` SSO, `PODCRAFT_SMS_ENABLED`): Hero-status + send form via BFF → `unifi-sms` (`sms.stadthagen.dev` remains for logs/webhooks)
 - Podinfo lab page (`/podinfo`, `podcraft_admins`): status tiles, runtime/endpoints, readiness drain, parsed Metrics sample, fault/delay/status
 - In-app docs (`/docs`): Dashboard, Vaultwarden Restore, Podinfo help — `podcraft_admins` or `vaultwarden_admins`
 - Logs: search + level filter (INFO/WARN/DEBUG/ERROR), pause/clear
@@ -66,6 +66,7 @@ App sources + Dockerfile: Forgejo `dev/podcraft` (sync from this tree). K8s mani
 | `PODCRAFT_SCHEDULE_*` | nein | Schedule window |
 | `PODCRAFT_DRY_RUN` | nein | Local fake scale/restore |
 | `BACKUP_DIR` / `VW_*` | Restore | NFS RO + Job namespace |
+| `PODCRAFT_SMS_ENABLED` | nein | Default `true` — `false` blendet `/sms`, Nav und BFF-APIs aus |
 | `PODCRAFT_UNIFI_SMS_BASE_URL` | nein | Default `http://unifi-sms.authentik.svc.cluster.local:8080` |
 | `PODCRAFT_UNIFI_SMS_API_TOKEN` | für SMS | Secret `podcraft-unifi-sms` / SecretSpec `UNIFI_SMS_API_TOKEN` |
 

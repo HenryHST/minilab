@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="70 10 276 240" role="img">
+<title>podcraft Ladeanzeige für dunkle Hintergründe</title>
+<desc>Animiertes Segelboot als Ladeanzeige: Boot schaukelt, Wellen wiegen</desc>
+<style>.boat{transform-box:fill-box;transform-origin:50% 90%;animation:bob 2.4s ease-in-out infinite}.w1{animation:s1 2.4s ease-in-out infinite}.w2{animation:s2 3s ease-in-out infinite}.w3{animation:s3 2s ease-in-out infinite}@keyframes bob{0%,100%{transform:translateY(1.5px) rotate(-1.5deg)}50%{transform:translateY(-3px) rotate(1.5deg)}}@keyframes s1{0%,100%{transform:translateX(-5px)}50%{transform:translateX(5px)}}@keyframes s2{0%,100%{transform:translateX(7px)}50%{transform:translateX(-7px)}}@keyframes s3{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<g class="boat">
+<rect x="188.5" y="30" width="3.5" height="148" fill="#93C5FD"/>
+<polygon points="192,30 208,34.5 192,39" fill="#2DD4BF"/>
+<path d="M190,36 Q250,78 284,148 L190,148 Z" fill="#3B82F6"/>
+<path d="M190,36 Q250,78 284,148 L266,148 Q250,90 190,36 Z" fill="#2563EB"/>
+<path d="M184,52 Q138,92 124,148 L184,148 Z" fill="#2DD4BF"/>
+<path d="M184,52 Q138,92 124,148 L138,148 Q146,98 184,52 Z" fill="#14B8A6"/>
+<rect x="201.5" y="114.5" width="7" height="26" rx="3.5" fill="#FFFFFF"/>
+<circle cx="222" cy="114.5" r="17" fill="none" stroke="#FFFFFF" stroke-width="7"/>
+<circle cx="222" cy="114.5" r="5.5" fill="#5EEAD4"/>
+<path d="M100,172 Q205,178 314,152 Q290,194 225,198 Q150,200 100,172 Z" fill="#2563EB"/>
+<path d="M100,172 Q205,178 314,152 Q205,190 100,172 Z" fill="#93C5FD"/>
+</g>
+<g class="w1"><path d="M100,196 q13.5,-9 27,0 t27,0 t27,0 t27,0 t27,0 t27,0 t27,0 t27,0" fill="none" stroke="#5EEAD4" stroke-width="7" stroke-linecap="round"/></g>
+<g class="w2"><path d="M127,214 q10,-7 20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0" fill="none" stroke="#14B8A6" stroke-width="6" stroke-linecap="round"/></g>
+<g class="w3"><path d="M147,229 q10,-6 20,0 t20,0 t20,0 t20,0 t20,0 t20,0" fill="none" stroke="#0F766E" stroke-width="3.5" stroke-linecap="round"/></g>
+</svg>

@@ -158,7 +158,10 @@ function applyChrome() {
 }
 
 function brandLogoSrc() {
-  return state.theme === "light" ? "/static/brand/logo-light.svg" : "/static/brand/logo-dark.svg";
+  // Login / static mark: full app wordmark (not the legacy 64×64 tile).
+  return state.theme === "light"
+    ? "/static/brand/logo-wordmark-light.svg"
+    : "/static/brand/logo-wordmark-dark.svg";
 }
 
 function brandIntroSrc(fast = false) {
@@ -801,14 +804,30 @@ function bindShell(root) {
 /* ───────────────────────── login ───────────────────────── */
 
 function renderLogin() {
+  const logoSrc = brandLogoSrc();
+  // #region agent log
+  fetch("http://127.0.0.1:7458/ingest/617307a5-b9d4-4557-ad01-d7ba8d199fa8", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "c5e605" },
+    body: JSON.stringify({
+      sessionId: "c5e605",
+      runId: "logo-post-fix",
+      hypothesisId: "H1",
+      location: "app.js:renderLogin",
+      message: "login brand src",
+      data: { logoSrc, theme: state.theme },
+      timestamp: Date.now(),
+    }),
+  }).catch(() => {});
+  // #endregion
   const root = document.getElementById("app");
   root.innerHTML = "";
   root.append(
     el(`
     <div class="login-shell">
       <div class="login-card">
-        <img src="${brandLogoSrc()}" alt="" width="72" height="72" />
-        <h1>podcraft</h1>
+        <img class="login-brand" src="${logoSrc}" alt="podcraft" width="200" height="220" />
+        <h1 class="sr-only">podcraft</h1>
         <p class="hint">${escapeHtml(t(state.locale, "tagline"))}</p>
         <div class="login-actions">
           <a class="btn-oidc" href="/auth/start">

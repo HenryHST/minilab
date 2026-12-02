@@ -34,8 +34,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: unifi-sms
-          # Manifest list from Forgejo Actions run #5 (image.yml) — Podcraft UI parity.
-          image: git.stadthagen.dev/ops/unifi-sms:0.1.2@sha256:f70467be2faa425002daa5960d2e51d33344f4f206ab702e6ec3be2d0c79c86f
+          # Manifest list from Forgejo Actions run #6 (image.yml) — logout button parity.
+          image: git.stadthagen.dev/ops/unifi-sms:0.1.3@sha256:de473a344c1d9c6fa7dc1a0f37f141c9f037427c34ecd3fb42ca43ffb2595847
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -48,7 +48,7 @@ spec:
             - name: HOME
               value: /tmp
             - name: APP_VERSION
-              value: "0.1.2"
+              value: "0.1.3"
             - name: UNIFI_SMS_UI_ENABLED
               value: "true"
             - name: UNIFI_SMS_UI_PUBLIC_URL

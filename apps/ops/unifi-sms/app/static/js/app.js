@@ -11,6 +11,7 @@ const state = {
   locale: normalizeLocale(localStorage.getItem(PREF.locale) || navigator.language?.slice(0, 2) || "de"),
   theme: localStorage.getItem(PREF.theme) === "light" ? "light" : "dark",
   expanded: localStorage.getItem(PREF.sidebar) !== "0",
+  logoutOpen: false,
   logLevel: "ALL",
   logPaused: false,
   logTimer: null,
@@ -84,10 +85,18 @@ function smsModemHealthy(st) {
 }
 
 function navIcon(name) {
-  if (name === "dashboard") {
-    return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`;
-  }
-  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>`;
+  const icons = {
+    dashboard:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+    logs: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+    logout:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H4"/><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/></svg>',
+  };
+  return icons[name] || "";
+}
+
+function doLogout() {
+  window.location.href = "/auth/logout";
 }
 
 function renderLogin() {
@@ -124,6 +133,18 @@ function shell(active, bodyHtml) {
   applyChrome();
   const me = state.me;
   const title = active === "logs" ? t(state.locale, "navLogs") : t(state.locale, "navDashboard");
+  const logoutModal = state.logoutOpen
+    ? `<div class="modal-backdrop" id="logoutModal" role="presentation">
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="logoutTitle">
+          <h2 id="logoutTitle">${escapeHtml(t(state.locale, "logoutConfirmTitle"))}</h2>
+          <p>${escapeHtml(t(state.locale, "logoutConfirmBody"))}</p>
+          <div class="modal-actions">
+            <button type="button" class="btn" id="logoutCancel">${escapeHtml(t(state.locale, "cancel"))}</button>
+            <button type="button" class="btn danger" id="logoutConfirm">${escapeHtml(t(state.locale, "logout"))}</button>
+          </div>
+        </div>
+      </div>`
+    : "";
   document.getElementById("app").innerHTML = `
     <div class="app ${state.expanded ? "expanded" : ""}">
       <aside class="sidebar">
@@ -139,7 +160,16 @@ function shell(active, bodyHtml) {
               : ""
           }
         </nav>
-        <button class="collapse-btn" id="toggleSide" type="button" title="${escapeHtml(t(state.locale, state.expanded ? "navCollapse" : "navExpand"))}">${state.expanded ? "«" : "»"}</button>
+        <div class="sidebar-foot">
+          <button type="button" class="logout-btn" id="logoutBtn" title="${escapeHtml(t(state.locale, "tipLogout"))}" aria-label="${escapeHtml(t(state.locale, "logout"))}">
+            ${navIcon("logout")}
+            <span class="label">${escapeHtml(t(state.locale, "logout"))}</span>
+          </button>
+          <button class="collapse-btn" id="toggleSide" type="button" title="${escapeHtml(t(state.locale, state.expanded ? "navCollapse" : "navExpand"))}" aria-label="${escapeHtml(t(state.locale, state.expanded ? "navCollapse" : "navExpand"))}">
+            <span aria-hidden="true">${state.expanded ? "«" : "»"}</span>
+            <span class="label">${escapeHtml(t(state.locale, state.expanded ? "navCollapse" : "navExpand"))}</span>
+          </button>
+        </div>
       </aside>
       <div class="main">
         <header class="topbar">
@@ -150,12 +180,12 @@ function shell(active, bodyHtml) {
           <div class="top-actions">
             <button type="button" class="ghost-btn" id="langBtn" title="${escapeHtml(t(state.locale, "tipLang"))}">${state.locale.toUpperCase()}</button>
             <button type="button" class="icon-btn" id="themeBtn" title="${escapeHtml(t(state.locale, "tipTheme"))}">${state.theme === "light" ? "☀" : "☾"}</button>
-            <a class="btn" href="/auth/logout" title="${escapeHtml(t(state.locale, "tipLogout"))}">${escapeHtml(t(state.locale, "logout"))}</a>
           </div>
         </header>
         <main class="content">${bodyHtml}</main>
       </div>
-    </div>`;
+    </div>
+    ${logoutModal}`;
   document.getElementById("toggleSide")?.addEventListener("click", () => {
     state.expanded = !state.expanded;
     localStorage.setItem(PREF.sidebar, state.expanded ? "1" : "0");
@@ -168,6 +198,21 @@ function shell(active, bodyHtml) {
   document.getElementById("themeBtn")?.addEventListener("click", () => {
     state.theme = state.theme === "light" ? "dark" : "light";
     route();
+  });
+  document.getElementById("logoutBtn")?.addEventListener("click", () => {
+    state.logoutOpen = true;
+    route();
+  });
+  document.getElementById("logoutCancel")?.addEventListener("click", () => {
+    state.logoutOpen = false;
+    route();
+  });
+  document.getElementById("logoutConfirm")?.addEventListener("click", () => doLogout());
+  document.getElementById("logoutModal")?.addEventListener("click", (e) => {
+    if (e.target.id === "logoutModal") {
+      state.logoutOpen = false;
+      route();
+    }
   });
 }
 

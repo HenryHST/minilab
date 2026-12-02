@@ -109,19 +109,48 @@ button { cursor: pointer; }
 .nav .label { opacity: 0; width: 0; overflow: hidden; white-space: nowrap; }
 .app.expanded .nav .label { opacity: 1; width: auto; }
 
-.icon-btn, .ghost-btn, .btn, .collapse-btn {
+.sidebar-foot { display: flex; flex-direction: column; gap: 0.35rem; margin-top: auto; }
+.icon-btn, .ghost-btn, .btn, .logout-btn, .collapse-btn {
   min-height: var(--touch); min-width: var(--touch);
   border: 1px solid var(--border); background: var(--panel);
   border-radius: 10px; color: var(--text);
   padding: 0 0.85rem;
 }
-.collapse-btn { min-height: 36px; min-width: 36px; padding: 0; display: grid; place-items: center; }
+.logout-btn, .collapse-btn {
+  min-height: 36px; min-width: 36px;
+  display: flex; align-items: center; gap: 0.45rem; width: 100%;
+  padding: 0.3rem 0.55rem; justify-content: flex-start; font-size: 0.9rem;
+}
+.logout-btn svg, .collapse-btn svg {
+  width: 18px; height: 18px; flex-shrink: 0; stroke: currentColor; fill: none;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.logout-btn .label, .collapse-btn .label {
+  opacity: 0; width: 0; overflow: hidden; white-space: nowrap;
+}
+.app.expanded .logout-btn .label,
+.app.expanded .collapse-btn .label { opacity: 1; width: auto; }
+.app:not(.expanded) .logout-btn,
+.app:not(.expanded) .collapse-btn { justify-content: center; padding: 0; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #042f2e; font-weight: 600; }
+.btn.danger { border-color: color-mix(in srgb, var(--danger) 50%, var(--border)); color: var(--danger); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .ghost-btn {
   background: transparent; font-weight: 600; font-size: 0.8rem; letter-spacing: 0.04em;
 }
 .icon-btn { display: grid; place-items: center; padding: 0; }
+
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+  display: grid; place-items: center; z-index: 60; padding: 1rem;
+}
+.modal-dialog {
+  width: min(400px, 100%); background: var(--panel); border: 1px solid var(--border);
+  border-radius: 14px; padding: 1.1rem;
+}
+.modal-dialog h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.modal-dialog p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1rem; }
 
 .main { display: flex; flex-direction: column; min-width: 0; }
 .topbar {
@@ -309,5 +338,10 @@ html[data-theme="light"] .login-shell {
     border-right: 0; border-bottom: 1px solid var(--border);
   }
   .nav { flex-direction: row; flex-wrap: wrap; }
-  .brand-text, .nav .label { opacity: 1; width: auto; }
+  .sidebar-foot { flex-direction: row; margin-top: 0; width: 100%; }
+  .brand-text,
+  .nav .label,
+  .logout-btn .label,
+  .collapse-btn .label { opacity: 1; width: auto; }
+  .logout-btn, .collapse-btn { justify-content: flex-start; padding: 0.3rem 0.55rem; width: auto; }
 }

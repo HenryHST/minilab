@@ -1,6 +1,6 @@
 # unifi-sms
 
-UniFi U5G SMS bridge for Authentik (MFA OTP + `login_failed` notify) with a Podcraft-style admin UI.
+UniFi U5G SMS bridge for Authentik (MFA OTP + `login_failed` notify) with a Podcraft-parity admin UI.
 
 - Public UI: `https://sms.stadthagen.dev`
 - Cluster webhooks: `http://unifi-sms.authentik.svc.cluster.local:8080/v1/{otp,notify}`
@@ -10,8 +10,8 @@ UniFi U5G SMS bridge for Authentik (MFA OTP + `login_failed` notify) with a Podc
 
 - Send-only SSH → `ubus call uiwwand call send-sms` (64-byte parts)
 - Bearer machine API + optional UI (`UNIFI_SMS_UI_ENABLED`)
-- Auth: OIDC / Basic / both (Podcraft pattern)
-- Dashboard + Logs (`LogRing`, 4s poll)
+- Auth: OIDC / Basic / both (Podcraft pattern); UI login is OIDC-only
+- **UI (Podcraft design parity):** login-shell + Authentik `btn-oidc`, Hero-A modem strip, nested radii, de/en i18n, Dashboard + Logs
 - Rate limit + daily cap + `+49` prefix allowlist
 
 ## Secrets
@@ -36,15 +36,10 @@ Manual: enable UniFi Device SSH, add the public key, set modem IP + pinned host 
 
 | Symptom | Cause | Fix |
 |---------|--------|-----|
-| Blank UI (`#app` empty) | `app.js` SyntaxError (`throw Object status: 401 }`) | Fixed in tree; ConfigMap `unifi-sms-app-js` overlays until next image digest |
 | `Missing PEM footer` | `U5G_SSH_PRIVATE_KEY` flattened to one line in the Secret/env | App calls `normalize_pem_key()`; prefer storing real newlines in SecretSpec |
-| `Host key is not trusted` | `U5G_HOST_KEY` pin ≠ key the modem presents (e.g. ed25519 pin vs live `ssh-rsa`) | Re-pin with the live key: `ssh-keyscan -t rsa <U5G_HOST>` (or whatever algo the modem offers) → SecretSpec `UNIFI_SMS_HOST_KEY` |
+| `Host key is not trusted` | `U5G_HOST_KEY` pin ≠ key the modem presents (e.g. ed25519 pin vs live `ssh-rsa`) | Re-pin with the live key: `ssh-keyscan -t rsa <U5G_HOST>` → SecretSpec `UNIFI_SMS_HOST_KEY` |
 | Authentik `Client ID Error` | OIDC app `unifi-sms` missing in IdP | Apply Terraform `module.unifi_sms_oauth` (`Infra_LAB/terraform/authentik`) |
-
-Temporary ConfigMap overlays (remove after rebuilding/pinning a new image digest):
-
-- `app-js-configmap.yaml` → mount `/app/app/static/js/app.js`
-- `code-fix-configmap.yaml` → mount `/app/app/util.py` + `modem.py`
+| Podcraft SMS 401 / empty `API_TOKEN` | Secret updated but pod not restarted | `kubectl -n authentik rollout restart deploy/unifi-sms` |
 
 ## Local dry-run
 
@@ -84,5 +79,3 @@ Gateway listener `https-sms` + Certificate `sms-tls`.
 ## Image CI
 
 Sync `.forgejo/workflows/image.yml` into Forgejo repo `ops/unifi-sms`, then pin digest in `deployment.yaml`.
-
-After a digest that includes the `app.js` / PEM fixes, remove the ConfigMap overlays from `deployment.yaml` and delete ConfigMaps `unifi-sms-app-js` / `unifi-sms-code-fix`.

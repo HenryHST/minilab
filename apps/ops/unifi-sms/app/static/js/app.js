@@ -1,4 +1,30 @@
-const state = { me: null, expanded: localStorage.getItem("unifi_sms.sidebar") !== "0", logLevel: "ALL", logPaused: false, logTimer: null };
+import { normalizeLocale, t } from "./i18n.js";
+
+const PREF = {
+  sidebar: "unifi_sms.sidebar",
+  theme: "unifi_sms.theme",
+  locale: "unifi_sms.locale",
+};
+
+const state = {
+  me: null,
+  locale: normalizeLocale(localStorage.getItem(PREF.locale) || navigator.language?.slice(0, 2) || "de"),
+  theme: localStorage.getItem(PREF.theme) === "light" ? "light" : "dark",
+  expanded: localStorage.getItem(PREF.sidebar) !== "0",
+  logLevel: "ALL",
+  logPaused: false,
+  logTimer: null,
+  statusTimer: null,
+  smsStatus: null,
+  smsSending: false,
+};
+
+function applyChrome() {
+  document.documentElement.setAttribute("data-theme", state.theme === "light" ? "light" : "");
+  document.documentElement.lang = state.locale;
+  localStorage.setItem(PREF.theme, state.theme);
+  localStorage.setItem(PREF.locale, state.locale);
+}
 
 async function api(path, opts = {}) {
   const res = await fetch(path, {
@@ -9,7 +35,10 @@ async function api(path, opts = {}) {
   if (res.status === 401) throw { status: 401 };
   if (!res.ok) {
     let detail = res.statusText;
-    try { const j = await res.json(); detail = j.detail || detail; } catch {}
+    try {
+      const j = await res.json();
+      detail = j.detail || detail;
+    } catch {}
     throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
   }
   if (res.status === 204) return null;
@@ -18,31 +47,83 @@ async function api(path, opts = {}) {
 
 function toast(msg, isErr = false) {
   const el = document.createElement("div");
-  el.className = "toast";
-  el.style.borderColor = isErr ? "var(--danger)" : "var(--border)";
+  el.className = `toast ${isErr ? "err" : "ok"}`;
   el.textContent = msg;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 3500);
 }
 
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
 function fmtTs(ts) {
-  try { return new Date(ts * 1000).toLocaleString(); } catch { return String(ts); }
+  try {
+    return new Date(ts * 1000).toLocaleString(state.locale === "en" ? "en-GB" : "de-DE");
+  } catch {
+    return String(ts);
+  }
+}
+
+function smsUtf8Parts(text, max = 64) {
+  const enc = new TextEncoder().encode(text || "");
+  return Math.max(1, Math.ceil(enc.length / max));
+}
+
+function smsStatusLabel(st) {
+  if (!st) return "…";
+  if (st.last_error) return t(state.locale, "smsDown");
+  if (st.dry_run) return t(state.locale, "smsDryRun");
+  // SSH is lazy: configured + no last_error ⇒ OK even if connected=false
+  if (st.configured) return t(state.locale, "smsConnected");
+  return t(state.locale, "smsDown");
+}
+
+function smsModemHealthy(st) {
+  return !!(st && st.configured && !st.last_error);
+}
+
+function navIcon(name) {
+  if (name === "dashboard") {
+    return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`;
+  }
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>`;
 }
 
 function renderLogin() {
+  applyChrome();
   document.getElementById("app").innerHTML = `
-    <div class="login">
+    <div class="login-shell">
       <div class="login-card">
-        <img src="/static/brand/logo.svg" alt="" />
+        <img src="/static/brand/logo.svg" alt="" width="72" height="72" />
         <h1>unifi-sms</h1>
-        <p class="muted">UniFi U5G SMS Bridge</p>
-        <a class="btn primary" href="/auth/start">Login with Authentik</a>
+        <p class="hint">${escapeHtml(t(state.locale, "tagline"))}</p>
+        <div class="login-actions">
+          <a class="btn-oidc" href="/auth/start">
+            <img src="/static/brand/authentik.svg" alt="" width="24" height="24" />
+            <span>${escapeHtml(t(state.locale, "loginOidc"))}</span>
+          </a>
+        </div>
+        <div class="top-actions" style="justify-content:center;margin-top:1rem">
+          <button type="button" class="ghost-btn" id="langBtn" title="${escapeHtml(t(state.locale, "tipLang"))}">${state.locale.toUpperCase()}</button>
+          <button type="button" class="icon-btn" id="themeBtn" title="${escapeHtml(t(state.locale, "tipTheme"))}">${state.theme === "light" ? "☀" : "☾"}</button>
+        </div>
       </div>
     </div>`;
+  document.getElementById("langBtn")?.addEventListener("click", () => {
+    state.locale = state.locale === "de" ? "en" : "de";
+    renderLogin();
+  });
+  document.getElementById("themeBtn")?.addEventListener("click", () => {
+    state.theme = state.theme === "light" ? "dark" : "light";
+    renderLogin();
+  });
 }
 
 function shell(active, bodyHtml) {
+  applyChrome();
   const me = state.me;
+  const title = active === "logs" ? t(state.locale, "navLogs") : t(state.locale, "navDashboard");
   document.getElementById("app").innerHTML = `
     <div class="app ${state.expanded ? "expanded" : ""}">
       <aside class="sidebar">
@@ -51,20 +132,25 @@ function shell(active, bodyHtml) {
           <span class="brand-text">unifi-sms</span>
         </div>
         <nav class="nav">
-          <a href="/" class="${active === "dashboard" ? "active" : ""}"><span>⌂</span><span class="label">Dashboard</span></a>
-          ${me?.permissions?.logs ? `<a href="/logs" class="${active === "logs" ? "active" : ""}"><span>☰</span><span class="label">Logs</span></a>` : ""}
+          <a href="/" class="${active === "dashboard" ? "active" : ""}">${navIcon("dashboard")}<span class="label">${escapeHtml(t(state.locale, "navDashboard"))}</span></a>
+          ${
+            me?.permissions?.logs
+              ? `<a href="/logs" class="${active === "logs" ? "active" : ""}">${navIcon("logs")}<span class="label">${escapeHtml(t(state.locale, "navLogs"))}</span></a>`
+              : ""
+          }
         </nav>
-        <button class="btn" id="toggleSide" type="button">${state.expanded ? "«" : "»"}</button>
+        <button class="collapse-btn" id="toggleSide" type="button" title="${escapeHtml(t(state.locale, state.expanded ? "navCollapse" : "navExpand"))}">${state.expanded ? "«" : "»"}</button>
       </aside>
       <div class="main">
         <header class="topbar">
           <div>
-            <strong>${active === "logs" ? "Logs" : "Dashboard"}</strong>
-            <div class="muted" style="font-size:0.85rem">${me?.display_name || me?.username || ""}</div>
+            <strong>${escapeHtml(title)}</strong>
+            <div class="hint" style="margin:0">${escapeHtml(me?.display_name || me?.username || "")}</div>
           </div>
-          <div class="row">
-            <button class="btn" id="themeBtn" type="button">Theme</button>
-            <a class="btn" href="/auth/logout">Logout</a>
+          <div class="top-actions">
+            <button type="button" class="ghost-btn" id="langBtn" title="${escapeHtml(t(state.locale, "tipLang"))}">${state.locale.toUpperCase()}</button>
+            <button type="button" class="icon-btn" id="themeBtn" title="${escapeHtml(t(state.locale, "tipTheme"))}">${state.theme === "light" ? "☀" : "☾"}</button>
+            <a class="btn" href="/auth/logout" title="${escapeHtml(t(state.locale, "tipLogout"))}">${escapeHtml(t(state.locale, "logout"))}</a>
           </div>
         </header>
         <main class="content">${bodyHtml}</main>
@@ -72,71 +158,196 @@ function shell(active, bodyHtml) {
     </div>`;
   document.getElementById("toggleSide")?.addEventListener("click", () => {
     state.expanded = !state.expanded;
-    localStorage.setItem("unifi_sms.sidebar", state.expanded ? "1" : "0");
+    localStorage.setItem(PREF.sidebar, state.expanded ? "1" : "0");
+    route();
+  });
+  document.getElementById("langBtn")?.addEventListener("click", () => {
+    state.locale = state.locale === "de" ? "en" : "de";
     route();
   });
   document.getElementById("themeBtn")?.addEventListener("click", () => {
-    const cur = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", cur === "light" ? "light" : "");
-    localStorage.setItem("unifi_sms.theme", cur);
+    state.theme = state.theme === "light" ? "dark" : "light";
+    route();
   });
 }
 
-async function pageDashboard() {
-  const st = await api("/api/v1/status");
+function pageDashboardHtml() {
+  const st = state.smsStatus;
+  const healthy = smsModemHealthy(st);
   const canSend = !!state.me?.permissions?.send;
-  const dot = st.connected ? "ok" : st.dry_run ? "warn" : "err";
-  shell("dashboard", `
-    <section class="card">
-      <h2>Modem</h2>
-      <div class="grid-2">
-        <div class="stat"><div class="k">Status</div><div class="v"><span class="dot ${dot}"></span> ${st.connected ? "connected" : st.dry_run ? "dry-run" : "down"}</div></div>
-        <div class="stat"><div class="k">Host</div><div class="v" style="font-size:1rem">${st.host || "—"}</div></div>
-        <div class="stat"><div class="k">Sent today</div><div class="v">${st.sent_today} / ${st.daily_cap}</div></div>
-        <div class="stat"><div class="k">Rate</div><div class="v">${st.rate_per_minute}/min</div></div>
-      </div>
-      ${st.last_error ? `<p class="muted" style="margin-top:0.75rem;color:var(--danger)">Last error: ${escapeHtml(st.last_error)}</p>` : ""}
-      <p class="muted" style="margin-top:0.75rem">Allow prefixes: ${escapeHtml(st.allow_prefixes)} · max 64 UTF-8 bytes per SMS part</p>
-    </section>
-    ${canSend ? `
-    <section class="card">
-      <h2>Send test SMS</h2>
-      <form id="sendForm" class="row" style="align-items:flex-start">
-        <div class="field"><label for="to">To (E.164)</label><input id="to" name="to" placeholder="+49170…" required /></div>
-        <div class="field" style="flex:2"><label for="msg">Message</label><textarea id="msg" name="message" maxlength="480" required></textarea></div>
-        <button class="btn primary" type="submit" style="margin-top:1.4rem">Send</button>
-      </form>
-    </section>` : `<section class="card"><p class="muted">Read-only — need unifi_sms_admins to send.</p></section>`}
-  `);
-  document.getElementById("sendForm")?.addEventListener("submit", async (e) => {
+  const sent = st ? `${st.sent_today ?? 0} / ${st.daily_cap ?? 0}` : "—";
+  const host = st?.host || "—";
+  const rate = st?.rate_per_minute != null ? `${st.rate_per_minute}/min` : "—";
+  const prefixes = st?.allow_prefixes || "+49";
+  const statusCls = healthy ? "ok" : "err";
+  const downCls = healthy ? "" : "is-down";
+  return `
+    <section id="page-sms" aria-label="${escapeHtml(t(state.locale, "navDashboard"))}">
+      <article class="card" id="statusCard">
+        <div class="card-head"><h2>${escapeHtml(t(state.locale, "smsModem"))}</h2></div>
+        <div class="sms-card-body">
+          <div class="modem-a-hero">
+            <div class="modem-a-status ${downCls}">
+              <div class="signal-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M7 17a5 5 0 0 1 10 0"/><path d="M5 14a8 8 0 0 1 14 0"/><path d="M3 11a11 11 0 0 1 18 0"/><circle cx="12" cy="20" r="1.2" fill="currentColor" stroke="none"/></svg>
+              </div>
+              <span class="badge-pill"><span class="sms-dot ${statusCls}"></span><span>${escapeHtml(smsStatusLabel(st))}</span></span>
+            </div>
+            <div class="modem-a-meta">
+              <div class="modem-chip">
+                <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h10"/></svg></div>
+                <div>
+                  <div class="chip-k">${escapeHtml(t(state.locale, "smsHost"))}</div>
+                  <div class="chip-v">${escapeHtml(host)}</div>
+                </div>
+              </div>
+              <div class="modem-chip">
+                <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg></div>
+                <div>
+                  <div class="chip-k">${escapeHtml(t(state.locale, "smsSentToday"))}</div>
+                  <div class="chip-v">${escapeHtml(sent)}</div>
+                </div>
+              </div>
+              <div class="modem-chip">
+                <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg></div>
+                <div>
+                  <div class="chip-k">${escapeHtml(t(state.locale, "smsRate"))}</div>
+                  <div class="chip-v">${escapeHtml(rate)}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          ${
+            st?.last_error
+              ? `<p class="hint" style="margin:0.55rem 0 0;color:var(--danger);padding:0">${escapeHtml(st.last_error)}</p>`
+              : ""
+          }
+          <p class="hint" style="margin:0.55rem 0 0;padding:0">${escapeHtml(t(state.locale, "smsAllowHint", { prefixes }))}</p>
+        </div>
+      </article>
+      ${
+        canSend
+          ? `<article class="card">
+        <div class="card-head"><h2>${escapeHtml(t(state.locale, "smsSendTitle"))}</h2></div>
+        <div class="sms-card-body">
+          <form class="sms-form" id="smsSendForm">
+            <div class="row">
+              <label>
+                <span>${escapeHtml(t(state.locale, "smsTo"))}</span>
+                <input id="smsTo" name="to" type="tel" placeholder="+49170…" required inputmode="tel" autocomplete="tel" />
+              </label>
+              <label>
+                <span>${escapeHtml(t(state.locale, "smsMessage"))}</span>
+                <textarea id="smsMsg" name="message" maxlength="480" required></textarea>
+              </label>
+              <div class="send-wrap">
+                <span class="label-spacer" aria-hidden="true">${escapeHtml(t(state.locale, "smsTo"))}</span>
+                <button class="btn primary" type="submit" id="smsSendBtn" ${state.smsSending ? "disabled" : ""}>
+                  ${escapeHtml(t(state.locale, state.smsSending ? "smsSending" : "smsSend"))}
+                </button>
+              </div>
+            </div>
+            <p class="hint" id="smsCharHint" style="padding:0;margin:0"></p>
+          </form>
+        </div>
+      </article>`
+          : `<article class="card"><p class="hint" style="margin:0">${escapeHtml(t(state.locale, "smsReadOnly"))}</p></article>`
+      }
+    </section>`;
+}
+
+function bindSmsForm() {
+  const msg = document.getElementById("smsMsg");
+  const hint = document.getElementById("smsCharHint");
+  const updateHint = () => {
+    if (!hint) return;
+    const n = (msg?.value || "").length;
+    const parts = smsUtf8Parts(msg?.value || "");
+    hint.textContent = t(state.locale, "smsCharHint", { n, parts });
+  };
+  msg?.addEventListener("input", updateHint);
+  updateHint();
+  document.getElementById("smsSendForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const to = document.getElementById("to").value.trim();
-    const message = document.getElementById("msg").value;
+    const to = document.getElementById("smsTo")?.value.trim() || "";
+    const message = document.getElementById("smsMsg")?.value || "";
+    state.smsSending = true;
+    const btn = document.getElementById("smsSendBtn");
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = t(state.locale, "smsSending");
+    }
     try {
       const out = await api("/api/v1/ui/send", { method: "POST", body: JSON.stringify({ to, message }) });
-      toast(`Sent (${out.parts} part${out.parts === 1 ? "" : "s"})`);
+      toast(t(state.locale, "smsToastSent", { parts: out.parts ?? 1 }));
+      await refreshStatus();
+      paintStatusCard();
     } catch (err) {
       toast(err.message || String(err), true);
+    } finally {
+      state.smsSending = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = t(state.locale, "smsSend");
+      }
     }
   });
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function paintStatusCard() {
+  const card = document.getElementById("statusCard");
+  if (!card) return;
+  const tmp = document.createElement("div");
+  tmp.innerHTML = pageDashboardHtml();
+  const next = tmp.querySelector("#statusCard");
+  if (next) card.replaceWith(next);
+}
+
+async function refreshStatus() {
+  try {
+    state.smsStatus = await api("/api/v1/status");
+  } catch (err) {
+    if (err?.status === 401) throw err;
+    state.smsStatus = {
+      configured: false,
+      connected: false,
+      last_error: String(err.message || err).slice(0, 200) || t(state.locale, "smsLoadError"),
+    };
+  }
+}
+
+async function pageDashboard() {
+  await refreshStatus();
+  shell("dashboard", pageDashboardHtml());
+  bindSmsForm();
+  clearInterval(state.statusTimer);
+  state.statusTimer = setInterval(async () => {
+    if (document.hidden || location.pathname.startsWith("/logs")) return;
+    try {
+      await refreshStatus();
+      paintStatusCard();
+    } catch (err) {
+      if (err?.status === 401) route();
+    }
+  }, 15000);
 }
 
 async function pageLogs() {
-  shell("logs", `
+  shell(
+    "logs",
+    `
     <section class="card">
       <div class="log-toolbar">
-        <input class="btn" id="logSearch" placeholder="Search…" style="flex:1;text-align:left" />
-        ${["ALL","INFO","WARN","ERROR"].map((l) => `<button type="button" class="chip ${state.logLevel===l?"active":""}" data-level="${l}">${l}</button>`).join("")}
-        <button type="button" class="btn" id="logPause">${state.logPaused ? "Resume" : "Pause"}</button>
-        <button type="button" class="btn" id="logClear">Clear</button>
+        <input id="logSearch" placeholder="${escapeHtml(t(state.locale, "logsSearch"))}" />
+        ${["ALL", "INFO", "WARN", "ERROR"]
+          .map((l) => `<button type="button" class="chip ${state.logLevel === l ? "active" : ""}" data-level="${l}">${l}</button>`)
+          .join("")}
+        <button type="button" class="btn" id="logPause">${escapeHtml(t(state.locale, state.logPaused ? "resume" : "pause"))}</button>
+        ${state.me?.permissions?.send ? `<button type="button" class="btn" id="logClear">${escapeHtml(t(state.locale, "clear"))}</button>` : ""}
       </div>
       <div class="log-box" id="logBox"></div>
-    </section>
-  `);
+    </section>`,
+  );
   const box = document.getElementById("logBox");
   const paint = async () => {
     if (state.logPaused) return;
@@ -144,19 +355,24 @@ async function pageLogs() {
     const q = (document.getElementById("logSearch")?.value || "").toLowerCase();
     const items = data.items.filter((i) => {
       if (state.logLevel !== "ALL" && i.level !== state.logLevel) return false;
-      if (q && !(`${i.level} ${i.message}`).toLowerCase().includes(q)) return false;
+      if (q && !`${i.level} ${i.message}`.toLowerCase().includes(q)) return false;
       return true;
     });
-    box.innerHTML = items.map((i) => {
-      const cls = i.level === "ERROR" ? "error" : i.level === "WARN" ? "warn" : "";
-      return `<div class="log-line ${cls}">[${fmtTs(i.ts)}] ${i.level} ${escapeHtml(i.message)}</div>`;
-    }).join("") || `<div class="muted">No log entries</div>`;
+    box.innerHTML =
+      items
+        .map((i) => {
+          const cls = i.level === "ERROR" ? "error" : i.level === "WARN" ? "warn" : "";
+          return `<div class="log-line ${cls}">[${fmtTs(i.ts)}] ${i.level} ${escapeHtml(i.message)}</div>`;
+        })
+        .join("") || `<div class="muted">${escapeHtml(t(state.locale, "logsEmpty"))}</div>`;
     box.scrollTop = box.scrollHeight;
   };
-  document.querySelectorAll("[data-level]").forEach((btn) => btn.addEventListener("click", () => {
-    state.logLevel = btn.getAttribute("data-level");
-    route();
-  }));
+  document.querySelectorAll("[data-level]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      state.logLevel = btn.getAttribute("data-level");
+      route();
+    }),
+  );
   document.getElementById("logPause")?.addEventListener("click", () => {
     state.logPaused = !state.logPaused;
     route();
@@ -173,12 +389,15 @@ async function pageLogs() {
 
 async function route() {
   clearInterval(state.logTimer);
-  const theme = localStorage.getItem("unifi_sms.theme");
-  if (theme === "light") document.documentElement.setAttribute("data-theme", "light");
+  clearInterval(state.statusTimer);
+  applyChrome();
   try {
     state.me = await api("/api/v1/me");
   } catch (err) {
-    if (err?.status === 401) { renderLogin(); return; }
+    if (err?.status === 401) {
+      renderLogin();
+      return;
+    }
     toast(err.message || String(err), true);
     renderLogin();
     return;

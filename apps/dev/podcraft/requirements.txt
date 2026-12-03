@@ -3,7 +3,7 @@ uvicorn[standard]==0.55.0
 kubernetes==37.0.3
 pydantic-settings==2.11.0
 python-multipart==0.0.34
-httpx==0.28.1
+httpx==0.29.0
 itsdangerous==2.2.0
 prometheus-client==0.23.1
 # Security pin (Trivy 2026-11-09): kubernetes pulls urllib3; floor closes CVE-2026-97687/97688/97689

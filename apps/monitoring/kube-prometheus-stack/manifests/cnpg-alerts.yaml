@@ -100,6 +100,56 @@ spec:
               Last available base backup is {{ $value | humanizeDuration }} old.
               Check ScheduledBackup / Backup CRs and object-store / VolumeSnapshot status.
 
+        # Plugin series, not cnpg_collector_*: the collector stays >0 after a
+        # restore even when every Backup CR is phase=failed and the ObjectStore
+        # window is empty (the `> 0` guard above then stays silent).
+        - alert: CloudNativePGBackupFailed
+          expr: |
+            max by (namespace, pod) (
+              barman_cloud_cloudnative_pg_io_last_failed_backup_timestamp
+            )
+            >
+            max by (namespace, pod) (
+              barman_cloud_cloudnative_pg_io_last_available_backup_timestamp
+            )
+          for: 15m
+          labels:
+            severity: critical
+            source: prometheus
+          annotations:
+            summary: 'Barman plugin backup failing on {{ $labels.namespace }}/{{ $labels.pod }}'
+            description: |
+              Last failed plugin backup is newer than the last successful one
+              for 15m (Backup / ScheduledBackup phase=failed).
+              Check: kubectl -n {{ $labels.namespace }} get backup,scheduledbackup
+
+        - alert: CloudNativePGRecoveryWindowStale
+          expr: |
+            max by (namespace, pod) (
+              barman_cloud_cloudnative_pg_io_first_recoverability_point
+            ) == 0
+            or
+            (
+              time() - max by (namespace, pod) (
+                barman_cloud_cloudnative_pg_io_first_recoverability_point
+              ) > 36 * 3600
+              and
+              max by (namespace, pod) (
+                barman_cloud_cloudnative_pg_io_first_recoverability_point
+              ) > 0
+            )
+          for: 15m
+          labels:
+            severity: critical
+            source: prometheus
+          annotations:
+            summary: 'Barman recovery window missing or older than 36h on {{ $labels.namespace }}/{{ $labels.pod }}'
+            description: |
+              ObjectStore serverRecoveryWindow has no point, or the first
+              recoverability point is older than 36h. A restore would roll
+              back at least that far.
+              Check: kubectl -n {{ $labels.namespace }} get objectstore
+
     - name: cnpg.wal
       rules:
         - alert: PGWalArchivingStalled

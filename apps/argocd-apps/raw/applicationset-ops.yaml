@@ -68,6 +68,12 @@ spec:
             path: apps/ops/wud
             namespace: wud
             syncWave: "3"
+          # Database is a separate app: selfHeal off, so a deleted Cluster
+          # is not recreated as an empty initdb. Sync it by hand.
+          - app: authentik-pg
+            path: apps/ops/authentik-pg
+            namespace: authentik
+            syncWave: "1"
           - app: authentik
             path: apps/ops/authentik
             namespace: authentik
@@ -130,7 +136,25 @@ spec:
           - SkipDryRunOnMissingResource=true
           - RespectIgnoreDifferences=true
   templatePatch: |
-    {{- if dig "helmRepo" "" . }}
+    {{- if eq .app "authentik-pg" }}
+    spec:
+      # selfHeal off: deleting authentik-pg must not come back as initdb.
+      # prune off: this app never deletes the Cluster.
+      syncPolicy:
+        automated:
+          prune: false
+          selfHeal: false
+      ignoreDifferences:
+        - group: postgresql.cnpg.io
+          kind: Cluster
+          name: authentik-pg
+          jsonPointers:
+            - /spec/bootstrap
+      source:
+        repoURL: https://github.com/HenryHST/minilab
+        targetRevision: main
+        path: {{ .path }}
+    {{- else if dig "helmRepo" "" . }}
     spec:
       sources:
         - repoURL: {{ .helmRepo }}

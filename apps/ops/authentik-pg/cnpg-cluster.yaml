@@ -1,14 +1,18 @@
-# Authentik Postgres on CloudNativePG. Import from Bitnami is done and removed:
-# a recreated volume must not dial authentik-postgresql again.
-# Recovery: Longhorn VolumeSnapshot (ScheduledBackup authentik-pg-snapshot),
-# continuous WAL via Barman Cloud Plugin → RustFS ObjectStore authentik-pg-wal,
-# plus online pg_dump CronJob to NFS/S3.
+# Authentik Postgres on CloudNativePG.
+# Own Argo Application `authentik-pg` (selfHeal: false). A deleted Cluster
+# must not be recreated as bootstrap.initdb by the authentik app.
+# Manual sync of a missing Cluster still creates initdb — do not delete the CR.
+# Recovery of this live cluster: Barman ObjectStore authentik-pg-wal,
+# serverName authentik-pg (backup). New WAL goes to authentik-pg-restore-20261203
+# so barman-cloud-check-wal-archive does not require an empty authentik-pg archive.
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: authentik-pg
   namespace: authentik
   annotations:
+    # Prune=false: dropping this file must not delete the database.
+    # Replace is intentionally unset.
     argocd.argoproj.io/sync-options: Prune=false
     # Must precede Helm Deployments (wave 0). Wave 1 deadlocks: Argo waits for
     # server/worker healthy, but they need authentik-pg-rw from this Cluster.
@@ -18,12 +22,19 @@ metadata:
     app.kubernetes.io/part-of: authentik
     app.kubernetes.io/component: postgresql
 spec:
-  instances: 2
+  # instances stays 1 until a second Longhorn replica is healthy.
+  # The live volume is 48Gi with one replica; a second 48Gi copy does not
+  # schedule under the 25% disk reserve. Do not raise this before that copy
+  # is healthy (readyInstances == instances, both volumes robust=healthy).
+  instances: 1
   imageName: ghcr.io/cloudnative-pg/postgresql:17.11-202610190957-standard-bookworm
   # Server TLS from cert-manager (cnpg-certificates.yaml); client/replication stay operator-managed.
   certificates:
     serverCASecret: authentik-pg-server-tls
     serverTLSSecret: authentik-pg-server-tls
+  # initdb is the greenfield bootstrap. The live cluster is recovery;
+  # Application authentik-pg ignores /spec/bootstrap so a sync does not
+  # mix initdb into the existing object (CNPG rejects that).
   bootstrap:
     initdb:
       database: authentik
@@ -31,9 +42,15 @@ spec:
       secret:
         name: authentik-credentials
   storage:
-    # 2026-11-01: 48Gi after WAL pile-up (broken in-tree barman) + Longhorn expand.
-    size: 48Gi
-    storageClass: longhorn
+    # Measured 2026-12-03: pg_database_size(authentik) = 164 MB,
+    # Longhorn actualSize ≈ 3.9 GiB. 10Gi is the create size (data + WAL buffer).
+    # Longhorn cannot shrink the existing 48Gi PVC; this value applies on the
+    # next volume create. A sync against the live 48Gi object is rejected.
+    size: 10Gi
+    # Replica count is a StorageClass parameter. PVC annotation
+    # longhorn.io/numberOfReplicas is ignored by this Longhorn.
+    # Global class `longhorn` stays at numberOfReplicas=3.
+    storageClass: longhorn-authentik-pg
   affinity:
     nodeSelector:
       worker: "true"
@@ -50,6 +67,8 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: authentik-pg-wal
+        # Distinct from the restore source serverName `authentik-pg`.
+        serverName: authentik-pg-restore-20261203
   resources:
     requests:
       cpu: 100m

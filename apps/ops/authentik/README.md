@@ -7,7 +7,7 @@ GitOps install for `idp.stadthagen.dev`. Day-0 blueprints: [BLUEPRINTS.md](BLUEP
 - **Hard** `nodeSelector` / `nodeAffinity`: `worker=true` (Proxmox only). **No** Pi fallback (RWO Longhorn attach wars — BookStack incident 2026-10-14).
 - Do **not** label Pis with `worker=true` (Traefik / Longhorn-disk stay Proxmox-only).
 - server: Chart **HPA** min 2 / max 5 (CPU 75%, scaleDown stabilization 300s); worker **replicas: 2** (fixed). `RollingUpdate`, PDB `minAvailable: 1` (`pdb.yaml`). Media PVC is **RWX**.
-- CNPG **`instances: 2`** + continuous WAL via Barman Cloud Plugin → RustFS; dedicated Valkey StatefulSet **2** (primary+replica, Redis protocol).
+- CNPG **`instances: 1`** until a second Longhorn replica is healthy. Git target volume is **10Gi** on StorageClass `longhorn-authentik-pg` (`numberOfReplicas: 2`). The live 48Gi volume cannot shrink. WAL via Barman Cloud Plugin → RustFS, server `authentik-pg-restore-20261203`. Cluster CR is Application `authentik-pg` (`selfHeal: false`). Dedicated Valkey StatefulSet **2** (primary+replica, Redis protocol).
 - Runtime/HA narrative: Infra_LAB BookStack **Authentik Runtime** + `docs/diagrams/authentik/authentik-{scheduling,fail-domains,failover}.html`.
 - Upstream HPA: https://docs.goauthentik.io/sys-mgmt/ops/autoscaling/hpa/
 
@@ -18,7 +18,9 @@ kubectl -n authentik get deploy authentik-server -o yaml | grep -A25 affinity
 
 ## Database (CloudNativePG)
 
-Postgres is Cluster `authentik-pg` (Service `authentik-pg-rw`, PG17, Longhorn 8Gi, **2 instances**, anti-affinity). Helm subchart is off (`postgresql.enabled: false`).
+Postgres is Cluster `authentik-pg` (Service `authentik-pg-rw`, PG17, anti-affinity). Manifest: `apps/ops/authentik-pg` (not this kustomization). Helm subchart is off (`postgresql.enabled: false`).
+
+Measured 2026-12-03: database 164 MB, volume actual ≈ 3.9 GiB inside a 48 Gi PVC with one replica. Git size is 10 Gi and two Longhorn replicas. `instances` stays 1 until that second replica is healthy. Longhorn cannot shrink the existing PVC; do not sync the size onto it.
 
 | Backup path | Detail |
 |-------------|--------|

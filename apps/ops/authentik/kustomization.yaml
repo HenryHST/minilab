@@ -14,7 +14,8 @@ resources:
   - cnpg-certificates.yaml
   - cnpg-wal-bucket-job.yaml
   - cnpg-objectstore.yaml
-  - cnpg-cluster.yaml
+  - longhorn-storageclass.yaml
+  # Cluster CR lives in apps/ops/authentik-pg (selfHeal: false).
   - scheduled-backup.yaml
   - podmonitor.yaml
   - backup-cronjob.yaml

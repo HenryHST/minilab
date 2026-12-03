@@ -1,0 +1,26 @@
+# Only authentik-pg. Two Longhorn copies of a 10Gi volume fit the 25% reserve.
+# The default class `longhorn` stays at numberOfReplicas=3.
+# Longhorn reads numberOfReplicas from the StorageClass. The PVC annotation
+# longhorn.io/numberOfReplicas is ignored (same as Forgejo).
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: longhorn-authentik-pg
+  labels:
+    app.kubernetes.io/name: authentik
+    app.kubernetes.io/part-of: authentik
+    app.kubernetes.io/component: postgresql
+provisioner: driver.longhorn.io
+allowVolumeExpansion: true
+reclaimPolicy: Delete
+volumeBindingMode: Immediate
+parameters:
+  numberOfReplicas: "2"
+  staleReplicaTimeout: "30"
+  fromBackup: ""
+  fsType: ext4
+  dataLocality: disabled
+  unmapMarkSnapChainRemoved: ignored
+  disableRevisionCounter: "true"
+  dataEngine: v1
+  backupTargetName: default

@@ -125,6 +125,18 @@ Buch **Newt** — Reihenfolge aus `books/newt/` (**v1.0.0**):
 
 Manifeste: `apps/ops/newt/`. Argo App `newt` (Wave 0).
 
+## 4f. Silo
+
+Buch **Silo** — Reihenfolge aus `books/silo/` (**v1.0.0**):
+
+1. Übersicht
+2. Deploy & Verify
+3. OIDC mit Authentik
+4. Storage & Libraries
+5. Quellen
+
+Manifeste: `apps/dev/silo/`. Argo ApplicationSet `dev`. IdP-Kurzform: Infra_LAB Authentik Runtime Kap. Integrate Silo.
+
 ## 5. Automatischer Import (empfohlen)
 
 Cluster-CronJob / PostSync in [`apps/dev/bookstack/`](../../apps/dev/bookstack/) synct Git-Sources (Infra_LAB + minilab) per REST Upsert + SemVer-Gate. Script: [`scripts/bookstack-import/import_books.py`](../../scripts/bookstack-import/import_books.py). Pro Ordner: `meta.yaml` (`book`, `shelf`, optional `mode: files_as_books`).

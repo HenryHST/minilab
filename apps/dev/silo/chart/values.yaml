@@ -203,16 +203,27 @@ provisioning:
   document:
     apiVersion: 1
     plugins: {}
-  # Example OIDC (enable provisioning + secretMounts when ready):
+  # Example OIDC — auth_binding is a sibling of config (not nested under it):
   # document:
   #   apiVersion: 1
   #   plugins:
-  #     oidc:
+  #     "silo.auth.oidc":
+  #       catalog: silo
   #       config:
-  #         issuer: https://idp.example.com/application/o/silo/
-  #         clientId: silo
-  #         clientSecret:
-  #           fromFile: /run/secrets/oidc_client_secret
+  #         connection:
+  #           issuer_url: https://idp.example.com/application/o/silo/
+  #           client_id: silo
+  #           client_secret:
+  #             fromFile: /run/secrets/oidc_client_secret
+  #           request_groups_scope: true
+  #         access:
+  #           allowed_groups: silo_users
+  #           admin_groups: silo_admins
+  #       auth_binding:
+  #         capability_id: oidc
+  #         enabled: true
+  #         auto_provision: true
+  #         callback: stable
   secretMounts: []
   # - name: oidc
   #   secretName: silo-oidc

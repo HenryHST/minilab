@@ -79,16 +79,16 @@ data:
             itunes: true
             storytel: false
       silo.auth.oidc:
+        auth_binding:
+          auto_provision: true
+          callback: stable
+          capability_id: oidc
+          enabled: true
         catalog: silo
         config:
           access:
             admin_groups: silo_admins
             allowed_groups: silo_users
-          auth_binding:
-            auto_provision: true
-            callback: stable
-            capability_id: oidc
-            enabled: true
           connection:
             client_id: silo
             client_secret:

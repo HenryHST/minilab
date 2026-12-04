@@ -69,12 +69,15 @@ ansible-playbook site.yaml --tags secrets
 | `silo.audiobook-metadata` | Sources: Audnexus, **Apple Books** (`itunes`), AudiobookCovers |
 | `silo.auth.oidc` | Authentik issuer `…/application/o/silo/`; groups `silo_users` / `silo_admins` |
 
+In `SILO_CONFIG_FILE`, `auth_binding` must be a **sibling of `config`** (not nested under it); otherwise `/api/v2/auth/providers` stays `local` only.
+
 ### OIDC setup order
 
 1. Pin `silo_oauth_client_secret` + SecretSpec `SILO_OAUTH_CLIENT_SECRET` → `--tags secrets`.
 2. Authentik tofu apply (`silo_install_provider = true`) — Redirect `https://silo.stadthagen.dev/api/v2/auth/oauth/callback`.
 3. Argo sync Silo (needs Secret `silo-oidc` present or pod stays CreateContainerConfigError).
 4. Create **local Owner** in Silo UI first, then use Authentik sign-in.
+5. After declaration changes: `kubectl -n silo rollout restart deploy/silo`.
 
 ### Audiobook / Podcast / Filme libraries
 

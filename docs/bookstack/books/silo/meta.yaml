@@ -1,0 +1,6 @@
+book: Silo
+cover: cover.png
+book_version: "1.0.0"
+updated: "2026-12-05"
+description: Silo Server — Media streaming auf nXk3, Authentik OIDC (silo.auth.oidc), Abs-compat, NFS Libraries
+shelf: Plattform

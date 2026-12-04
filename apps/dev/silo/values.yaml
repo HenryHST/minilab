@@ -198,11 +198,11 @@ provisioning:
           access:
             allowed_groups: silo_users
             admin_groups: silo_admins
-          auth_binding:
-            capability_id: oidc
-            enabled: true
-            auto_provision: true
-            callback: stable
+        auth_binding:
+          capability_id: oidc
+          enabled: true
+          auto_provision: true
+          callback: stable
   secretMounts:
     - name: oidc
       secretName: silo-oidc

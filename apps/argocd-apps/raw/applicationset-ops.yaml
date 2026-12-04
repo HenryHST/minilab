@@ -154,6 +154,15 @@ spec:
         repoURL: https://github.com/HenryHST/minilab
         targetRevision: main
         path: {{ .path }}
+    {{- else if eq .app "unifi-sms" }}
+    spec:
+      source:
+        repoURL: https://github.com/HenryHST/minilab
+        targetRevision: main
+        path: {{ .path }}
+        directory:
+          # npm package.json / tests are not K8s manifests
+          exclude: '{package.json,tests/**}'
     {{- else if dig "helmRepo" "" . }}
     spec:
       sources:

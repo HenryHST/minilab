@@ -5,7 +5,7 @@
 #
 # Build:
 #   docker buildx build --build-arg VARIANT=full|slim --build-arg VERSION=1.0.2 …
-ARG ALPINE_VERSION=3.24
+ARG ALPINE_VERSION=3.25
 ARG KUBECTL_VERSION=v1.37.1
 # sha256 from https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/{amd64,arm64}/kubectl.sha256
 ARG KUBECTL_SHA256_AMD64=65691ff77eb6fa44c908b77a1082c9f092c3b9733b5cefabec0d1104890e21a8

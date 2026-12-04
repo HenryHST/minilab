@@ -6,7 +6,7 @@ fullnameOverride: ""
 
 image:
   repository: ghcr.io/silo-server/silo-server
-  tag: build-3157
+  tag: build-3277
   pullPolicy: IfNotPresent
 
 replicaCount: 1

@@ -1,8 +1,13 @@
 # Site values for nXk3 — used by: helm template silo ./chart -f values.yaml -n silo
 
+# WUD treats a "build-" prefix as a branch name. Rewrite build-N to N.0.0 so it can compare.
+deploymentAnnotations:
+  getwud.app/tag.include: '^build-\d+$'
+  getwud.app/tag.transform: '^build-(\d+)$ => $1.0.0'
+
 image:
   repository: ghcr.io/silo-server/silo-server
-  tag: build-3157
+  tag: build-3277
   pullPolicy: IfNotPresent
 
 puid: 1000

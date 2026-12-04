@@ -7,7 +7,7 @@ Self-hosted media streaming ([Silo-Server/silo-server](https://github.com/Silo-S
 | URL | https://silo.stadthagen.dev |
 | Abs compat (Beta) | https://silo-abs.stadthagen.dev |
 | Namespace | `silo` |
-| Image | omnibus `ghcr.io/silo-server/silo-server:build-3157` (bundled PostgreSQL + Redis) |
+| Image | omnibus `ghcr.io/silo-server/silo-server:build-3277` (bundled PostgreSQL + Redis) |
 | Auth | local Owner (Break-Glass) + Authentik OIDC (`silo.auth.oidc`) |
 | PSA | no `NET_ADMIN`; `SILO_NET_TCP_CONGESTION=off` |
 

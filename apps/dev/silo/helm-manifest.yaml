@@ -11,7 +11,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/version: "build-3277"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -59,7 +59,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/version: "build-3277"
     app.kubernetes.io/managed-by: Helm
     app: silo
 data:
@@ -106,7 +106,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/version: "build-3277"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -132,7 +132,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/version: "build-3277"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -158,7 +158,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/version: "build-3277"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -185,7 +185,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/version: "build-3277"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -208,7 +208,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/version: "build-3277"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -231,7 +231,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/version: "build-3277"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -254,7 +254,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/version: "build-3277"
     app.kubernetes.io/managed-by: Helm
     app: silo
   annotations:
@@ -278,7 +278,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/version: "build-3277"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -313,9 +313,12 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/version: "build-3277"
     app.kubernetes.io/managed-by: Helm
     app: silo
+  annotations:
+    getwud.app/tag.include: ^build-\d+$
+    getwud.app/tag.transform: ^build-(\d+)$ => $1.0.0
 spec:
   replicas: 1
   strategy:
@@ -345,7 +348,7 @@ spec:
                 - talos-w04
       containers:
         - name: silo
-          image: "ghcr.io/silo-server/silo-server:build-3157"
+          image: "ghcr.io/silo-server/silo-server:build-3277"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -502,7 +505,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/version: "build-3277"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -524,7 +527,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/version: "build-3277"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -546,7 +549,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/version: "build-3277"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -576,7 +579,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/version: "build-3277"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -606,7 +609,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/version: "build-3277"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -630,7 +633,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/version: "build-3277"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -654,7 +657,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3157"
+    app.kubernetes.io/version: "build-3277"
     app.kubernetes.io/managed-by: Helm
     app: silo
     release: kube-prometheus-stack

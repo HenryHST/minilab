@@ -5,6 +5,10 @@ metadata:
   namespace: {{ include "silo.namespace" . }}
   labels:
     {{- include "silo.labels" . | nindent 4 }}
+  {{- with .Values.deploymentAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
 spec:
   replicas: {{ .Values.replicaCount }}
   strategy:

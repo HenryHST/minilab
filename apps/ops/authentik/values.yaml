@@ -16,6 +16,12 @@ authentik:
   # Existing installs: set once in Admin → System → Settings if still blank.
   web:
     base_url: "https://idp.stadthagen.dev"
+  # Bundled DB-IP Lite databases in the 2026.11 server image.
+  # Do not enable the MaxMind geoip sidecar: it mounts over /geoip and hides these files.
+  events:
+    context_processors:
+      geoip: /geoip/dbip-city-lite.mmdb
+      asn: /geoip/dbip-asn-lite.mmdb
   # Dedicated Authentik Redis (redis.yaml StatefulSet primary+replica) — cache/sessions/broker.
   # Shared apps/infra/redis remains for other apps (paperless).
   redis:
@@ -38,6 +44,9 @@ blueprints:
     - authentik-blueprints-day0
 
 global:
+  # Distroless server/worker only. Outposts stay on ghcr.io/goauthentik/<type>:2026.11.0.
+  image:
+    tag: 2026.11.0-distroless
   nodeSelector:
     worker: "true"
   affinity:
@@ -169,4 +178,8 @@ worker:
 
 # Postgres on CloudNativePG Cluster authentik-pg (Service authentik-pg-rw).
 postgresql:
+  enabled: false
+
+# MaxMind sidecar stays off so the image-bundled DB-IP files remain visible at /geoip.
+geoip:
   enabled: false

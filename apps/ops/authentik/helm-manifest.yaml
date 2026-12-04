@@ -21,12 +21,12 @@ metadata:
   name: authentik
   namespace: "authentik"
   labels:
-    helm.sh/chart: "authentik-2026.8.7"
+    helm.sh/chart: "authentik-2026.11.0"
     app.kubernetes.io/name: "authentik"
     app.kubernetes.io/instance: "authentik"
     app.kubernetes.io/managed-by: "Helm"
     app.kubernetes.io/part-of: "authentik"
-    app.kubernetes.io/version: "2026.8.7"
+    app.kubernetes.io/version: "2026.11.0-distroless"
 data:  
   AUTHENTIK_EMAIL__FROM: "YXV0b0BoZW5yeXN0YWR0aGFnZW4uZGU="
   AUTHENTIK_EMAIL__HOST: "bWFpbC5oZW5yeXN0YWR0aGFnZW4uZGU="
@@ -38,8 +38,8 @@ data:
   AUTHENTIK_ERROR_REPORTING__ENABLED: "ZmFsc2U="
   AUTHENTIK_ERROR_REPORTING__ENVIRONMENT: "azhz"
   AUTHENTIK_ERROR_REPORTING__SEND_PII: "ZmFsc2U="
-  AUTHENTIK_EVENTS__CONTEXT_PROCESSORS__ASN: "L2dlb2lwL0dlb0xpdGUyLUFTTi5tbWRi"
-  AUTHENTIK_EVENTS__CONTEXT_PROCESSORS__GEOIP: "L2dlb2lwL0dlb0xpdGUyLUNpdHkubW1kYg=="
+  AUTHENTIK_EVENTS__CONTEXT_PROCESSORS__ASN: "L2dlb2lwL2RiaXAtYXNuLWxpdGUubW1kYg=="
+  AUTHENTIK_EVENTS__CONTEXT_PROCESSORS__GEOIP: "L2dlb2lwL2RiaXAtY2l0eS1saXRlLm1tZGI="
   AUTHENTIK_LOG_LEVEL: "aW5mbw=="
   AUTHENTIK_OUTPOSTS__CONTAINER_IMAGE_BASE: "Z2hjci5pby9nb2F1dGhlbnRpay8lKHR5cGUpczolKHZlcnNpb24pcw=="
   AUTHENTIK_POSTGRESQL__HOST: "YXV0aGVudGlrLXBnLXJ3"
@@ -211,13 +211,13 @@ metadata:
   name: authentik-server-metrics
   namespace: "authentik"
   labels:
-    helm.sh/chart: "authentik-2026.8.7"
+    helm.sh/chart: "authentik-2026.11.0"
     app.kubernetes.io/name: "authentik"
     app.kubernetes.io/instance: "authentik"
     app.kubernetes.io/component: "server-metrics"
     app.kubernetes.io/managed-by: "Helm"
     app.kubernetes.io/part-of: "authentik"
-    app.kubernetes.io/version: "2026.8.7"
+    app.kubernetes.io/version: "2026.11.0-distroless"
 spec:
   type: ClusterIP
   ports:
@@ -238,13 +238,13 @@ metadata:
   name: authentik-server
   namespace: "authentik"
   labels:
-    helm.sh/chart: "authentik-2026.8.7"
+    helm.sh/chart: "authentik-2026.11.0"
     app.kubernetes.io/name: "authentik"
     app.kubernetes.io/instance: "authentik"
     app.kubernetes.io/component: "server"
     app.kubernetes.io/managed-by: "Helm"
     app.kubernetes.io/part-of: "authentik"
-    app.kubernetes.io/version: "2026.8.7"
+    app.kubernetes.io/version: "2026.11.0-distroless"
 spec:
   type: ClusterIP
   ports:
@@ -269,13 +269,13 @@ metadata:
   name: authentik-worker-metrics
   namespace: "authentik"
   labels:
-    helm.sh/chart: "authentik-2026.8.7"
+    helm.sh/chart: "authentik-2026.11.0"
     app.kubernetes.io/name: "authentik"
     app.kubernetes.io/instance: "authentik"
     app.kubernetes.io/component: "worker-metrics"
     app.kubernetes.io/managed-by: "Helm"
     app.kubernetes.io/part-of: "authentik"
-    app.kubernetes.io/version: "2026.8.7"
+    app.kubernetes.io/version: "2026.11.0-distroless"
 spec:
   type: ClusterIP
   ports:
@@ -296,13 +296,13 @@ metadata:
   name: authentik-server
   namespace: "authentik"
   labels:
-    helm.sh/chart: "authentik-2026.8.7"
+    helm.sh/chart: "authentik-2026.11.0"
     app.kubernetes.io/name: "authentik"
     app.kubernetes.io/instance: "authentik"
     app.kubernetes.io/component: "server"
     app.kubernetes.io/managed-by: "Helm"
     app.kubernetes.io/part-of: "authentik"
-    app.kubernetes.io/version: "2026.8.7"
+    app.kubernetes.io/version: "2026.11.0-distroless"
 spec:
   strategy:
     type: RollingUpdate
@@ -318,15 +318,15 @@ spec:
   template:
     metadata:
       labels:
-        helm.sh/chart: "authentik-2026.8.7"
+        helm.sh/chart: "authentik-2026.11.0"
         app.kubernetes.io/name: "authentik"
         app.kubernetes.io/instance: "authentik"
         app.kubernetes.io/component: "server"
         app.kubernetes.io/managed-by: "Helm"
         app.kubernetes.io/part-of: "authentik"
-        app.kubernetes.io/version: "2026.8.7"
+        app.kubernetes.io/version: "2026.11.0-distroless"
       annotations:
-        checksum/secret: 39cd7a8d27817a77f4155166251d9d0933d8f70db40e6d8153fd26051b194121
+        checksum/secret: 84e8bc59ba5ef8ab1eb0d03863e9adae32f9c9075571657e84e7410119f7200b
     spec:
       securityContext:
         fsGroup: 1000
@@ -364,7 +364,7 @@ spec:
           name: media
       containers:
         - name: server
-          image: ghcr.io/goauthentik/server:2026.8.7
+          image: ghcr.io/goauthentik/server:2026.11.0-distroless
           imagePullPolicy: IfNotPresent
           args:
             - server
@@ -458,13 +458,13 @@ metadata:
   name: authentik-worker
   namespace: "authentik"
   labels:
-    helm.sh/chart: "authentik-2026.8.7"
+    helm.sh/chart: "authentik-2026.11.0"
     app.kubernetes.io/name: "authentik"
     app.kubernetes.io/instance: "authentik"
     app.kubernetes.io/component: "worker"
     app.kubernetes.io/managed-by: "Helm"
     app.kubernetes.io/part-of: "authentik"
-    app.kubernetes.io/version: "2026.8.7"
+    app.kubernetes.io/version: "2026.11.0-distroless"
 spec:
   strategy:
     type: RollingUpdate
@@ -481,15 +481,15 @@ spec:
   template:
     metadata:
       labels:
-        helm.sh/chart: "authentik-2026.8.7"
+        helm.sh/chart: "authentik-2026.11.0"
         app.kubernetes.io/name: "authentik"
         app.kubernetes.io/instance: "authentik"
         app.kubernetes.io/component: "worker"
         app.kubernetes.io/managed-by: "Helm"
         app.kubernetes.io/part-of: "authentik"
-        app.kubernetes.io/version: "2026.8.7"
+        app.kubernetes.io/version: "2026.11.0-distroless"
       annotations:
-        checksum/secret: 39cd7a8d27817a77f4155166251d9d0933d8f70db40e6d8153fd26051b194121
+        checksum/secret: 84e8bc59ba5ef8ab1eb0d03863e9adae32f9c9075571657e84e7410119f7200b
     spec:
       serviceAccountName: "authentik"
       securityContext:
@@ -528,7 +528,7 @@ spec:
           name: media
       containers:
         - name: worker
-          image: ghcr.io/goauthentik/server:2026.8.7
+          image: ghcr.io/goauthentik/server:2026.11.0-distroless
           imagePullPolicy: IfNotPresent
           args:
             - worker
@@ -627,13 +627,13 @@ metadata:
   name: authentik-server
   namespace: "authentik"
   labels:
-    helm.sh/chart: "authentik-2026.8.7"
+    helm.sh/chart: "authentik-2026.11.0"
     app.kubernetes.io/name: "authentik"
     app.kubernetes.io/instance: "authentik"
     app.kubernetes.io/component: "server"
     app.kubernetes.io/managed-by: "Helm"
     app.kubernetes.io/part-of: "authentik"
-    app.kubernetes.io/version: "2026.8.7"
+    app.kubernetes.io/version: "2026.11.0-distroless"
 spec:
   scaleTargetRef:
     apiVersion: apps/v1

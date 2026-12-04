@@ -171,6 +171,9 @@ spec:
         repoURL: https://github.com/HenryHST/minilab
         targetRevision: main
         path: {{ .path }}
+        directory:
+          # npm package.json / tests / examples / Forgejo workflows are not K8s manifests
+          exclude: '{package.json,tests/**,examples/**,.forgejo/**}'
     {{- else if dig "helmRepo" "" . }}
     spec:
       sources:

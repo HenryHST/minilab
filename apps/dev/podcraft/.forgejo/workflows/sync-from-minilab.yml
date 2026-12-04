@@ -24,9 +24,6 @@ jobs:
           MINILAB_URL: https://github.com/HenryHST/minilab.git
         run: |
           set -euo pipefail
-          # #region agent log
-          echo "sync-from-minilab start src=${SRC_PATH} runner_host=$(hostname)"
-          # #endregion
           rm -rf /tmp/minilab-src
           git clone --depth 1 --filter=blob:none --sparse "${MINILAB_URL}" /tmp/minilab-src
           git -C /tmp/minilab-src sparse-checkout set "${SRC_PATH}"
@@ -64,6 +61,4 @@ jobs:
           SHA="$(git -C /tmp/minilab-src rev-parse --short HEAD)"
           git -c commit.gpgsign=false commit -m "sync: from minilab@${SHA} (${VER})"
           git push origin HEAD:main
-          # #region agent log
-          echo "sync-from-minilab pushed ver=${VER} minilab=${SHA}"
-          # #endregion
+          echo "pushed ver=${VER} minilab=${SHA}"

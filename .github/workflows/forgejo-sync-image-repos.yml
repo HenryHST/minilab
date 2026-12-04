@@ -19,16 +19,10 @@ jobs:
       - name: Why this does not push to Forgejo
         run: |
           set -euo pipefail
-          # #region agent log
-          echo "hypothesisId=H1 runId=gha-forgejo-reach"
-          echo "git.stadthagen.dev is LAN-only (DNS 192.168.0.215); GHA hosted runners get: Could not resolve host"
-          # #endregion
           cat <<'EOF'
           ::notice::Forgejo sync cannot run on GitHub-hosted runners.
 
-          Evidence: Actions fail with "Could not resolve host: git.stadthagen.dev"
-          because public/LAN DNS for that name is 192.168.0.215 (RFC1918).
-          Pangolin resource git-ext is disabled; no self-hosted GitHub runners.
+          git.stadthagen.dev resolves to LAN 192.168.0.215 (RFC1918); Pangolin git-ext is disabled.
 
           Use instead:
             1) Forgejo Actions → repo sync-from-minilab (hourly + manual)

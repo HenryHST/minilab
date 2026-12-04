@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- **Forgejo image-repo sync** — GHA `forgejo-sync-image-repos` + `scripts/forgejo-sync-image-repos.sh` push `podcraft` / `unifi-sms` build trees from minilab → `git.stadthagen.dev` (secret `FORGEJO_PUSH_TOKEN`).
+
 ## [1.1.0] - 2026-11-29
 
 Begleit-Release Plattform: [Infra_LAB v2.1.0](https://github.com/HenryHST/Infra_LAB/releases/tag/v2.1.0).

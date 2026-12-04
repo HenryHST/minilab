@@ -1,0 +1,86 @@
+# Push image-build trees from minilab → Forgejo SoT repos (triggers Forgejo image.yml).
+# Secrets: FORGEJO_PUSH_TOKEN (required), FORGEJO_PUSH_USER (optional, default oauth2).
+name: forgejo-sync-image-repos
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/dev/podcraft/**"
+      - "apps/ops/unifi-sms/**"
+      - "scripts/forgejo-sync-image-repos.sh"
+      - ".github/workflows/forgejo-sync-image-repos.yml"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Which Forgejo image repo to sync"
+        required: true
+        type: choice
+        options:
+          - all
+          - podcraft
+          - unifi-sms
+        default: all
+
+concurrency:
+  group: forgejo-sync-image-repos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: podcraft
+            src: apps/dev/podcraft
+          - name: unifi-sms
+            src: apps/ops/unifi-sms
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Decide whether to sync
+        id: decide
+        env:
+          ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.only || 'auto' }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+          NAME: ${{ matrix.name }}
+          SRC: ${{ matrix.src }}
+        run: |
+          set -euo pipefail
+          run=false
+          if [ "$ONLY" = "all" ] || [ "$ONLY" = "$NAME" ]; then
+            run=true
+          elif [ "$ONLY" = "auto" ]; then
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+              run=true
+            elif git diff --name-only "$BEFORE" "$SHA" -- "$SRC" | grep -q .; then
+              run=true
+            fi
+          fi
+          echo "run=${run}" >> "$GITHUB_OUTPUT"
+          echo "sync ${NAME}: run=${run}"
+
+      - name: Sync to Forgejo
+        if: steps.decide.outputs.run == 'true'
+        env:
+          FORGEJO_PUSH_TOKEN: ${{ secrets.FORGEJO_PUSH_TOKEN }}
+          FORGEJO_PUSH_USER: ${{ secrets.FORGEJO_PUSH_USER }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FORGEJO_PUSH_TOKEN:-}" ]; then
+            echo "::error::Missing secret FORGEJO_PUSH_TOKEN (Forgejo PAT with write access to image repos)"
+            exit 1
+          fi
+          if [ -z "${FORGEJO_PUSH_USER:-}" ]; then
+            export FORGEJO_PUSH_USER=oauth2
+          fi
+          chmod +x scripts/forgejo-sync-image-repos.sh
+          ./scripts/forgejo-sync-image-repos.sh "${{ matrix.name }}"

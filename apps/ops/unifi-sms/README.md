@@ -80,4 +80,4 @@ Gateway listener `https-sms` + Certificate `sms-tls`.
 
 ## Image CI
 
-Sync `.forgejo/workflows/image.yml` into Forgejo repo `ops/unifi-sms`, then pin digest in `deployment.yaml`.
+Push to `apps/ops/unifi-sms/**` on `main` auto-syncs the image tree to Forgejo `ops/unifi-sms` (GHA `forgejo-sync-image-repos` → Forgejo `image.yml`). Manual: `./scripts/forgejo-sync-image-repos.sh unifi-sms`. Needs GitHub secret `FORGEJO_PUSH_TOKEN`. After build, pin digest in `deployment.yaml`.

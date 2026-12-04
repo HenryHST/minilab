@@ -4,9 +4,10 @@
  * Vanilla port (no React / framer-motion).
  */
 
-export const LIQ_TRACK = 92;
-export const LIQ_THUMB = 36;
-export const LIQ_PAD = (46 - LIQ_THUMB) / 2;
+export const LIQ_TRACK = 52;
+export const LIQ_TRACK_H = 28;
+export const LIQ_THUMB = 22;
+export const LIQ_PAD = (LIQ_TRACK_H - LIQ_THUMB) / 2;
 export const LIQ_SHUT_X = LIQ_PAD;
 export const LIQ_OPEN_X = LIQ_TRACK - LIQ_THUMB - LIQ_PAD;
 export const LIQ_MID_X = (LIQ_SHUT_X + LIQ_OPEN_X) / 2;

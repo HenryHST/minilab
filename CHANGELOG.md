@@ -10,6 +10,8 @@ All notable changes to this project will be documented in this file.
 - **podcraft UI** — Bencho liquid toggles (MIT) on Settings → Anzeige and Podinfo Controls (Ready/Fault); Bencho Label Input on SMS An/Nachricht; `node --test` helpers under `apps/dev/podcraft/tests/`.
 - **unifi-sms UI** — same Label Input on send form; `apps/ops/unifi-sms/tests/ui-lbi.test.js`.
 - **podcraft 0.5.1** — Image pin `git.stadthagen.dev/dev/podcraft:0.5.1@sha256:e61261f7…` (UI polish).
+- **podcraft 0.5.2** — Compact liquid toggles (~52×28); fix SMS Label Input stacking (`label { display: grid }` override).
+- **unifi-sms 0.1.6** — Same SMS label horizontal fix.
 
 ## [1.1.0] - 2026-11-29
 

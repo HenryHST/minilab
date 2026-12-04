@@ -36,7 +36,7 @@ spec:
         - name: unifi-sms
           # Manifest list from Forgejo Actions run #8 (image.yml) — metrics + /api/docs.
           # Pin = current OCI index for :0.1.4 (retag after README sync invalidated prior digest).
-          image: git.stadthagen.dev/ops/unifi-sms:0.1.4@sha256:5b92618bcd4e15579e32f42bfab7bf37027604eee9aafeb2d0aecb0747c983e8
+          image: git.stadthagen.dev/ops/unifi-sms:0.1.5@sha256:31bbdd9a9d46854d6e72cfe1090e534ff40259134f61709753a5bfcff3647198
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -49,7 +49,7 @@ spec:
             - name: HOME
               value: /tmp
             - name: APP_VERSION
-              value: "0.1.4"
+              value: "0.1.5"
             - name: UNIFI_SMS_UI_ENABLED
               value: "true"
             - name: UNIFI_SMS_UI_PUBLIC_URL

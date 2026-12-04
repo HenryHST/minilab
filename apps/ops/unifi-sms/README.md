@@ -80,4 +80,4 @@ Gateway listener `https-sms` + Certificate `sms-tls`.
 
 ## Image CI
 
-Push to `apps/ops/unifi-sms/**` on `main` auto-syncs the image tree to Forgejo `ops/unifi-sms` (GHA `forgejo-sync-image-repos` → Forgejo `image.yml`). Manual: `./scripts/forgejo-sync-image-repos.sh unifi-sms`. Needs GitHub secret `FORGEJO_PUSH_TOKEN`. After build, pin digest in `deployment.yaml`.
+Forgejo workflow `sync-from-minilab` (hourly + manual) pulls this tree from GitHub into `ops/unifi-sms` (LAN runner). GitHub-hosted Actions cannot reach `git.stadthagen.dev`. LAN fallback: `./scripts/forgejo-sync-image-repos.sh unifi-sms`. After image build, pin digest in `deployment.yaml`.

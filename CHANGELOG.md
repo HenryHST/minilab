@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
-- **Forgejo image-repo sync** — GHA `forgejo-sync-image-repos` + `scripts/forgejo-sync-image-repos.sh` push `podcraft` / `unifi-sms` build trees from minilab → `git.stadthagen.dev` (secret `FORGEJO_PUSH_TOKEN`).
+- **Forgejo image-repo sync** — Forgejo Actions `sync-from-minilab` (LAN) pull `podcraft` / `unifi-sms` from public minilab; LAN script `scripts/forgejo-sync-image-repos.sh`. GitHub-hosted push sync removed (DNS `git.stadthagen.dev` → `192.168.0.215`).
 
 ## [1.1.0] - 2026-11-29
 

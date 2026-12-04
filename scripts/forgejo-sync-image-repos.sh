@@ -2,12 +2,13 @@
 # Sync image-build trees from this monorepo into Forgejo image SoT repos.
 # K8s manifests stay in minilab; Forgejo holds Dockerfile/app/VERSION/requirements/.forgejo.
 #
+# Must run on a host that can resolve/reach git.stadthagen.dev (LAN).
+# GitHub-hosted Actions cannot (DNS → 192.168.0.215). Prefer Forgejo workflow
+# sync-from-minilab.yml for automation; this script is the LAN/manual path.
+#
 # Local (keychain / HTTPS credential):
 #   ./scripts/forgejo-sync-image-repos.sh
 #   ./scripts/forgejo-sync-image-repos.sh podcraft
-#
-# CI:
-#   FORGEJO_PUSH_TOKEN=… FORGEJO_PUSH_USER=… ./scripts/forgejo-sync-image-repos.sh
 #
 # Env:
 #   FORGEJO_GIT          default https://git.stadthagen.dev
@@ -15,7 +16,17 @@
 #   FORGEJO_PUSH_TOKEN   HTTPS password / PAT (write to target repos)
 #   WORKDIR              clone cache (default /tmp/forgejo-image-repo-sync)
 #   DRY_RUN=1            prepare commits but do not push
+#   DEBUG_LOG            optional NDJSON path for debug-mode probes
 set -euo pipefail
+
+# #region agent log
+_debug_log() {
+  local hid="$1" msg="$2" data="$3"
+  local path="${DEBUG_LOG:-/Users/henry/Infra_LAB/.cursor/debug-b0c56c.log}"
+  [[ -n "${DEBUG_LOG:-}" || -d "$(dirname "$path")" ]] || return 0
+  printf '%s\n' "{\"sessionId\":\"b0c56c\",\"runId\":\"forgejo-sync-lan\",\"hypothesisId\":\"${hid}\",\"location\":\"forgejo-sync-image-repos.sh\",\"message\":\"${msg}\",\"data\":${data},\"timestamp\":$(($(date +%s) * 1000))}" >>"$path" 2>/dev/null || true
+}
+# #endregion
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORKDIR="${WORKDIR:-/tmp/forgejo-image-repo-sync}"
@@ -90,6 +101,9 @@ for entry in "${MAP[@]}"; do
   src="${ROOT}/${src_rel}"
   dest="${WORKDIR}/${repo//\//_}"
   echo "==> sync ${name} (${src_rel} → ${repo})"
+  # #region agent log
+  _debug_log "H1" "sync start" "{\"name\":\"${name}\",\"repo\":\"${repo}\",\"host\":\"$(hostname)\"}"
+  # #endregion
 
   if [[ -d "$dest/.git" ]]; then
     git -C "$dest" remote set-url origin "$(clone_url "$repo")"

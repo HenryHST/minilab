@@ -1,0 +1,69 @@
+# Pull image-build tree from public GitHub monorepo HenryHST/minilab.
+# Runs on Forgejo LAN runner (label docker) — GitHub-hosted Actions cannot reach git.stadthagen.dev
+# (DNS → 192.168.0.215). Schedule + workflow_dispatch.
+name: sync-from-minilab
+
+on:
+  schedule:
+    - cron: "20 * * * *"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: docker
+    steps:
+      - name: Checkout Forgejo SoT
+        uses: https://data.forgejo.org/actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Sync from GitHub minilab
+        env:
+          SRC_PATH: apps/dev/podcraft
+          MINILAB_URL: https://github.com/HenryHST/minilab.git
+        run: |
+          set -euo pipefail
+          # #region agent log
+          echo "sync-from-minilab start src=${SRC_PATH} runner_host=$(hostname)"
+          # #endregion
+          rm -rf /tmp/minilab-src
+          git clone --depth 1 --filter=blob:none --sparse "${MINILAB_URL}" /tmp/minilab-src
+          git -C /tmp/minilab-src sparse-checkout set "${SRC_PATH}"
+          SRC="/tmp/minilab-src/${SRC_PATH}"
+          test -f "${SRC}/Dockerfile"
+          test -f "${SRC}/VERSION"
+          test -f "${SRC}/requirements.txt"
+
+          for f in Dockerfile VERSION requirements.txt README.md .dockerignore .gitignore; do
+            if [ -e "${SRC}/${f}" ]; then cp "${SRC}/${f}" "./${f}"; fi
+          done
+          rm -rf ./app
+          cp -a "${SRC}/app" ./app
+          if [ -d "${SRC}/.forgejo" ]; then
+            rm -rf ./.forgejo
+            cp -a "${SRC}/.forgejo" ./.forgejo
+          fi
+          if [ -d "${SRC}/docs" ]; then
+            rm -rf ./docs
+            cp -a "${SRC}/docs" ./docs
+          fi
+          if [ -d "${SRC}/examples" ]; then
+            rm -rf ./examples
+            cp -a "${SRC}/examples" ./examples
+          fi
+
+          git config user.name "minilab-forgejo-sync"
+          git config user.email "forgejo-sync@stadthagen.dev"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "unchanged"
+            exit 0
+          fi
+          VER="$(tr -d '[:space:]' < VERSION || true)"
+          SHA="$(git -C /tmp/minilab-src rev-parse --short HEAD)"
+          git -c commit.gpgsign=false commit -m "sync: from minilab@${SHA} (${VER})"
+          git push origin HEAD:main
+          # #region agent log
+          echo "sync-from-minilab pushed ver=${VER} minilab=${SHA}"
+          # #endregion

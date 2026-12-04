@@ -13,7 +13,7 @@ k3s workload control plane for minilab (Classic sidebar SPA) + Vaultwarden resto
 - Bookstack (Infra_LAB): Authentik Kap. 15 + 19 (SMS Bridge), K3s 25–29 + 33 (SMS); Integrations `docs/integrations/authentik/podcraft.md` / `unifi-sms.md`
 - UI mockups: Infra_LAB `docs/mockups/podcraft/`
 
-App sources + Dockerfile: Forgejo `dev/podcraft` (auto-sync from this tree via GHA [`forgejo-sync-image-repos`](../../../.github/workflows/forgejo-sync-image-repos.yml) / [`scripts/forgejo-sync-image-repos.sh`](../../../scripts/forgejo-sync-image-repos.sh); needs repo secret `FORGEJO_PUSH_TOKEN`). K8s manifests stay here.
+App sources + Dockerfile: Forgejo `dev/podcraft`. Auto-sync runs **on Forgejo** (LAN): workflow `sync-from-minilab` (hourly + manual) — GitHub-hosted Actions cannot reach `git.stadthagen.dev` (DNS → `192.168.0.215`). LAN fallback: [`scripts/forgejo-sync-image-repos.sh`](../../../scripts/forgejo-sync-image-repos.sh). K8s manifests stay here.
 
 ## Features
 

@@ -1,86 +1,38 @@
-# Push image-build trees from minilab → Forgejo SoT repos (triggers Forgejo image.yml).
-# Secrets: FORGEJO_PUSH_TOKEN (required), FORGEJO_PUSH_USER (optional, default oauth2).
+# NOTE: GitHub-hosted runners cannot reach git.stadthagen.dev (LAN DNS → 192.168.0.215).
+# Automatic sync runs on Forgejo: .forgejo/workflows/sync-from-minilab.yml
+# (schedule + workflow_dispatch on the image SoT repos).
+# Local/LAN fallback: ./scripts/forgejo-sync-image-repos.sh
 name: forgejo-sync-image-repos
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "apps/dev/podcraft/**"
-      - "apps/ops/unifi-sms/**"
-      - "scripts/forgejo-sync-image-repos.sh"
-      - ".github/workflows/forgejo-sync-image-repos.yml"
   workflow_dispatch:
     inputs:
-      only:
-        description: "Which Forgejo image repo to sync"
-        required: true
-        type: choice
-        options:
-          - all
-          - podcraft
-          - unifi-sms
-        default: all
-
-concurrency:
-  group: forgejo-sync-image-repos-${{ github.ref }}
-  cancel-in-progress: true
+      note:
+        description: "Informational only — sync is Forgejo-side / local LAN"
+        required: false
+        default: "see job log"
 
 jobs:
-  sync:
+  explain:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: podcraft
-            src: apps/dev/podcraft
-          - name: unifi-sms
-            src: apps/ops/unifi-sms
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Decide whether to sync
-        id: decide
-        env:
-          ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.only || 'auto' }}
-          BEFORE: ${{ github.event.before }}
-          SHA: ${{ github.sha }}
-          NAME: ${{ matrix.name }}
-          SRC: ${{ matrix.src }}
+      - name: Why this does not push to Forgejo
         run: |
           set -euo pipefail
-          run=false
-          if [ "$ONLY" = "all" ] || [ "$ONLY" = "$NAME" ]; then
-            run=true
-          elif [ "$ONLY" = "auto" ]; then
-            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
-              run=true
-            elif git diff --name-only "$BEFORE" "$SHA" -- "$SRC" | grep -q .; then
-              run=true
-            fi
-          fi
-          echo "run=${run}" >> "$GITHUB_OUTPUT"
-          echo "sync ${NAME}: run=${run}"
+          # #region agent log
+          echo "hypothesisId=H1 runId=gha-forgejo-reach"
+          echo "git.stadthagen.dev is LAN-only (DNS 192.168.0.215); GHA hosted runners get: Could not resolve host"
+          # #endregion
+          cat <<'EOF'
+          ::notice::Forgejo sync cannot run on GitHub-hosted runners.
 
-      - name: Sync to Forgejo
-        if: steps.decide.outputs.run == 'true'
-        env:
-          FORGEJO_PUSH_TOKEN: ${{ secrets.FORGEJO_PUSH_TOKEN }}
-          FORGEJO_PUSH_USER: ${{ secrets.FORGEJO_PUSH_USER }}
-        run: |
-          set -euo pipefail
-          if [ -z "${FORGEJO_PUSH_TOKEN:-}" ]; then
-            echo "::error::Missing secret FORGEJO_PUSH_TOKEN (Forgejo PAT with write access to image repos)"
-            exit 1
-          fi
-          if [ -z "${FORGEJO_PUSH_USER:-}" ]; then
-            export FORGEJO_PUSH_USER=oauth2
-          fi
-          chmod +x scripts/forgejo-sync-image-repos.sh
-          ./scripts/forgejo-sync-image-repos.sh "${{ matrix.name }}"
+          Evidence: Actions fail with "Could not resolve host: git.stadthagen.dev"
+          because public/LAN DNS for that name is 192.168.0.215 (RFC1918).
+          Pangolin resource git-ext is disabled; no self-hosted GitHub runners.
+
+          Use instead:
+            1) Forgejo Actions → repo sync-from-minilab (hourly + manual)
+               https://git.stadthagen.dev/dev/podcraft/actions
+               https://git.stadthagen.dev/ops/unifi-sms/actions
+            2) LAN machine: ./scripts/forgejo-sync-image-repos.sh
+          EOF

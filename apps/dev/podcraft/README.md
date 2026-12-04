@@ -20,11 +20,12 @@ App sources + Dockerfile: Forgejo `dev/podcraft`. Auto-sync runs **on Forgejo** 
 - Scale registered Deployments via OpenAPI / Dashboard
 - Day/Night scheduler (default 06:30–23:45 `Europe/Berlin`)
 - Sidebar SPA: Dashboard, Schedule, Vaultwarden Restore, Settings, Logs, **Podinfo**, **SMS**, **Dokumentation** (group-filtered; docs toggle under Settings → Anzeige)
-- SMS (`/sms`, `podcraft_admins` SSO, `PODCRAFT_SMS_ENABLED`): Hero-status + send form via BFF → `unifi-sms` (`sms.stadthagen.dev` remains for logs/webhooks)
-- Podinfo lab page (`/podinfo`, `podcraft_admins`): status tiles, runtime/endpoints, readiness drain, parsed Metrics sample, fault/delay/status
+- SMS (`/sms`, `podcraft_admins` SSO, `PODCRAFT_SMS_ENABLED`): Hero-status + send form (Bencho Label Input on An/Nachricht) via BFF → `unifi-sms` (`sms.stadthagen.dev` remains for logs/webhooks)
+- Podinfo lab page (`/podinfo`, `podcraft_admins`): status tiles, runtime/endpoints, readiness/fault **liquid toggles**, parsed Metrics sample, delay/status probes
 - In-app docs (`/docs`): Dashboard, Vaultwarden Restore, Podinfo, SMS help — `podcraft_admins` or `vaultwarden_admins`
 - Logs: search + level filter (INFO/WARN/DEBUG/ERROR), pause/clear
-- Settings: Profil / HA / Anzeige / Session tabs
+- Settings: Profil / HA / Anzeige / Session tabs — Anzeige prefs use **liquid switches** (Bencho liq-toggle)
+- UI unit tests: `npm test` (`node --test` on `tests/ui-liq.test.js`, `tests/ui-lbi.test.js`)
 - Restore: archive text filter, review strip, backup size as KB/MB
 - Auth: native OIDC (`/auth/start` → callback → session cookie); HTTP Basic for HA workloads only (`PODCRAFT_AUTH_MODE=both`)
 - Groups: `podcraft_admins` (full); `vaultwarden_admins` (restore + settings)

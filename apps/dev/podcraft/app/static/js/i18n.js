@@ -203,7 +203,7 @@ const STRINGS = {
     docsPerm: "Berechtigung",
     docsDashPerm1: "Nur Gruppe <code>podcraft_admins</code>. Andere Rollen sehen den Menüpunkt nicht.",
     docsDashTip:
-      "<strong>Tipp:</strong> Headline-Uhr und Theme stellst du unter Settings → Anzeige ein — das betrifft auch die KPI-Optik.",
+      "<strong>Tipp:</strong> Headline-Uhr, Docs-Menü und Theme stellst du unter Settings → Anzeige per Liquid-Schalter ein — das betrifft auch die KPI-Optik.",
     docsRestoreTitle: "Vaultwarden Restore",
     docsRestoreLead:
       "Stellt ein NFS-Backup der Vaultwarden-Datenbank wieder her. Der Flow ist bewusst zweistufig (Auswahl → Review → Bestätigung), damit versehentliche Restores seltener passieren.",
@@ -242,7 +242,7 @@ const STRINGS = {
       "<strong>Endpoint-Chips</strong> (<code>/healthz</code>, <code>/readyz</code>, <code>/metrics</code>, <code>/version</code>) kopieren den Pfad für curl oder Monitoring.",
     docsPodinfoReady: "Readiness (Drain)",
     docsPodinfoReady1:
-      "Toggle <strong>Ready</strong>: Instanz nimmt Traffic an bzw. wird gedrain’t (LB soll keinen Traffic mehr senden).",
+      "Liquid-Schalter <strong>Ready</strong>: Instanz nimmt Traffic an bzw. wird gedrain’t (LB soll keinen Traffic mehr senden).",
     docsPodinfoReady2:
       "<code>/readyz</code> und <code>/healthz</code> sind getrennt — Liveness kann ok bleiben, während Ready „not ready“ ist.",
     docsPodinfoReady3:
@@ -251,7 +251,7 @@ const STRINGS = {
     docsPodinfoChaos1:
       "<strong>Metrics</strong> — Prometheus-Exposition unter <code>GET /metrics</code> (Scrape typischerweise aus dem Monitoring-Namespace).",
     docsPodinfoChaos2:
-      "<strong>Fault injection</strong> — App-Routen antworten mit HTTP 500; Probes, Metrics und Lab-Controls bleiben bewusst gesund.",
+      "<strong>Fault injection</strong> (Liquid-Schalter) — App-Routen antworten mit HTTP 500; Probes, Metrics und Lab-Controls bleiben bewusst gesund.",
     docsPodinfoChaos3:
       "<strong>Delay testen</strong> / <strong>Status testen</strong> — simulieren <code>/delay/{s}</code> und <code>/status/{code}</code>.",
     docsPodinfoPerm1:
@@ -270,7 +270,7 @@ const STRINGS = {
       "<strong>Prefix-Hinweis</strong> — erlaubte Nummernprefixe und 64-UTF-8-Byte-Teile pro SMS.",
     docsSmsSend: "Test-SMS senden",
     docsSmsSend1:
-      "Nur <code>+49…</code> (E.164). Nachricht max. 480 Zeichen; lange Texte werden in 64-Byte-Teile gesplittet.",
+      "Felder <strong>An</strong> / <strong>Nachricht</strong> mit floating Labels. Nur <code>+49…</code> (E.164). Nachricht max. 480 Zeichen; lange Texte werden in 64-Byte-Teile gesplittet.",
     docsSmsSend2:
       "Senden nutzt den BFF (<code>POST /api/v1/sms/send</code>) mit deiner Authentik-Session — kein Machine-Token im Browser.",
     docsSmsSend3:
@@ -584,7 +584,7 @@ const STRINGS = {
     docsPerm: "Permission",
     docsDashPerm1: "Group <code>podcraft_admins</code> only. Other roles do not see the menu item.",
     docsDashTip:
-      "<strong>Tip:</strong> Headline clock and theme live under Settings → Display — that also affects KPI styling.",
+      "<strong>Tip:</strong> Headline clock, docs menu and theme live under Settings → Display as liquid switches — that also affects KPI styling.",
     docsRestoreTitle: "Vaultwarden Restore",
     docsRestoreLead:
       "Restores an NFS backup of the Vaultwarden database. The flow is two-step on purpose (pick → review → confirm) to reduce accidental restores.",
@@ -623,7 +623,7 @@ const STRINGS = {
       "<strong>Endpoint chips</strong> (<code>/healthz</code>, <code>/readyz</code>, <code>/metrics</code>, <code>/version</code>) copy the path for curl or monitoring.",
     docsPodinfoReady: "Readiness (drain)",
     docsPodinfoReady1:
-      "<strong>Ready</strong> toggle: instance accepts traffic or is drained (LB should stop sending traffic).",
+      "Liquid <strong>Ready</strong> switch: instance accepts traffic or is drained (LB should stop sending traffic).",
     docsPodinfoReady2:
       "<code>/readyz</code> and <code>/healthz</code> are separate — liveness can stay ok while Ready is “not ready”.",
     docsPodinfoReady3:
@@ -632,7 +632,7 @@ const STRINGS = {
     docsPodinfoChaos1:
       "<strong>Metrics</strong> — Prometheus exposition at <code>GET /metrics</code> (typically scraped from the monitoring namespace).",
     docsPodinfoChaos2:
-      "<strong>Fault injection</strong> — app routes return HTTP 500; probes, metrics and lab controls stay healthy on purpose.",
+      "<strong>Fault injection</strong> (liquid switch) — app routes return HTTP 500; probes, metrics and lab controls stay healthy on purpose.",
     docsPodinfoChaos3:
       "<strong>Test delay</strong> / <strong>Test status</strong> — exercise <code>/delay/{s}</code> and <code>/status/{code}</code>.",
     docsPodinfoPerm1:
@@ -651,7 +651,7 @@ const STRINGS = {
       "<strong>Prefix hint</strong> — allowed number prefixes and 64 UTF-8 byte parts per SMS.",
     docsSmsSend: "Send a test SMS",
     docsSmsSend1:
-      "Only <code>+49…</code> (E.164). Message max 480 characters; long texts split into 64-byte parts.",
+      "<strong>To</strong> / <strong>Message</strong> fields use floating labels. Only <code>+49…</code> (E.164). Message max 480 characters; long texts split into 64-byte parts.",
     docsSmsSend2:
       "Send uses the BFF (<code>POST /api/v1/sms/send</code>) with your Authentik session — no machine token in the browser.",
     docsSmsSend3:

@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - **Forgejo image-repo sync** — Forgejo Actions `sync-from-minilab` (LAN) pull `podcraft` / `unifi-sms` from public minilab; LAN script `scripts/forgejo-sync-image-repos.sh`. GitHub-hosted push sync removed (DNS `git.stadthagen.dev` → `192.168.0.215`).
+- **podcraft UI** — Bencho liquid toggles (MIT) on Settings → Anzeige and Podinfo Controls (Ready/Fault); Bencho Label Input on SMS An/Nachricht; `node --test` helpers under `apps/dev/podcraft/tests/`.
+- **unifi-sms UI** — same Label Input on send form; `apps/ops/unifi-sms/tests/ui-lbi.test.js`.
 
 ## [1.1.0] - 2026-11-29
 

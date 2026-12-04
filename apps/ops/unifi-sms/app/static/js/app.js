@@ -1,4 +1,5 @@
 import { normalizeLocale, t } from "./i18n.js";
+import { bindLbiFields, lbiFieldHtml } from "./ui-lbi.js";
 
 const PREF = {
   sidebar: "unifi_sms.sidebar",
@@ -277,16 +278,26 @@ function pageDashboardHtml() {
         <div class="sms-card-body">
           <form class="sms-form" id="smsSendForm">
             <div class="row">
-              <label>
-                <span>${escapeHtml(t(state.locale, "smsTo"))}</span>
-                <input id="smsTo" name="to" type="tel" placeholder="+49170…" required inputmode="tel" autocomplete="tel" />
-              </label>
-              <label>
-                <span>${escapeHtml(t(state.locale, "smsMessage"))}</span>
-                <textarea id="smsMsg" name="message" maxlength="480" required></textarea>
-              </label>
+              ${lbiFieldHtml({
+                id: "smsTo",
+                name: "to",
+                label: t(state.locale, "smsTo"),
+                type: "tel",
+                required: true,
+                extraAttrs: 'inputmode="tel" autocomplete="tel"',
+                escapeHtml,
+              })}
+              ${lbiFieldHtml({
+                id: "smsMsg",
+                name: "message",
+                label: t(state.locale, "smsMessage"),
+                multiline: true,
+                required: true,
+                extraAttrs: 'maxlength="480"',
+                height: 96,
+                escapeHtml,
+              })}
               <div class="send-wrap">
-                <span class="label-spacer" aria-hidden="true">${escapeHtml(t(state.locale, "smsTo"))}</span>
                 <button class="btn primary" type="submit" id="smsSendBtn" ${state.smsSending ? "disabled" : ""}>
                   ${escapeHtml(t(state.locale, state.smsSending ? "smsSending" : "smsSend"))}
                 </button>
@@ -302,6 +313,8 @@ function pageDashboardHtml() {
 }
 
 function bindSmsForm() {
+  const root = document.getElementById("app") || document;
+  bindLbiFields(root);
   const msg = document.getElementById("smsMsg");
   const hint = document.getElementById("smsCharHint");
   const updateHint = () => {

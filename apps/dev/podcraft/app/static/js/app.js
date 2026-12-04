@@ -8,6 +8,8 @@ import {
 } from "./calendar.js";
 import { paintScheduleClock, parseHm, scheduleClockShellHtml } from "./schedule-clock.js";
 import { timezoneSelectHtml } from "./timezones.js";
+import { bindLiqSwitch, bindLiqToggles, liqRowHtml } from "./ui-liq.js";
+import { bindLbiFields, lbiFieldHtml } from "./ui-lbi.js";
 
 const PREF = {
   locale: "podcraft.locale",
@@ -1341,16 +1343,26 @@ function pageSms() {
         <div class="sms-card-body">
           <form class="sms-form" id="smsSendForm">
             <div class="row">
-              <label>
-                <span>${escapeHtml(t(state.locale, "smsTo"))}</span>
-                <input id="smsTo" name="to" type="tel" placeholder="+49170…" required inputmode="tel" autocomplete="tel" />
-              </label>
-              <label>
-                <span>${escapeHtml(t(state.locale, "smsMessage"))}</span>
-                <textarea id="smsMsg" name="message" maxlength="480" required></textarea>
-              </label>
+              ${lbiFieldHtml({
+                id: "smsTo",
+                name: "to",
+                label: t(state.locale, "smsTo"),
+                type: "tel",
+                required: true,
+                extraAttrs: 'inputmode="tel" autocomplete="tel"',
+                escapeHtml,
+              })}
+              ${lbiFieldHtml({
+                id: "smsMsg",
+                name: "message",
+                label: t(state.locale, "smsMessage"),
+                multiline: true,
+                required: true,
+                extraAttrs: 'maxlength="480"',
+                height: 96,
+                escapeHtml,
+              })}
               <div class="send-wrap">
-                <span class="label-spacer" aria-hidden="true">${escapeHtml(t(state.locale, "smsTo"))}</span>
                 <button class="btn primary" type="submit" id="smsSendBtn" ${state.smsSending ? "disabled" : ""}>
                   ${escapeHtml(t(state.locale, state.smsSending ? "smsSending" : "smsSend"))}
                 </button>
@@ -1396,6 +1408,7 @@ async function pollSms() {
 }
 
 function bindSms(root) {
+  bindLbiFields(root);
   const msg = root.querySelector("#smsMsg");
   const hint = root.querySelector("#smsCharHint");
   const updateHint = () => {
@@ -1816,13 +1829,13 @@ function pageSettings() {
       <div class="settings-panel" data-settings-panel="anzeige" ${effectiveTab === "anzeige" ? "" : "hidden"}>
         <article class="card">
           <div class="card-head"><h2>${escapeHtml(t(state.locale, "displayTitle"))}</h2></div>
-          <div class="form-grid">
-            <label class="check"><input type="checkbox" id="showClock" ${state.showClock ? "checked" : ""} /> ${escapeHtml(t(state.locale, "showClock"))}</label>
-            <label class="check"><input type="checkbox" id="showWeekNumbers" ${state.showWeekNumbers ? "checked" : ""} /> ${escapeHtml(t(state.locale, "showWeekNumbers"))}</label>
+          <div class="form-grid liq-stack" style="grid-template-columns:1fr">
+            ${liqRowHtml({ id: "showClock", checked: state.showClock, title: t(state.locale, "showClock"), escapeHtml })}
+            ${liqRowHtml({ id: "showWeekNumbers", checked: state.showWeekNumbers, title: t(state.locale, "showWeekNumbers"), escapeHtml })}
             ${
               perms().docs
-                ? `<label class="check"><input type="checkbox" id="showDocs" ${state.showDocs ? "checked" : ""} /> ${escapeHtml(t(state.locale, "showDocs"))}</label>
-            <p class="settings-note" style="grid-column:1/-1;margin:0">${escapeHtml(t(state.locale, "showDocsHelp"))}</p>`
+                ? `${liqRowHtml({ id: "showDocs", checked: state.showDocs, title: t(state.locale, "showDocs"), escapeHtml })}
+            <p class="settings-note" style="margin:0">${escapeHtml(t(state.locale, "showDocsHelp"))}</p>`
                 : ""
             }
           </div>
@@ -2039,29 +2052,39 @@ function bindSettings(root) {
 
   } /* end avatar bindings */
 
-  /* Display prefs apply immediately */
-  root.querySelector("#showClock")?.addEventListener("change", (e) => {
-    state.showClock = e.target.checked;
-    localStorage.setItem(PREF.clock, state.showClock ? "1" : "0");
-    state.pendingFocus = "#showClock";
-    render();
-  });
-  root.querySelector("#showWeekNumbers")?.addEventListener("change", (e) => {
-    state.showWeekNumbers = e.target.checked;
-    localStorage.setItem(PREF.weeks, state.showWeekNumbers ? "1" : "0");
-    state.pendingFocus = "#showWeekNumbers";
-    render();
-  });
-  root.querySelector("#showDocs")?.addEventListener("change", (e) => {
-    state.showDocs = e.target.checked;
-    localStorage.setItem(PREF.docs, state.showDocs ? "1" : "0");
-    state.pendingFocus = "#showDocs";
-    if (!state.showDocs && activePageId() === "docs") {
-      navigate(firstAllowedRoute());
-      return;
-    }
-    render();
-  });
+  /* Display prefs apply immediately (liquid switches) */
+  bindLiqToggles(
+    root,
+    {
+      showClock: (next) => {
+        state.showClock = next;
+        localStorage.setItem(PREF.clock, next ? "1" : "0");
+        state.pendingFocus = "#showClock";
+        render();
+      },
+      showWeekNumbers: (next) => {
+        state.showWeekNumbers = next;
+        localStorage.setItem(PREF.weeks, next ? "1" : "0");
+        state.pendingFocus = "#showWeekNumbers";
+        render();
+      },
+      ...(perms().docs
+        ? {
+            showDocs: (next) => {
+              state.showDocs = next;
+              localStorage.setItem(PREF.docs, next ? "1" : "0");
+              state.pendingFocus = "#showDocs";
+              if (!next && activePageId() === "docs") {
+                navigate(firstAllowedRoute());
+                return;
+              }
+              render();
+            },
+          }
+        : {}),
+    },
+    { reduceMotion },
+  );
   root.querySelectorAll('input[name="selTheme"]').forEach((inp) => {
     inp.addEventListener("change", () => {
       if (!inp.checked) return;
@@ -2364,24 +2387,20 @@ function pagePodinfo() {
           <div class="card-body">
             <div class="podinfo-section">
               <p class="podinfo-section-label">${escapeHtml(t(state.locale, "podinfoTrafficFault"))}</p>
-              <button type="button" class="schedule-toggle" id="lab-ready-toggle"
-                aria-pressed="${ready ? "true" : "false"}"
-                aria-label="${escapeHtml(t(state.locale, "podinfoReadiness"))}">
-                <span class="toggle-copy">
-                  <strong>${escapeHtml(t(state.locale, "podinfoReady"))}</strong>
-                  <span>${escapeHtml(t(state.locale, ready ? "podinfoReadyOn" : "podinfoReadyOff"))}</span>
-                </span>
-                <span class="toggle-switch" aria-hidden="true"></span>
-              </button>
-              <button type="button" class="schedule-toggle" id="lab-fault-toggle"
-                aria-pressed="${fault ? "true" : "false"}"
-                aria-label="${escapeHtml(t(state.locale, "podinfoFault"))}">
-                <span class="toggle-copy">
-                  <strong>${escapeHtml(t(state.locale, "podinfoFault"))}</strong>
-                  <span>${escapeHtml(t(state.locale, fault ? "podinfoFaultOn" : "podinfoFaultOff"))}</span>
-                </span>
-                <span class="toggle-switch" aria-hidden="true"></span>
-              </button>
+              ${liqRowHtml({
+                id: "lab-ready-toggle",
+                checked: ready,
+                title: t(state.locale, "podinfoReady"),
+                hint: t(state.locale, ready ? "podinfoReadyOn" : "podinfoReadyOff"),
+                escapeHtml,
+              })}
+              ${liqRowHtml({
+                id: "lab-fault-toggle",
+                checked: fault,
+                title: t(state.locale, "podinfoFault"),
+                hint: t(state.locale, fault ? "podinfoFaultOn" : "podinfoFaultOff"),
+                escapeHtml,
+              })}
             </div>
             <div class="podinfo-section">
               <p class="podinfo-section-label">${escapeHtml(t(state.locale, "podinfoProbeTools"))}</p>
@@ -2423,35 +2442,47 @@ function pagePodinfo() {
 }
 
 function bindPodinfo(root) {
-  root.querySelector("#lab-ready-toggle")?.addEventListener("click", async () => {
-    const enable = root.querySelector("#lab-ready-toggle")?.getAttribute("aria-pressed") !== "true";
-    try {
-      await api(`/api/v1/lab/readyz/${enable ? "enable" : "disable"}`, { method: "POST" });
-      if (state.lab) state.lab.ready = enable;
-      else state.lab = { ready: enable };
-      state.error = "";
-      render();
-    } catch (err) {
-      state.error = String(err.message || err);
-      render();
-    }
-  });
-  root.querySelector("#lab-fault-toggle")?.addEventListener("click", async () => {
-    const enable = root.querySelector("#lab-fault-toggle")?.getAttribute("aria-pressed") !== "true";
-    try {
-      await api(`/api/v1/lab/fault_injection/${enable ? "enable" : "disable"}`, { method: "POST" });
-      if (state.lab) state.lab.fault_injection = enable;
-      else state.lab = { fault_injection: enable };
-      state.labChaosOut = enable
-        ? t(state.locale, "podinfoFaultOn")
-        : t(state.locale, "podinfoFaultOff");
-      state.error = "";
-      render();
-    } catch (err) {
-      state.error = String(err.message || err);
-      render();
-    }
-  });
+  const readyBtn = root.querySelector("#lab-ready-toggle");
+  if (readyBtn) {
+    bindLiqSwitch(readyBtn, {
+      reduceMotion,
+      onChange: async (enable) => {
+        try {
+          await api(`/api/v1/lab/readyz/${enable ? "enable" : "disable"}`, { method: "POST" });
+          if (state.lab) state.lab.ready = enable;
+          else state.lab = { ready: enable };
+          state.error = "";
+          state.pendingFocus = "#lab-ready-toggle";
+          render();
+        } catch (err) {
+          state.error = String(err.message || err);
+          render();
+        }
+      },
+    });
+  }
+  const faultBtn = root.querySelector("#lab-fault-toggle");
+  if (faultBtn) {
+    bindLiqSwitch(faultBtn, {
+      reduceMotion,
+      onChange: async (enable) => {
+        try {
+          await api(`/api/v1/lab/fault_injection/${enable ? "enable" : "disable"}`, { method: "POST" });
+          if (state.lab) state.lab.fault_injection = enable;
+          else state.lab = { fault_injection: enable };
+          state.labChaosOut = enable
+            ? t(state.locale, "podinfoFaultOn")
+            : t(state.locale, "podinfoFaultOff");
+          state.error = "";
+          state.pendingFocus = "#lab-fault-toggle";
+          render();
+        } catch (err) {
+          state.error = String(err.message || err);
+          render();
+        }
+      },
+    });
+  }
   root.querySelector("#lab-delay-btn")?.addEventListener("click", async () => {
     const sec = Number(root.querySelector("#lab-delay-sec")?.value || 0);
     try {

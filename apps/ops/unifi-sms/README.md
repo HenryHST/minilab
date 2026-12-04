@@ -12,7 +12,8 @@ UniFi U5G SMS bridge for Authentik (MFA OTP + `login_failed` notify) with a Podc
 - Send-only SSH → `ubus call uiwwand call send-sms` (64-byte parts)
 - Bearer machine API + optional UI (`UNIFI_SMS_UI_ENABLED`)
 - Auth: OIDC / Basic / both (Podcraft pattern); UI login is OIDC-only
-- **UI (Podcraft design parity):** login-shell + Authentik `btn-oidc`, Hero-A modem strip, nested radii, de/en i18n, Dashboard + Logs
+- **UI (Podcraft design parity):** login-shell + Authentik `btn-oidc`, Hero-A modem strip, nested radii, de/en i18n, Dashboard + Logs; send form **An** / **Nachricht** use Bencho Label Input (floating labels)
+- UI unit tests: `npm test` (`node --test` on `tests/ui-lbi.test.js`)
 - Rate limit + daily cap + `+49` prefix allowlist
 - Prometheus HTTP RED + ServiceMonitor; Grafana folder **SMS**
 

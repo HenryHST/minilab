@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
+# Docs: Infra_LAB books/authentik/21-brand-flows-customizations · ADR-0017
 # DEPRECATED 2026-11-07: vw-restore merged into podcraft (podcraft.stadthagen.dev/restore/vaultwarden).
 # This blueprint removes the standalone Proxy Provider / App / Outpost.
 # Access: Terraform podcraft_oauth binds podcraft_admins + vaultwarden_admins.

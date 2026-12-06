@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
+# Docs: Infra_LAB books/authentik/21-brand-flows-customizations · ADR-0017
 # Day-0 (Plan B): ExternalAuth (Gateway API) for registry-ui.stadthagen.dev
 # Owner: minilab blueprints — NOT managed by Infra_LAB terraform/authentik
 # Service name must stay ak-outpost-registry-ui (HTTPRoute ExternalAuth).
@@ -7,7 +8,7 @@ version: 1
 metadata:
   name: day0-registry-ui
   labels:
-    blueprints.goauthentik.io/description: Day-0 Proxy Provider + Outpost for registry-ui ForwardAuth
+    blueprints.goauthentik.io/description: "Day-0 Proxy+Outpost registry-ui ForwardAuth; groups from TF"
 entries:
   - model: authentik_providers_proxy.proxyprovider
     id: registry-ui-provider

@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
+# Docs: Infra_LAB books/authentik/21-brand-flows-customizations · ADR-0017
 # DEPRECATED 2026-11-08: podcraft cut over to native OIDC (Terraform oauth_app).
 # This blueprint removes Proxy Provider / Application / Outpost ak-outpost-podcraft.
 # Access + OAuth SoT: Infra_LAB terraform/authentik/modules/dev/authentik_podcraft.tf

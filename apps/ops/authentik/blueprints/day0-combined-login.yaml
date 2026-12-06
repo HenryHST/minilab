@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
+# Docs: Infra_LAB books/authentik/21-brand-flows-customizations · ADR-0017
 # Day-0: Combined username/password login on stock default-authentication-flow
 # Owner: minilab blueprints — password_stage + flow bindings (NOT Infra_LAB TF)
 # Enrollment/recovery flows on identification remain Terraform (modules/brand).
@@ -7,7 +8,7 @@ version: 1
 metadata:
   name: day0-combined-login
   labels:
-    blueprints.goauthentik.io/description: Day-0 combined login (password_stage on identification)
+    blueprints.goauthentik.io/description: "Day-0 combined login (password_stage); TF owns enrollment/recovery links"
 entries:
   - model: authentik_stages_identification.identificationstage
     id: default-authentication-identification

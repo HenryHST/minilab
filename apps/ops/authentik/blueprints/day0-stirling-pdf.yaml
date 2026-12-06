@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
+# Docs: Infra_LAB books/authentik/21-brand-flows-customizations · ADR-0017
 # Day-0: ExternalAuth (Gateway API) for stirling-pdf.stadthagen.dev
 # Owner: minilab blueprints — NOT managed by Infra_LAB terraform/authentik OAuth
 # Service name must stay ak-outpost-stirling-pdf (HTTPRoute ExternalAuth).
@@ -7,7 +8,7 @@ version: 1
 metadata:
   name: day0-stirling-pdf
   labels:
-    blueprints.goauthentik.io/description: Day-0 Proxy Provider + Outpost for Stirling PDF ForwardAuth
+    blueprints.goauthentik.io/description: "Day-0 Proxy+Outpost stirling-pdf ForwardAuth; groups from TF"
 entries:
   - model: authentik_providers_proxy.proxyprovider
     id: stirling-pdf-provider

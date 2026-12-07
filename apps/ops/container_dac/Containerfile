@@ -1,0 +1,31 @@
+# Multi-arch index for pandoc/latex:3.14-alpine (linux/amd64 + linux/arm64).
+# Tag 3.14 is a rolling prefix; the digest pins this build.
+# Crossref SHA256 from pandoc/dockerfiles 3.14/alpine/core/Dockerfile (v0.3.26b).
+ARG CROSSREF_RELEASE=v0.3.26b
+ARG CROSSREF_SHA256_AMD64=4ba5c4b2e265a72f6f7eff490d7e4f17dbffd0e24be8fad45121b060f91aa8c9
+ARG CROSSREF_SHA256_ARM64=0ab52294a4e06b65cb7a0bd8b3d25c12a7ca778807cc3b696cdaffda20148c78
+
+FROM docker.io/pandoc/latex:3.14-alpine@sha256:8077a199a829a05e19b61a0de7e447eb797e2edbec925412dfc9694d1aaeb4dd
+
+ARG CROSSREF_RELEASE
+ARG CROSSREF_SHA256_AMD64
+ARG CROSSREF_SHA256_ARM64
+ARG TARGETARCH
+
+RUN set -eux; \
+    case "${TARGETARCH}" in \
+      amd64) ARCH_LABEL=X64; CROSSREF_SHA256="${CROSSREF_SHA256_AMD64}" ;; \
+      arm64) ARCH_LABEL=ARM64; CROSSREF_SHA256="${CROSSREF_SHA256_ARM64}" ;; \
+      *) echo "unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    curl --proto '=https' --tlsv1.3 -fsSL -o /tmp/pandoc-crossref.tar.xz \
+      "https://github.com/lierdakil/pandoc-crossref/releases/download/${CROSSREF_RELEASE}/pandoc-crossref-linux-${ARCH_LABEL}.tar.xz"; \
+    echo "${CROSSREF_SHA256}  /tmp/pandoc-crossref.tar.xz" | sha256sum -c -; \
+    tar -xJf /tmp/pandoc-crossref.tar.xz -C /usr/local/bin pandoc-crossref; \
+    rm -f /tmp/pandoc-crossref.tar.xz; \
+    chmod 755 /usr/local/bin/pandoc-crossref; \
+    tlmgr option repository https://mirror.ctan.org/systems/texlive/tlnet; \
+    tlmgr update --self; \
+    tlmgr install --verify-repo=all lastpage koma-script wrapfig
+
+RUN apk add --no-cache font-dejavu

@@ -3,15 +3,14 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: overlook
-  namespace: overlook
+  name: {{ include "overlook.name" . }}
+  namespace: {{ include "overlook.namespace" . }}
   labels:
-    app.kubernetes.io/name: overlook
-    app.kubernetes.io/part-of: overlook
+    {{- include "overlook.labels" . | nindent 4 }}
 spec:
   podSelector:
     matchLabels:
-      app: overlook
+      {{- include "overlook.selectorLabels" . | nindent 6 }}
   policyTypes:
     - Ingress
     - Egress
@@ -19,18 +18,18 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: overlook
+              kubernetes.io/metadata.name: {{ include "overlook.namespace" . }}
       ports:
         - protocol: TCP
-          port: 8080
+          port: {{ .Values.service.port }}
     - ports:
         - protocol: TCP
-          port: 8080
+          port: {{ .Values.service.port }}
   egress:
     - to:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: monitoring
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.monitoringNamespace }}
       ports:
         - protocol: TCP
           port: 9090
@@ -39,14 +38,14 @@ spec:
     - to:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: status
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.statusNamespace }}
       ports:
         - protocol: TCP
           port: 8080
     - to:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: kube-system
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.dnsNamespace }}
       ports:
         - protocol: UDP
           port: 53

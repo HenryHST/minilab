@@ -1,0 +1,74 @@
+# Chart defaults. Site overrides: ../values.yaml
+#   helm template overlook ./chart -f values.yaml -n overlook
+
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  repository: ghcr.io/bnlqn/overlook
+  tag: 0.8.1
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+# Proxmox workers, not the Pis. Same pin as Gatus/Kromgo.
+nodeSelector:
+  worker: "true"
+
+timezone: Europe/Berlin
+
+service:
+  name: overlook
+  port: 8080
+
+configMap:
+  name: overlook-config
+
+probes:
+  readiness:
+    path: /
+    initialDelaySeconds: 3
+    periodSeconds: 10
+  liveness:
+    path: /
+    initialDelaySeconds: 10
+    periodSeconds: 30
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 64Mi
+  limits:
+    memory: 128Mi
+
+securityContext:
+  allowPrivilegeEscalation: false
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  readOnlyRootFilesystem: true
+  seccompProfile:
+    type: RuntimeDefault
+  capabilities:
+    drop:
+      - ALL
+
+certificate:
+  name: overlook-stadthagen-dev
+  secretName: overlook-tls
+  issuerName: letsencrypt-prod
+  issuerKind: ClusterIssuer
+  dnsName: overlook.stadthagen.dev
+
+route:
+  name: overlook
+  referenceGrantName: gateway-tls-overlook-tls
+  gatewayName: nxk3
+  gatewayNamespace: gateway-system
+  sectionName: https-overlook
+  hostname: overlook.stadthagen.dev
+
+networkPolicy:
+  monitoringNamespace: monitoring
+  statusNamespace: status
+  dnsNamespace: kube-system

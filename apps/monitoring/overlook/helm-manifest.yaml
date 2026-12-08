@@ -1,0 +1,371 @@
+---
+# Source: overlook/templates/networkpolicy.yaml
+# Ingress from the Cilium Gateway (Envoy is reserved:ingress, not a pod).
+# Egress to Prometheus :9090 and Alertmanager :9093, Gatus pod port :8080, and CoreDNS.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: overlook
+  namespace: overlook
+  labels:
+    helm.sh/chart: overlook-0.1.0
+    app.kubernetes.io/name: overlook
+    app.kubernetes.io/instance: overlook
+    app.kubernetes.io/part-of: overlook
+    app.kubernetes.io/version: "0.8.1"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  podSelector:
+    matchLabels:
+      app: overlook
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: overlook
+      ports:
+        - protocol: TCP
+          port: 8080
+    - ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: 9090
+        - protocol: TCP
+          port: 9093
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: status
+      ports:
+        - protocol: TCP
+          port: 8080
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+---
+# Source: overlook/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: overlook-config
+  namespace: overlook
+  labels:
+    helm.sh/chart: overlook-0.1.0
+    app.kubernetes.io/name: overlook
+    app.kubernetes.io/instance: overlook
+    app.kubernetes.io/part-of: overlook
+    app.kubernetes.io/version: "0.8.1"
+    app.kubernetes.io/managed-by: Helm
+data:
+  # No secrets. A set ${VAR} without a Secret stops Overlook at start.
+  overlook.yaml: |
+    apps:
+    - color: '#4F6BED'
+      description: Dokumente / OCR
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/paperless-ngx.svg
+      name: Paperless
+      url: https://paperless.stadthagen.dev
+    - color: '#028C3E'
+      description: Bedienungshandbuch
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/bookstack.svg
+      name: BookStack
+      url: https://book.stadthagen.dev
+    - color: '#F59E0B'
+      description: Hörbücher / Podcasts
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/audiobookshelf.svg
+      name: Audiobookshelf
+      url: https://audiobookshelf.stadthagen.dev
+    - color: '#AA5CC3'
+      description: Media streaming
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg
+      name: Silo
+      url: https://silo.stadthagen.dev
+    - color: '#175DDC'
+      description: Password Manager
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/vaultwarden.svg
+      name: Vaultwarden
+      url: https://vw-ext.stadthagen.dev
+    - color: '#3050FF'
+      description: Suchmaschine (LAN)
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/searxng.svg
+      name: SearXNG
+      url: https://searxng.stadthagen.dev
+    mcp: true
+    sources:
+      prometheus:
+      - alertmanager: http://kube-prometheus-stack-alertmanager.monitoring.svc.cluster.local:9093
+        areas:
+          authentik.availability: apps
+          baseline.cilium: network
+          baseline.platform: servers
+          baseline.prometheus: servers
+          baseline.proxmox: servers
+          baseline.workload: apps
+          cnpg.availability: storage
+          cnpg.backup: storage
+          cnpg.wal: storage
+          gateway.edge: network
+          gatus: apps
+          longhorn.share: storage
+          nxk3.kube-vip: servers
+          nxk3.node.stability: servers
+          wud: apps
+        link: https://prometheus.stadthagen.dev
+        url: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
+    tools:
+    - color: '#EF7B4D'
+      description: GitOps
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/argo-cd.svg
+      name: Argo CD
+      url: https://argocd.stadthagen.dev
+    - color: '#F46800'
+      description: Dashboards und Alerting
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grafana.svg
+      name: Grafana
+      url: https://grafana.stadthagen.dev
+    - color: '#E6522C'
+      description: Metrics und Scrape-Targets
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prometheus.svg
+      name: Prometheus
+      url: https://prometheus.stadthagen.dev
+    - color: '#E6522C'
+      description: Alert-Routing und Silences
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/alertmanager.svg
+      name: Alertmanager
+      url: https://alert-manager.stadthagen.dev
+    - color: '#326CE5'
+      description: Kubernetes-UI
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/headlamp.png
+      name: Headlamp
+      url: https://headlamp.stadthagen.dev
+    - color: '#F8C21A'
+      description: Cilium-Flows
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/cilium.svg
+      name: Hubble
+      url: https://hubble.stadthagen.dev
+    - color: '#0075A8'
+      description: Verteilter Speicher
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/longhorn.svg
+      name: Longhorn
+      url: https://longhorn.stadthagen.dev
+    - color: '#F46800'
+      description: Log-Aggregation
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/loki.svg
+      name: Loki
+      url: https://loki.stadthagen.dev
+    - color: '#E6522C'
+      description: Metric-Badges (LAN)
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prometheus.svg
+      name: Kromgo
+      url: https://kromgo.stadthagen.dev
+    - color: '#3CAD4B'
+      description: Checks und Alerts
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/gatus.png
+      name: Gatus
+      url: https://status.stadthagen.dev
+    - color: '#E57000'
+      description: pve01–pve03
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/proxmox.svg
+      name: Proxmox
+      url: https://pve01.stadthagen.dev:8006
+    - color: '#FD4B2D'
+      description: Identity Provider
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/authentik.svg
+      name: Authentik
+      url: https://idp.stadthagen.dev
+    - color: '#D63C3D'
+      description: Git und OCI-Registry
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/forgejo.svg
+      name: Forgejo
+      url: https://git.stadthagen.dev
+
+---
+# Source: overlook/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: overlook
+  namespace: overlook
+  labels:
+    helm.sh/chart: overlook-0.1.0
+    app.kubernetes.io/name: overlook
+    app.kubernetes.io/instance: overlook
+    app.kubernetes.io/part-of: overlook
+    app.kubernetes.io/version: "0.8.1"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  selector:
+    app: overlook
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+
+---
+# Source: overlook/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: overlook
+  namespace: overlook
+  labels:
+    helm.sh/chart: overlook-0.1.0
+    app.kubernetes.io/name: overlook
+    app.kubernetes.io/instance: overlook
+    app.kubernetes.io/part-of: overlook
+    app.kubernetes.io/version: "0.8.1"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: overlook
+  template:
+    metadata:
+      labels:
+        app: overlook
+        helm.sh/chart: overlook-0.1.0
+        app.kubernetes.io/name: overlook
+        app.kubernetes.io/instance: overlook
+        app.kubernetes.io/part-of: overlook
+        app.kubernetes.io/version: "0.8.1"
+        app.kubernetes.io/managed-by: Helm
+    spec:
+      # Same pin as Gatus/Kromgo — Proxmox workers, not the Pis.
+      nodeSelector:
+        worker: "true"
+      containers:
+        - name: overlook
+          image: "ghcr.io/bnlqn/overlook:0.8.1"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: TZ
+              value: "Europe/Berlin"
+          volumeMounts:
+            - name: config
+              mountPath: /etc/overlook/overlook.yaml
+              subPath: overlook.yaml
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 25m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 65532
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile:
+              type: RuntimeDefault
+      volumes:
+        - name: config
+          configMap:
+            name: overlook-config
+
+---
+# Source: overlook/templates/certificate.yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: overlook-stadthagen-dev
+  namespace: overlook
+  labels:
+    helm.sh/chart: overlook-0.1.0
+    app.kubernetes.io/name: overlook
+    app.kubernetes.io/instance: overlook
+    app.kubernetes.io/part-of: overlook
+    app.kubernetes.io/version: "0.8.1"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  secretName: overlook-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - overlook.stadthagen.dev
+
+---
+# Source: overlook/templates/httproute.yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: overlook
+  namespace: overlook
+  labels:
+    helm.sh/chart: overlook-0.1.0
+    app.kubernetes.io/name: overlook
+    app.kubernetes.io/instance: overlook
+    app.kubernetes.io/part-of: overlook
+    app.kubernetes.io/version: "0.8.1"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  parentRefs:
+    - name: nxk3
+      namespace: gateway-system
+      sectionName: https-overlook
+  hostnames:
+    - overlook.stadthagen.dev
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: overlook
+          port: 8080
+
+---
+# Source: overlook/templates/httproute.yaml
+# Cilium Gateway API. Listener https-overlook lives on gateway-system/nxk3.
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: gateway-tls-overlook-tls
+  namespace: overlook
+spec:
+  from:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      namespace: gateway-system
+  to:
+    - group: ""
+      kind: Secret
+      name: overlook-tls

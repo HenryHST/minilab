@@ -1,0 +1,131 @@
+# Site values for nXk3.
+#   helm lint ./chart -f values.yaml
+#   helm template overlook ./chart -f values.yaml -n overlook > helm-manifest.yaml
+
+image:
+  repository: ghcr.io/bnlqn/overlook
+  tag: 0.8.1
+  pullPolicy: IfNotPresent
+
+# Page config. No ${VAR}: a set variable without a Secret stops Overlook at start.
+# Gatus is not a source while its pod has no ready endpoints.
+config:
+  mcp: true
+  sources:
+    prometheus:
+      - url: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
+        alertmanager: http://kube-prometheus-stack-alertmanager.monitoring.svc.cluster.local:9093
+        link: https://prometheus.stadthagen.dev
+        areas:
+          baseline.proxmox: servers
+          nxk3.node.stability: servers
+          nxk3.kube-vip: servers
+          baseline.platform: servers
+          baseline.prometheus: servers
+          baseline.cilium: network
+          gateway.edge: network
+          longhorn.share: storage
+          cnpg.availability: storage
+          cnpg.backup: storage
+          cnpg.wal: storage
+          baseline.workload: apps
+          authentik.availability: apps
+          gatus: apps
+          wud: apps
+  apps:
+    - name: Paperless
+      url: https://paperless.stadthagen.dev
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/paperless-ngx.svg
+      description: Dokumente / OCR
+      color: "#4F6BED"
+    - name: BookStack
+      url: https://book.stadthagen.dev
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/bookstack.svg
+      description: Bedienungshandbuch
+      color: "#028C3E"
+    - name: Audiobookshelf
+      url: https://audiobookshelf.stadthagen.dev
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/audiobookshelf.svg
+      description: Hörbücher / Podcasts
+      color: "#F59E0B"
+    - name: Silo
+      url: https://silo.stadthagen.dev
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg
+      description: Media streaming
+      color: "#AA5CC3"
+    - name: Vaultwarden
+      url: https://vw-ext.stadthagen.dev
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/vaultwarden.svg
+      description: Password Manager
+      color: "#175DDC"
+    - name: SearXNG
+      url: https://searxng.stadthagen.dev
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/searxng.svg
+      description: Suchmaschine (LAN)
+      color: "#3050FF"
+  tools:
+    - name: Argo CD
+      url: https://argocd.stadthagen.dev
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/argo-cd.svg
+      description: GitOps
+      color: "#EF7B4D"
+    - name: Grafana
+      url: https://grafana.stadthagen.dev
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grafana.svg
+      description: Dashboards und Alerting
+      color: "#F46800"
+    - name: Prometheus
+      url: https://prometheus.stadthagen.dev
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prometheus.svg
+      description: Metrics und Scrape-Targets
+      color: "#E6522C"
+    - name: Alertmanager
+      url: https://alert-manager.stadthagen.dev
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/alertmanager.svg
+      description: Alert-Routing und Silences
+      color: "#E6522C"
+    - name: Headlamp
+      url: https://headlamp.stadthagen.dev
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/headlamp.png
+      description: Kubernetes-UI
+      color: "#326CE5"
+    - name: Hubble
+      url: https://hubble.stadthagen.dev
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/cilium.svg
+      description: Cilium-Flows
+      color: "#F8C21A"
+    - name: Longhorn
+      url: https://longhorn.stadthagen.dev
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/longhorn.svg
+      description: Verteilter Speicher
+      color: "#0075A8"
+    - name: Loki
+      url: https://loki.stadthagen.dev
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/loki.svg
+      description: Log-Aggregation
+      color: "#F46800"
+    - name: Kromgo
+      url: https://kromgo.stadthagen.dev
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prometheus.svg
+      description: Metric-Badges (LAN)
+      color: "#E6522C"
+    - name: Gatus
+      url: https://status.stadthagen.dev
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/gatus.png
+      description: Checks und Alerts
+      color: "#3CAD4B"
+    - name: Proxmox
+      url: https://pve01.stadthagen.dev:8006
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/proxmox.svg
+      description: pve01–pve03
+      color: "#E57000"
+    - name: Authentik
+      url: https://idp.stadthagen.dev
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/authentik.svg
+      description: Identity Provider
+      color: "#FD4B2D"
+    - name: Forgejo
+      url: https://git.stadthagen.dev
+      icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/forgejo.svg
+      description: Git und OCI-Registry
+      color: "#D63C3D"

@@ -1,0 +1,38 @@
+# Cilium Gateway API. Listener https-overlook lives on gateway-system/nxk3.
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: {{ .Values.route.referenceGrantName }}
+  namespace: {{ include "overlook.namespace" . }}
+spec:
+  from:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      namespace: {{ .Values.route.gatewayNamespace }}
+  to:
+    - group: ""
+      kind: Secret
+      name: {{ .Values.certificate.secretName }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ .Values.route.name }}
+  namespace: {{ include "overlook.namespace" . }}
+  labels:
+    {{- include "overlook.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: {{ .Values.route.gatewayName }}
+      namespace: {{ .Values.route.gatewayNamespace }}
+      sectionName: {{ .Values.route.sectionName }}
+  hostnames:
+    - {{ .Values.route.hostname }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ .Values.service.name }}
+          port: {{ .Values.service.port }}

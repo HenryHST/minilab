@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.service.name }}
+  namespace: {{ include "overlook.namespace" . }}
+  labels:
+    {{- include "overlook.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "overlook.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: http

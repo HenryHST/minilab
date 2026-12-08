@@ -1,7 +1,7 @@
 ---
 title: Deploy und Verify
-book_version: "1.4.0"
-updated: "2026-10-26"
+book_version: "1.5.0"
+updated: "2026-12-04"
 ---
 
 # Deploy und Verify
@@ -22,7 +22,7 @@ kubectl -n authentik get deploy,pods,ingressroute,cronjob,pvc
 
 ## Checks
 
-1. Deployments von Server und Worker sind Ready.
+1. Deployments von Server und Worker sind Ready. Image `ghcr.io/goauthentik/server:2026.11.0-distroless`. Outposts `ghcr.io/goauthentik/proxy:2026.11.0` bzw. `ldap:2026.11.0`, ohne `-distroless`. `/-/health/ready/` ist 200. Server-Logs enthalten `Loaded MMDB database` für beide DB-IP-Dateien.
 2. `https://idp.stadthagen.dev` zeigt die Login-Seite mit Titel **Willkommen Stadthagen Home**.
 3. Valkey (Redis-Protokoll): Secret `AUTHENTIK_REDIS__HOST` zeigt auf `authentik-redis.authentik.svc.cluster.local`; STS `authentik-redis` Image `valkey/valkey:9.1.2-alpine`; beide Pods Ready. Smoke:
 

@@ -1,11 +1,14 @@
 ---
 title: Quellen
-book_version: "1.4.0"
+book_version: "1.5.0"
+updated: "2026-12-04"
 ---
 
 # Quellen
 
-- App-README: [`apps/ops/authentik/README.md`](../../../../apps/ops/authentik/README.md) (Valkey STS)
+- App-README: [`apps/ops/authentik/README.md`](../../../../apps/ops/authentik/README.md) (Valkey STS, Chart 2026.11.0)
+- Upgrade 2026.8.7 → 2026.11.0: Infra_LAB Buch Authentik Runtime → `09-upgrade-2026.11.md`
+- [Release 2026.11](https://docs.goauthentik.io/releases/2026.11/) · [GeoIP / DB-IP](https://docs.goauthentik.io/sys-mgmt/ops/geoip/)
 - Incident Redis→Valkey: [10-incident-2026-10-26-redis-valkey](10-incident-2026-10-26-redis-valkey.md) · Archify `docs/diagrams/archify/redis-valkey-cutover-*`
 - Paperless (Shared-Broker-Incident): minilab Buch Paperless → Incident 2026-10-26
 - Blueprints: [`apps/ops/authentik/BLUEPRINTS.md`](../../../../apps/ops/authentik/BLUEPRINTS.md)

@@ -1,6 +1,7 @@
 ---
 title: Übersicht
-book_version: "1.4.0"
+book_version: "1.5.0"
+updated: "2026-12-04"
 ---
 
 # Übersicht
@@ -28,7 +29,10 @@ flowchart LR
 | Argo App | `authentik` (ApplicationSet `ops`, Wave 2) |
 | Namespace | `authentik` |
 | Host | `idp.stadthagen.dev` |
-| Chart | authentik `2026.8.3`, gerendert nach `helm-manifest.yaml` |
+| Chart | authentik **2026.11.0**, gerendert nach `helm-manifest.yaml` |
+| Server / Worker | `ghcr.io/goauthentik/server:2026.11.0-distroless` |
+| Outposts | `proxy` und `ldap` auf **2026.11.0**, ohne `-distroless` |
+| GeoIP | DB-IP Lite im Image. MaxMind-Sidecar aus |
 | Valkey | STS `authentik-redis` (`valkey/valkey:9.1.2-alpine`, Redis-Protokoll) |
 | Brand | Stadthagen Home |
 | Konfiguration | OpenTofu in Infra_LAB `terraform/authentik` |

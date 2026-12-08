@@ -1,5 +1,12 @@
 # Changelog — Buch Authentik
 
+## [1.5.0] - 2026-12-04
+
+### Changed
+
+- Chart-Pin **2026.11.0**. Server und Worker distroless, Outposts ohne Suffix, DB-IP Lite im Image, MaxMind-Sidecar aus
+- Deploy-Check nennt das Image und die Health-Route. Kein Shell-Exec in den Server
+
 ## [1.4.0] - 2026-10-26
 
 ### Added

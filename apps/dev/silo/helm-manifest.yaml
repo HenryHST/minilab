@@ -348,7 +348,7 @@ spec:
                 - talos-w04
       containers:
         - name: silo
-          image: "ghcr.io/silo-server/silo-server:build-3277"
+          image: "ghcr.io/silo-server/silo-server:build-3353"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

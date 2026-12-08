@@ -88,6 +88,7 @@ controllers:
           - --hide-scrollbars
           - --disable-gpu
           - --disable-dev-shm-usage
+          - --no-sandbox
         probes:
           liveness:
             enabled: true

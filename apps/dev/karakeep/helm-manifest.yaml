@@ -183,6 +183,7 @@ spec:
           - --hide-scrollbars
           - --disable-gpu
           - --disable-dev-shm-usage
+          - --no-sandbox
           image: zenika/alpine-chrome:124
           imagePullPolicy: IfNotPresent
           livenessProbe:

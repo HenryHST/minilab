@@ -101,7 +101,7 @@
     overlook: "0.8.1",
     alertmanager: "v0.34.2",
     loki: "3.7.8",
-    argocd: "v3.6.3",
+    argocd: "v3.6.4",
     headlamp: "v0.45.0",
     ittools: "2024.10.22",
   };

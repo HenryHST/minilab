@@ -38,7 +38,7 @@ spec:
     spec:
       containers:
         - name: nginx
-          image: mirror.gcr.io/library/nginx:1.27-alpine
+          image: mirror.gcr.io/library/nginx:1.30.8-alpine3.24
           ports:
             - containerPort: 8080
               name: http

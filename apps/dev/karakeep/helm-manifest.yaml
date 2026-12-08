@@ -392,7 +392,7 @@ spec:
               name: karakeep
           - secretRef:
               name: karakeep-meilesearch
-          image: ghcr.io/karakeep-app/karakeep:0.33.2
+          image: ghcr.io/karakeep-app/karakeep:0.36.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             httpGet:

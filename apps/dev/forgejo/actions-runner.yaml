@@ -30,7 +30,7 @@ spec:
         minilab.hst/forgejo-runner: "true"
       initContainers:
         - name: ensure-token
-          image: curlimages/curl:8.12.1
+          image: curlimages/curl:8.23.0
           imagePullPolicy: IfNotPresent
           env:
             - name: RUNNER_SECRET

@@ -91,7 +91,7 @@
     hubble: "1.20.4",
     bookstack: "v26.09.2",
     paperless: "3.5.1",
-    grafana: "13.2.3",
+    grafana: "13.2.8",
     gatus: "v5.38.0",
     omnitools: "0.7.0",
     drawio: "32.6.10",

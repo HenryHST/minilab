@@ -139,27 +139,20 @@ spec:
       automountServiceAccountToken: false
       nodeSelector:
         worker: "true"
+      # Official nginx master starts as root and drops workers to the nginx user.
+      # nginxinc/nginx-unprivileged:1.31.7-alpine3.24 still has CVE-2026-111497 (brotli 1.2.0-r1).
+      # Trivy 2026-12-08: nginx:1.30.8-alpine3.24 has no fixable critical CVEs.
       securityContext:
-        runAsNonRoot: true
-        runAsUser: 101
-        runAsGroup: 101
-        fsGroup: 101
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: nginx
-          image: nginxinc/nginx-unprivileged:1.27-alpine
+          image: mirror.gcr.io/library/nginx:1.30.8-alpine3.24
           ports:
             - name: http
               containerPort: 8080
           securityContext:
             allowPrivilegeEscalation: false
-            runAsNonRoot: true
-            runAsUser: 101
-            runAsGroup: 101
-            capabilities:
-              drop:
-                - ALL
             seccompProfile:
               type: RuntimeDefault
           resources:

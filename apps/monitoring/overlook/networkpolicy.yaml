@@ -1,5 +1,5 @@
 # Ingress from the Cilium Gateway (Envoy is reserved:ingress, not a pod).
-# Egress to Gatus (pod port 8080 in namespace status) and CoreDNS.
+# Egress to Prometheus :9090 and Alertmanager :9093, Gatus pod port :8080, and CoreDNS.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -27,6 +27,15 @@ spec:
         - protocol: TCP
           port: 8080
   egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: 9090
+        - protocol: TCP
+          port: 9093
     - to:
         - namespaceSelector:
             matchLabels:

@@ -11,12 +11,12 @@ Homelab overview on `https://overlook.stadthagen.dev` (Argo app `overlook`, sync
 - TLS: cert-manager → Secret `overlook-tls`, Gateway listener `https-overlook`
 - DNS: A `overlook` → Gateway VIP `192.168.0.215` (same path as `silo`; not Pangolin)
 
-The first config reads Gatus in-cluster (`gatus.status:80`) and links to `https://status.stadthagen.dev`. Gatus OIDC may answer 401 on that API; a read credential is a later Secret, not this app. Further sources stay out until they have one.
+The config reads Prometheus and Alertmanager in-cluster and links to `https://prometheus.stadthagen.dev`. Gatus is not a source while its pod has no ready endpoints. Further sources stay out until they have a Secret.
 
 ## NetworkPolicy
 
 - Ingress: Gateway on :8080
-- Egress: namespace `status` :8080 (Gatus pod port) and kube-system DNS
+- Egress: namespace `monitoring` :9090 and :9093, namespace `status` :8080 (Gatus pod port, unused until that source returns), and kube-system DNS
 
 ## Verify
 

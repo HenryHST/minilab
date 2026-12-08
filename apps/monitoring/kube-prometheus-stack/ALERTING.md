@@ -89,7 +89,7 @@ Infra_LAB [K3s Kap. 24](https://github.com/HenryHST/Infra_LAB/blob/main/docs/boo
 - CertificateExpiringSoon (warning)
 - KubeHpaMaxedOut (warning; Chart-Default disabled, custom behalten)
 
-### `baseline.proxmox` (pve-exporter Jobs `pexpve01`–`03`)
+### `baseline.proxmox` (pve-exporter Jobs `pexpve01` und `pexpve03`)
 
 - PVEExporterDown, PVENodeDown, PVEClusterNotQuorate (critical)
 - PVEHighCPUUsage / PVEHighMemoryUsage (Nodes, warning)

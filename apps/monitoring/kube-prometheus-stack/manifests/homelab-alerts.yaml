@@ -150,12 +150,13 @@ spec:
             description: |
               HPA `{{ $labels.namespace }}/{{ $labels.horizontalpodautoscaler }}` has been at max replicas for over 15 minutes.
 
-    # Proxmox via prometheus-pve-exporter (jobs pexpve01–03).
+    # Proxmox via prometheus-pve-exporter (jobs pexpve01 and pexpve03).
+    # pexpve02 is gone: pve02 no longer hosts k3s/Talos nodes.
     # Intentionally omit "all guests down" / "not backed up" — too noisy for lab VMs left stopped.
     - name: baseline.proxmox
       rules:
         - alert: PVEExporterDown
-          expr: up{job=~"pexpve0[123]"} == 0
+          expr: up{job=~"pexpve0[13]"} == 0
           for: 5m
           labels:
             severity: critical

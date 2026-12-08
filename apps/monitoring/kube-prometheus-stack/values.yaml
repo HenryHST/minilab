@@ -48,11 +48,6 @@ prometheus:
         static_configs:
           - targets:
               - pexpve01.stadthagen.dev:9221
-      - job_name: pexpve02
-        scrape_interval: 15s
-        static_configs:
-          - targets:
-              - pexpve02.stadthagen.dev:9221
       - job_name: pexpve03
         scrape_interval: 15s
         static_configs:

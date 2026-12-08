@@ -139,24 +139,9 @@ spec:
               k3s-agent). Not a Longhorn disk node. Runbook: node-stability.md;
               identity fix: fix-pi-node-identity.yaml. pi7cl down also blocks RustFS backups.
 
-        # Phase 2 — control-plane quorum (embedded etcd needs ≥2 Ready CPs under load)
-        - alert: NXk3ControlPlaneQuorumRisk
-          expr: |
-            count(
-              (kube_node_status_condition{condition="Ready",status="true"} == 1)
-                * on(node) group_left()
-              (kube_node_role{role="control-plane"} == 1)
-            ) < 2
-          for: 5m
-          labels:
-            severity: critical
-            source: prometheus
-          annotations:
-            summary: "Fewer than 2 Ready control-plane nodes"
-            description: >-
-              Only {{ $value }} control-plane node(s) Ready. etcd HA needs majority.
-              Check: kubectl get nodes -l node-role.kubernetes.io/control-plane;
-              ansible docs/node-stability.md / etcd-disaster-recovery.
+        # k3s cluster: NXk3ControlPlaneQuorumRisk deactivated (group nxk3.node.stability).
+        # Fires on the Talos cluster. Talos quorum alert is NXk3ControlPlaneNodesNotReady
+        # (Infra_LAB ansible/playbooks/talos/manifests/monitoring/nxk3-talos-vip-rules.yaml).
 
         - alert: NXk3EtcdOffsiteTimerInactive
           expr: |
@@ -237,24 +222,6 @@ spec:
               holder (lease plndr-cp-lock). Correlate with NXk3ControlPlaneQuorumRisk (etcd).
               Bypass: kubectl --server=https://<cp-ip>:6443 --insecure-skip-tls-verify=true
               get --raw=/readyz. Runbook: node-stability.md · BookStack Kap. 31/32.
-        - alert: NXk3ControlPlaneQuorumRisk
-          expr: |
-            count(
-              (kube_node_status_condition{condition="Ready",status="true"} == 1)
-                * on(node) group_left()
-              (kube_node_role{role="control-plane"} == 1)
-            ) < 2
-          for: 5m
-          labels:
-            severity: critical
-            source: prometheus
-          annotations:
-            summary: "Fewer than 2 Ready control-plane nodes"
-            description: >-
-              Only {{ $value }} control-plane node(s) Ready. etcd HA needs majority.
-              Symptom often includes API-VIP 192.168.0.40 timeouts (kube-vip cannot renew
-              lease plndr-cp-lock while apiserver is not ready). Bypass:
-              kubectl --server=https://<cp-ip>:6443 --insecure-skip-tls-verify=true get --raw=/readyz
-              Check: kubectl get nodes -l node-role.kubernetes.io/control-plane;
-              ansible docs/node-stability.md / etcd-disaster-recovery;
-              BookStack k3s Kap. 31/32.
+        # k3s cluster: NXk3ControlPlaneQuorumRisk deactivated (group nxk3.kube-vip).
+        # Fires on the Talos cluster. Talos quorum alert is NXk3ControlPlaneNodesNotReady
+        # (Infra_LAB ansible/playbooks/talos/manifests/monitoring/nxk3-talos-vip-rules.yaml).

@@ -137,6 +137,17 @@ Buch **Silo** — Reihenfolge aus `books/silo/` (**v1.0.0**):
 
 Manifeste: `apps/dev/silo/`. Argo ApplicationSet `dev`. IdP-Kurzform: Infra_LAB Authentik Runtime Kap. Integrate Silo.
 
+## 4g. Overlook
+
+Buch **Overlook** — Reihenfolge aus `books/overlook/` (**v1.0.0**):
+
+1. Übersicht
+2. Deploy & Verify
+3. Config
+4. Quellen
+
+Manifeste: `apps/monitoring/overlook/`. Argo Application `overlook` (ApplicationSet `monitoring`, Wave 3). LAN `https://overlook.stadthagen.dev`, kein SSO, kein Pangolin.
+
 ## 5. Automatischer Import (empfohlen)
 
 Cluster-CronJob / PostSync in [`apps/dev/bookstack/`](../../apps/dev/bookstack/) synct Git-Sources (Infra_LAB + minilab) per REST Upsert + SemVer-Gate. Script: [`scripts/bookstack-import/import_books.py`](../../scripts/bookstack-import/import_books.py). Pro Ordner: `meta.yaml` (`book`, `shelf`, optional `mode: files_as_books`).

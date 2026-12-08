@@ -1,12 +1,12 @@
 ---
 title: Apps & Hosts
-book_version: "1.6.0"
-updated: "2026-11-30"
+book_version: "1.6.1"
+updated: "2026-12-08"
 ---
 
 # Apps & Hosts
 
-> **Buch** v1.6.0 · Stand: 2026-11-30
+> **Buch** v1.6.1 · Stand: 2026-12-08
 
 Kurzübersicht der User-Apps (Details und Sync Waves: Root-README im Git-Repo).
 
@@ -28,7 +28,7 @@ Kurzübersicht der User-Apps (Details und Sync Waves: Root-README im Git-Repo).
 | Stirling PDF | (Ingress laut App) | Worker-Pin; Memory/Metaspace erhöht |
 | SearXNG | searxng.stadthagen.dev | Metasuche, LAN Traefik LB; kein SSO |
 | Kromgo | kromgo.stadthagen.dev | Prometheus-Badges (LAN); kein SSO |
-| Overlook | overlook.stadthagen.dev | Lab-Übersicht (LAN); kein SSO; liest Gatus |
+| Overlook | overlook.stadthagen.dev | Lab-Übersicht (LAN); kein SSO; Prometheus-Bereiche und Tool-Links → [Overlook](../overlook/01-uebersicht.md) |
 | ByteStash | bytestash.stadthagen.dev | Snippets, Authentik OIDC; LAN |
 | Karakeep | karakeep.stadthagen.dev (+ karakeep-ext) | Bookmarks, Authentik OIDC; Pangolin Ext |
 | Paperless | paperless.stadthagen.dev (+ paperless-ext disabled) | Dokumente OCR, Authentik OIDC; HPScan consume |

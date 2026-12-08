@@ -2,6 +2,12 @@
 
 - 2026-11-28: UniFi NFS `192.168.0.25` Cluster-weit → **NFSv4.1** (relative `/infra01/...`-Pfade)
 
+## [1.6.1] - 2026-12-08
+
+### Changed
+
+- Apps & Hosts: Overlook liest Prometheus-Bereiche und Tool-Links (kein Gatus); Link auf Buch **Overlook**
+
 ## [1.6.0] - 2026-11-30
 
 ### Changed

@@ -2,6 +2,8 @@
 
 Homelab overview on `https://overlook.stadthagen.dev` (Argo app `overlook`, sync wave 3). LAN only.
 
+BookStack: [`docs/bookstack/books/overlook/`](../../../docs/bookstack/books/overlook/).
+
 ## Deploy
 
 - Image pin: `ghcr.io/bnlqn/overlook:0.8.1` (scratch, uid 65532, read-only root)

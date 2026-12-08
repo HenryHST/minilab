@@ -22,9 +22,9 @@ controllers:
           tag: "0.36.0"
           pullPolicy: IfNotPresent
         env:
-          # Host-aware OAuth (LAN + karakeep-ext): do not pin NEXTAUTH_URL
-          NEXTAUTH_URL: null
-          AUTH_TRUST_HOST: "true"
+          # 0.36 builds the OAuth redirect_uri from NEXTAUTH_URL. Unset falls back to http://localhost:3000.
+          NEXTAUTH_URL: "https://karakeep.stadthagen.dev"
+          AUTH_TRUSTED_ORIGINS: "https://karakeep.stadthagen.dev,https://karakeep-ext.stadthagen.dev"
           DATA_DIR: /data
           MEILI_ADDR: "http://karakeep-meilisearch:7700"
           BROWSER_WEB_URL: "http://karakeep-chrome:9222"

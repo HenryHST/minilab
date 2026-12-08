@@ -365,8 +365,10 @@ spec:
         worker: "true"
       containers: 
         - env:
-          - name: AUTH_TRUST_HOST
-            value: "true"
+          - name: AUTH_TRUSTED_ORIGINS
+            value: https://karakeep.stadthagen.dev,https://karakeep-ext.stadthagen.dev
+          - name: NEXTAUTH_URL
+            value: https://karakeep.stadthagen.dev
           - name: BROWSER_WEB_URL
             value: http://karakeep-chrome:9222
           - name: DATA_DIR

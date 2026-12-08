@@ -46,7 +46,9 @@ spec:
               chown -R paperless:paperless /usr/src/paperless/data/scratch || true
               cd /usr/src/paperless/src
               export HOME=/usr/src/paperless
-              exec s6-setuidgid paperless /usr/local/bin/celery \
+              # Image USER is paperless. s6-setuidgid needs root and dies with
+              # "unable to set supplementary group list: Operation not permitted".
+              exec /usr/local/bin/celery \
                 --app paperless worker --loglevel INFO --without-mingle --without-gossip
           env:
             - name: PAPERLESS_DBENGINE

@@ -66,7 +66,7 @@ data:
         disabled: false
       - name: imdb
         disabled: false
-      -name: wikipedia
+      - name: wikipedia
         disabled: false
       - name: wikidata
         disabled: false

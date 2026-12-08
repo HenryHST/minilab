@@ -40,15 +40,23 @@ spec:
 
         - alert: AuthentikPostgresInstancesMissing
           expr: |
-            count(cnpg_collector_up{namespace="authentik"} == 1) < 2
+            (
+              count(cnpg_collector_up{namespace="authentik"} == 1)
+              or on() vector(0)
+            )
+            <
+            (
+              max(kube_statefulset_replicas{namespace="authentik", statefulset="authentik-pg"})
+              or on() vector(1)
+            )
           for: 10m
           labels:
             severity: warning
             source: prometheus
           annotations:
-            summary: 'Authentik CNPG cluster has fewer than 2 healthy instances'
+            summary: 'Authentik CNPG has fewer ready instances than the StatefulSet asks for'
             description: |
-              Cluster `authentik/authentik-pg` expects primary + replica.
+              Cluster `authentik/authentik-pg` is short of the replicas in its spec.
               Check: kubectl -n authentik get cluster authentik-pg; kubectl -n authentik get pods -l cnpg.io/cluster=authentik-pg
 
         - alert: AuthentikRedisPrimaryDown

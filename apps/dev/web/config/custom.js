@@ -98,6 +98,7 @@
     longhorn: "v1.13.0",
     prometheus: "v3.16.0",
     kromgo: "0.16.4",
+    overlook: "0.8.1",
     alertmanager: "v0.34.2",
     loki: "3.7.8",
     argocd: "v3.6.3",

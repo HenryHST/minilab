@@ -265,6 +265,19 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    - name: https-overlook
+      protocol: HTTPS
+      port: 443
+      hostname: "overlook.stadthagen.dev"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: overlook-tls
+            namespace: overlook
+      allowedRoutes:
+        namespaces:
+          from: All
     - name: https-paperless
       protocol: HTTPS
       port: 443

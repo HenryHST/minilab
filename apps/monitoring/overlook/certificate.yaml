@@ -1,0 +1,15 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: overlook-stadthagen-dev
+  namespace: overlook
+  labels:
+    app.kubernetes.io/name: overlook
+    app.kubernetes.io/part-of: overlook
+spec:
+  secretName: overlook-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - overlook.stadthagen.dev

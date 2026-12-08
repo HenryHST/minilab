@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: overlook-config
+  namespace: overlook
+  labels:
+    app.kubernetes.io/name: overlook
+    app.kubernetes.io/part-of: overlook
+data:
+  # No secrets. Further sources use ${VAR} and a Secret later.
+  overlook.yaml: |
+    sources:
+      gatus:
+        - url: http://gatus.status.svc.cluster.local:80
+          link: https://status.stadthagen.dev

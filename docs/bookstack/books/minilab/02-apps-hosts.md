@@ -28,6 +28,7 @@ Kurzübersicht der User-Apps (Details und Sync Waves: Root-README im Git-Repo).
 | Stirling PDF | (Ingress laut App) | Worker-Pin; Memory/Metaspace erhöht |
 | SearXNG | searxng.stadthagen.dev | Metasuche, LAN Traefik LB; kein SSO |
 | Kromgo | kromgo.stadthagen.dev | Prometheus-Badges (LAN); kein SSO |
+| Overlook | overlook.stadthagen.dev | Lab-Übersicht (LAN); kein SSO; liest Gatus |
 | ByteStash | bytestash.stadthagen.dev | Snippets, Authentik OIDC; LAN |
 | Karakeep | karakeep.stadthagen.dev (+ karakeep-ext) | Bookmarks, Authentik OIDC; Pangolin Ext |
 | Paperless | paperless.stadthagen.dev (+ paperless-ext disabled) | Dokumente OCR, Authentik OIDC; HPScan consume |

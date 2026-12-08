@@ -145,6 +145,11 @@
         href: https://loki.stadthagen.dev
         icon: si-grafana-#F46800
         description: log aggregation
+    - Overlook:
+        id: overlook
+        href: https://overlook.stadthagen.dev
+        icon: mdi-view-dashboard
+        description: Lab-Übersicht (LAN)
     - Gatus:
         id: gatus
         href: https://status.stadthagen.dev

@@ -125,8 +125,9 @@ spec:
                 secretKeyRef:
                   name: paperless-smtp
                   key: password
+            # Relay rejects From addresses the auth user does not own (553 5.7.1).
             - name: PAPERLESS_EMAIL_FROM
-              value: paperless@stadthagen.dev
+              value: auto@henrystadthagen.de
             - name: PAPERLESS_EMAIL_USE_SSL
               value: "true"
             - name: PAPERLESS_EMAIL_USE_TLS

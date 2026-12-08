@@ -99,17 +99,17 @@ prometheus:
         scrape_interval: 15s
         static_configs:
           - targets:
-              - argo-cd-argocd-server-metrics.argocd.svc.cluster.local:8083
+              - argocd-server-metrics.argocd.svc.cluster.local:8083
       - job_name: argocd-repo-server
         scrape_interval: 15s
         static_configs:
           - targets:
-              - argo-cd-argocd-repo-server-metrics.argocd.svc.cluster.local:8084
+              - argocd-repo-server-metrics.argocd.svc.cluster.local:8084
       - job_name: argocd-application-controller
         scrape_interval: 15s
         static_configs:
           - targets:
-              - argo-cd-argocd-application-controller-metrics.argocd.svc.cluster.local:8082
+              - argocd-application-controller-metrics.argocd.svc.cluster.local:8082
 
 grafana:
   enabled: true

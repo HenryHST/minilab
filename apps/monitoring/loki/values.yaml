@@ -95,3 +95,7 @@ bloomCompactor:
   replicas: 0
 bloomGateway:
   replicas: 0
+
+# Chart default is 8192MB and a 9.6Gi request. No node has that much allocatable memory.
+chunksCache:
+  allocatedMemory: 4096

@@ -131,11 +131,11 @@ spec:
             or
             (
               time() - max by (namespace, pod) (
-                barman_cloud_cloudnative_pg_io_first_recoverability_point
+                barman_cloud_cloudnative_pg_io_last_available_backup_timestamp
               ) > 36 * 3600
               and
               max by (namespace, pod) (
-                barman_cloud_cloudnative_pg_io_first_recoverability_point
+                barman_cloud_cloudnative_pg_io_last_available_backup_timestamp
               ) > 0
             )
           for: 15m
@@ -145,9 +145,9 @@ spec:
           annotations:
             summary: 'Barman recovery window missing or older than 36h on {{ $labels.namespace }}/{{ $labels.pod }}'
             description: |
-              ObjectStore serverRecoveryWindow has no point, or the first
-              recoverability point is older than 36h. A restore would roll
-              back at least that far.
+              ObjectStore serverRecoveryWindow has no point, or the last
+              Barman backup is older than 36h. A long window start is healthy
+              and is not this alert.
               Check: kubectl -n {{ $labels.namespace }} get objectstore
 
     - name: cnpg.wal

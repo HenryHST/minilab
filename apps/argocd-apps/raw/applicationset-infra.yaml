@@ -41,6 +41,7 @@ spec:
             helmReleaseName: k8tz
             helmValuesFile: apps/infra/k8tz/values.yaml
           - app: nfd
+            path: apps/infra/nfd/manifests
             namespace: node-feature-discovery
             syncWave: "1"
             helmRepo: registry.k8s.io/nfd/charts
@@ -48,6 +49,7 @@ spec:
             helmVersion: "0.20.1"
             helmReleaseName: nfd
             helmValuesFile: apps/infra/nfd/values.yaml
+            extras: true
           - app: redis
             path: apps/infra/redis
             namespace: redis

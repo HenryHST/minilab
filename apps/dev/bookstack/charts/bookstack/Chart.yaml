@@ -1,5 +1,5 @@
 apiVersion: v2
-appVersion: version-v26.05.5
+appVersion: version-v26.12
 dependencies:
 - name: common
   repository: https://bjw-s.github.io/helm-charts

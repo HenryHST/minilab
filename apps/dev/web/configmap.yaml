@@ -521,7 +521,7 @@ data:
         audiobookshelf: "2.38.0",
         silo: "build-3277",
         hubble: "1.20.4",
-        bookstack: "v26.09.2",
+        bookstack: "v26.12",
         paperless: "3.5.1",
         grafana: "13.2.8",
         gatus: "v5.38.0",

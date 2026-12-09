@@ -14,7 +14,7 @@ Wiki / Wissensdatenbank:
 | Komponente | Details |
 |------------|---------|
 | Chart | [gabe565/bookstack](https://charts.gabe565.com/charts/bookstack/) (vendored) → committed `helm-manifest.yaml` |
-| Image | `lscr.io/linuxserver/bookstack:version-v26.05.5` |
+| Image | `lscr.io/linuxserver/bookstack:version-v26.12` |
 | DB | MariaDB 11.8 (`mariadb.yaml`, hostPath `/var/lib/bookstack-mariadb`; sticky `minilab.hst/bookstack-mariadb=true`) |
 | Auth | Authentik OIDC (`AUTH_METHOD=oidc`, `AUTH_AUTO_INITIATE=false`) |
 | Theme | `APP_THEME=custom` — Modules/Fonts via Argo PostSync Job |
@@ -29,7 +29,7 @@ Vor dem ersten Sync SecretSpecs / Ansible anlegen — Vorlage: [`secret.example.
 
 | Secret | Keys |
 |--------|------|
-| `bookstack-app` | `APP_KEY` (`docker run --rm --entrypoint /bin/bash lscr.io/linuxserver/bookstack:version-v26.05.5 appkey`) |
+| `bookstack-app` | `APP_KEY` (`docker run --rm --entrypoint /bin/bash lscr.io/linuxserver/bookstack:version-v26.12 appkey`) |
 | `bookstack-db` | `MARIADB_PASSWORD`, `MARIADB_ROOT_PASSWORD` |
 | `bookstack-oauth` | `client-secret` (Authentik Provider) |
 | `bookstack-smtp` | `password` — Ansible/SecretSpec `AUTHENTIK_EMAIL_PASSWORD` (gleicher SMTP wie Authentik; nicht aus Git) |

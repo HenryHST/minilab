@@ -10,6 +10,7 @@ import { paintScheduleClock, parseHm, scheduleClockShellHtml } from "./schedule-
 import { timezoneSelectHtml } from "./timezones.js";
 import { bindLiqSwitch, bindLiqToggles, liqRowHtml } from "./ui-liq.js";
 import { bindLbiFields, lbiFieldHtml } from "./ui-lbi.js";
+import { closeTrafficMap, openTrafficMap } from "./ui-traffic.js";
 
 const PREF = {
   locale: "podcraft.locale",
@@ -218,6 +219,7 @@ function logoutHref() {
 }
 
 function doLogout() {
+  closeTrafficMap();
   localStorage.removeItem(PREF.basic);
   state.basicAuth = "";
   state.me = null;
@@ -2475,6 +2477,9 @@ function pagePodinfo() {
             </label>
             <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center">
               <button type="button" class="btn" id="lab-echo-btn">${escapeHtml(t(state.locale, "podinfoEchoRun"))}</button>
+              <button type="button" class="btn" id="lab-traffic-btn" title="${escapeHtml(t(state.locale, "podinfoTrafficMap"))}">
+                ${escapeHtml(t(state.locale, "podinfoTrafficMap"))}
+              </button>
               ${
                 state.labEchoStatus != null
                   ? `<span class="hint" id="lab-echo-status">${escapeHtml(
@@ -2612,6 +2617,22 @@ function bindPodinfo(root) {
       state.labEchoRaw = String(err.message || err);
     }
     render();
+  });
+  root.querySelector("#lab-traffic-btn")?.addEventListener("click", () => {
+    openTrafficMap({
+      getBody: () => state.labEchoBody ?? root.querySelector("#lab-echo-body")?.value ?? "hello",
+      hostname: (state.lab && state.lab.hostname) || "podcraft",
+      reduceMotion,
+      labels: {
+        title: t(state.locale, "podinfoTrafficMap"),
+        ping: t(state.locale, "podinfoTrafficPing"),
+        close: t(state.locale, "podinfoTrafficClose"),
+        waiting: t(state.locale, "podinfoTrafficWaiting"),
+        failed: t(state.locale, "podinfoTrafficFailed"),
+        empty: t(state.locale, "podinfoTrafficEmpty"),
+        summary: t(state.locale, "podinfoTrafficSummary"),
+      },
+    });
   });
   root.querySelector("#metricsPanel")?.addEventListener("toggle", (e) => {
     state.labMetricsOpen = e.currentTarget.open;

@@ -4,7 +4,7 @@ k3s workload control plane for minilab (Classic sidebar SPA) + Vaultwarden resto
 
 - Lab image (SoT): `git.stadthagen.dev/dev/podcraft:<semver>` (+ Dist mirror `registry.stadthagen.dev/dev/podcraft`)
 - Forgejo repo: https://git.stadthagen.dev/dev/podcraft (`.forgejo/workflows/image.yml`, `sbom.yml`)
-- SemVer: file [`VERSION`](VERSION) (current **0.5.3**)
+- SemVer: file [`VERSION`](VERSION) (current **0.5.4**)
 - SBOM: BuildKit OCI attest on push; downloadable CycloneDX/SPDX via Actions workflow **`sbom`** (`workflow_dispatch` / tags `v*`)
 - Runtime host: `https://podcraft.stadthagen.dev`
 - OpenAPI: `/openapi.json`, Swagger `/api/docs` (SPA help remains `/docs`)
@@ -21,11 +21,11 @@ App sources + Dockerfile: Forgejo `dev/podcraft`. Auto-sync runs **on Forgejo** 
 - Day/Night scheduler (default 06:30–23:45 `Europe/Berlin`)
 - Sidebar SPA: Dashboard, Schedule, Vaultwarden Restore, Settings, Logs, **Podinfo**, **SMS**, **Dokumentation** (group-filtered; docs toggle under Settings → Anzeige)
 - SMS (`/sms`, `podcraft_admins` SSO, `PODCRAFT_SMS_ENABLED`): Hero-status + send form (Bencho Label Input on An/Nachricht) via BFF → `unifi-sms` (`sms.stadthagen.dev` remains for logs/webhooks)
-- Podinfo lab page (`/podinfo`, `podcraft_admins`): status tiles, runtime/endpoints, readiness/fault **liquid toggles**, parsed Metrics sample, delay/status probes, **echo call graph**
+- Podinfo lab page (`/podinfo`, `podcraft_admins`): status tiles, runtime/endpoints, readiness/fault **liquid toggles**, parsed Metrics sample, delay/status probes, **echo call graph** + **traffic map**
 - In-app docs (`/docs`): Dashboard, Vaultwarden Restore, Podinfo, SMS help — `podcraft_admins` or `vaultwarden_admins`
 - Logs: search + level filter (INFO/WARN/DEBUG/ERROR), pause/clear
 - Settings: Profil / HA / Anzeige / Session tabs — Anzeige prefs use **liquid switches** (Bencho liq-toggle)
-- UI unit tests: `npm test` (`node --test` on `tests/ui-liq.test.js`, `tests/ui-lbi.test.js`)
+- UI unit tests: `npm test` (`node --test` on `tests/ui-*.test.js`)
 - Echo API tests: `pip install -r requirements-dev.txt && pytest tests/test_echo.py`
 - Restore: archive text filter, review strip, backup size as KB/MB
 - Auth: native OIDC (`/auth/start` → callback → session cookie); HTTP Basic for HA workloads only (`PODCRAFT_AUTH_MODE=both`)
@@ -62,6 +62,7 @@ curl -sS -d hello http://127.0.0.1:8080/echo | jq .
 - With backends → `200` + `{ hostname, body, backends: [...] }` (failed hops stay in the graph; root stays 200)
 - `X-Echo-Depth` propagated; depth ≥ 10 stops fan-out (`max echo depth of 10 exceeded`)
 - Opt-in multi-hop demo (same image): [`kustomize/echo-demo`](kustomize/echo-demo) — `kubectl apply -k …` (not in ApplicationSet)
+- UI: Podinfo → **Traffic map** opens a live SVG of browser → pod → backends (polls `/echo` every 10s; Ping refreshes). Responses include `Server-Timing: app;dur=…` for network-time display.
 
 ## Env
 

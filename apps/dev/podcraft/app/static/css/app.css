@@ -677,6 +677,60 @@ html[data-theme="light"] #tooltip { background: #0f172a; }
 .echo-node.err .echo-meta { color: #f87171; }
 .echo-body-line { margin: 0 0 0.35rem; font-size: 0.85rem; }
 .echo-raw { max-height: 14rem; overflow: auto; margin: 0; }
+
+/* ── Traffic map (podinfo-style) ───────────────────────── */
+body.traffic-map-open { overflow: hidden; }
+.traffic-map-overlay {
+  position: fixed; inset: 0; z-index: 80;
+  display: flex; align-items: stretch; justify-content: center;
+  padding: 1rem; background: color-mix(in srgb, #020617 55%, transparent);
+  backdrop-filter: blur(6px);
+}
+.traffic-map-panel {
+  width: min(1100px, 100%); margin: auto; max-height: calc(100vh - 2rem);
+  display: flex; flex-direction: column; gap: 0.65rem;
+  border: 1px solid var(--border); border-radius: var(--radius, 14px);
+  background: var(--panel); box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+  overflow: hidden;
+}
+.traffic-map-head {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;
+  padding: 1rem 1.1rem 0.35rem; flex-wrap: wrap;
+}
+.traffic-map-head h2 { margin: 0; font-size: 1.15rem; letter-spacing: -0.02em; }
+.traffic-map-sum { margin: 0.25rem 0 0; font-size: 0.82rem; color: var(--muted); }
+.traffic-map-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+.traffic-map-status {
+  margin: 0 1.1rem; min-height: 1.2em; font-size: 0.82rem; color: var(--muted);
+}
+.traffic-map-status.err { color: #f87171; }
+.traffic-map-canvas {
+  flex: 1; min-height: 280px; overflow: auto;
+  margin: 0 0.65rem 0.85rem; padding: 0.5rem;
+  border-radius: 12px;
+  background:
+    radial-gradient(1200px 400px at 10% -10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 55%),
+    linear-gradient(180deg, color-mix(in srgb, var(--panel) 92%, #000), var(--panel));
+  border: 1px solid var(--border);
+}
+.traffic-map-canvas svg { display: block; width: 100%; overflow: visible; }
+.tm-edge { stroke: color-mix(in srgb, var(--accent) 55%, var(--border)); stroke-width: 2; opacity: 0.85; }
+.tm-edge.err { stroke: #f87171; stroke-dasharray: 5 4; }
+.tm-halo { fill: color-mix(in srgb, var(--accent) 16%, transparent); }
+.tm-disk { fill: var(--panel); stroke: color-mix(in srgb, var(--accent) 70%, var(--border)); stroke-width: 2; }
+.tm-core { fill: var(--accent); }
+.tm-hop.client .tm-disk { stroke: color-mix(in srgb, #94a3b8 70%, var(--border)); }
+.tm-hop.client .tm-core { fill: #94a3b8; }
+.tm-hop.err .tm-disk { stroke: #f87171; }
+.tm-hop.err .tm-core { fill: #f87171; }
+.tm-label { fill: var(--text); font-size: 12px; font-weight: 650; }
+.tm-sub, .tm-time, .tm-net { fill: var(--muted); font-size: 11px; }
+.tm-err { fill: #f87171; font-size: 11px; }
+.tm-packet { fill: var(--accent); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 60%, transparent)); }
+.tm-packet.err { fill: #f87171; }
+@media (prefers-reduced-motion: reduce) {
+  .tm-packet { display: none; }
+}
 .podinfo-runtime .card-body, .podinfo-controls .card-body {
   display: flex; flex-direction: column; gap: 0.85rem;
 }

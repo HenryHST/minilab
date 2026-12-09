@@ -53,6 +53,7 @@ async def test_echo_leaf_202(client, app_module):
     assert resp.status_code == 202
     assert resp.content == b"hello"
     assert resp.headers.get("x-hostname") == "test-pod"
+    assert "app;dur=" in (resp.headers.get("server-timing") or "")
 
 
 @pytest.mark.asyncio

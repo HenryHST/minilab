@@ -161,15 +161,19 @@ async def delay_seconds(
 
 async def _echo_handler(request: Request) -> Response:
     """podinfo-compatible echo: 202 leaf or 200 call graph with backends."""
+    started = time.perf_counter()
     body = await request.body()
     if len(body) > MAX_ECHO_BODY:
         raise HTTPException(status_code=413, detail="request body too large")
     hostname = instance_hostname()
-    headers = {"X-Hostname": hostname}
     backends = state.settings.backend_urls
     if not backends:
         # Leaf: echo raw body with 202
         media = request.headers.get("content-type") or "text/plain; charset=utf-8"
+        headers = {
+            "X-Hostname": hostname,
+            "Server-Timing": f"app;dur={(time.perf_counter() - started) * 1000:.1f}",
+        }
         return Response(content=body, status_code=202, media_type=media, headers=headers)
 
     depth = parse_echo_depth(request)
@@ -182,6 +186,10 @@ async def _echo_handler(request: Request) -> Response:
         "hostname": hostname,
         "body": decode_body(body, request.headers.get("content-type")),
         "backends": graph,
+    }
+    headers = {
+        "X-Hostname": hostname,
+        "Server-Timing": f"app;dur={(time.perf_counter() - started) * 1000:.1f}",
     }
     return JSONResponse(content=payload, status_code=200, headers=headers)
 

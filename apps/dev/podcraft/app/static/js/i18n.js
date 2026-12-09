@@ -253,7 +253,7 @@ const STRINGS = {
     docsPodinfoChaos2:
       "<strong>Fault injection</strong> (Liquid-Schalter) — App-Routen antworten mit HTTP 500; Probes, Metrics und Lab-Controls bleiben bewusst gesund.",
     docsPodinfoChaos3:
-      "<strong>Delay testen</strong> / <strong>Status testen</strong> — simulieren <code>/delay/{s}</code> und <code>/status/{code}</code>. <strong>Echo</strong> — <code>POST /echo</code> mit optionalem Call-Graph über <code>PODCRAFT_BACKEND_URLS</code>.",
+      "<strong>Delay testen</strong> / <strong>Status testen</strong> — simulieren <code>/delay/{s}</code> und <code>/status/{code}</code>. <strong>Echo</strong> / <strong>Traffic map</strong> — <code>POST /echo</code> mit Call-Graph (Map öffnet die Live-Visualisierung).",
     docsPodinfoPerm1:
       "Nur <code>podcraft_admins</code>. Vaultwarden-Admins ohne diese Gruppe sehen Podinfo nicht.",
     docsPodinfoTip:
@@ -368,6 +368,13 @@ const STRINGS = {
     podinfoEchoGraph: "Call graph",
     podinfoEchoEmpty: "Noch kein Echo — Body senden.",
     podinfoEchoStatus: "HTTP {status}",
+    podinfoTrafficMap: "Traffic map",
+    podinfoTrafficPing: "Ping",
+    podinfoTrafficClose: "Schließen",
+    podinfoTrafficWaiting: "Warte auf Echo…",
+    podinfoTrafficFailed: "Echo fehlgeschlagen",
+    podinfoTrafficEmpty: "Keine Backends — einzelner Hop",
+    podinfoTrafficSummary: "{pods} Pods · {calls} Calls",
     copy: "Kopieren",
     copied: "Kopiert: {value}",
     sessionTitle: "Session",
@@ -645,7 +652,7 @@ const STRINGS = {
     docsPodinfoChaos2:
       "<strong>Fault injection</strong> (liquid switch) — app routes return HTTP 500; probes, metrics and lab controls stay healthy on purpose.",
     docsPodinfoChaos3:
-      "<strong>Test delay</strong> / <strong>Test status</strong> — exercise <code>/delay/{s}</code> and <code>/status/{code}</code>. <strong>Echo</strong> — <code>POST /echo</code> with optional call graph via <code>PODCRAFT_BACKEND_URLS</code>.",
+      "<strong>Test delay</strong> / <strong>Test status</strong> — exercise <code>/delay/{s}</code> and <code>/status/{code}</code>. <strong>Echo</strong> / <strong>Traffic map</strong> — <code>POST /echo</code> with call graph (map opens the live visualization).",
     docsPodinfoPerm1:
       "<code>podcraft_admins</code> only. Vaultwarden admins without that group do not see Podinfo.",
     docsPodinfoTip:
@@ -760,6 +767,13 @@ const STRINGS = {
     podinfoEchoGraph: "Call graph",
     podinfoEchoEmpty: "No echo yet — send a body.",
     podinfoEchoStatus: "HTTP {status}",
+    podinfoTrafficMap: "Traffic map",
+    podinfoTrafficPing: "Ping",
+    podinfoTrafficClose: "Close",
+    podinfoTrafficWaiting: "Waiting for echo…",
+    podinfoTrafficFailed: "Echo failed",
+    podinfoTrafficEmpty: "No backends — single hop",
+    podinfoTrafficSummary: "{pods} pods · {calls} calls",
     copy: "Copy",
     copied: "Copied: {value}",
     sessionTitle: "Session",

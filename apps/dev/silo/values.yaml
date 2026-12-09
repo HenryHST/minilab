@@ -7,7 +7,7 @@ deploymentAnnotations:
 
 image:
   repository: ghcr.io/silo-server/silo-server
-  tag: build-3277
+  tag: build-3370
   pullPolicy: IfNotPresent
 
 puid: 1000

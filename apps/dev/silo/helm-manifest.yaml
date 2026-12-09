@@ -158,7 +158,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3277"
+    app.kubernetes.io/version: "build-3370"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -185,7 +185,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3277"
+    app.kubernetes.io/version: "build-3370"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -208,7 +208,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3277"
+    app.kubernetes.io/version: "build-3370"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -231,7 +231,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3277"
+    app.kubernetes.io/version: "build-3370"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -254,7 +254,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3277"
+    app.kubernetes.io/version: "build-3370"
     app.kubernetes.io/managed-by: Helm
     app: silo
   annotations:
@@ -278,7 +278,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3277"
+    app.kubernetes.io/version: "build-3370"
     app.kubernetes.io/managed-by: Helm
     app: silo
 spec:
@@ -313,7 +313,7 @@ metadata:
     helm.sh/chart: silo-0.1.0
     app.kubernetes.io/name: silo
     app.kubernetes.io/instance: silo
-    app.kubernetes.io/version: "build-3277"
+    app.kubernetes.io/version: "build-3370"
     app.kubernetes.io/managed-by: Helm
     app: silo
   annotations:
@@ -348,7 +348,7 @@ spec:
                 - talos-w04
       containers:
         - name: silo
-          image: "ghcr.io/silo-server/silo-server:build-3353"
+          image: "ghcr.io/silo-server/silo-server:build-3370"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

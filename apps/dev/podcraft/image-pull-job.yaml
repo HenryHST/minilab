@@ -37,8 +37,8 @@ spec:
       containers:
         - name: pull
           # Keep in sync with deployment.yaml
-          # semver: 0.5.2
-          image: git.stadthagen.dev/dev/podcraft:0.5.2@sha256:0fda27b500ae4a8d5d5eb1d3a22d55b5c0b06d299bd635c384f83d10f02a983d
+          # semver: 0.5.3
+          image: git.stadthagen.dev/dev/podcraft:0.5.3@sha256:4245787a78236c885130e14533cfd4c3ace8851ec392e529d9468ee5437c5544
           imagePullPolicy: Always
           command: ["true"]
           resources:

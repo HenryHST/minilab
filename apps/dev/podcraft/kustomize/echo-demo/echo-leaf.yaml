@@ -32,8 +32,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: podcraft
-          # Pin digest after 0.5.3 image build (echo API)
-          image: git.stadthagen.dev/dev/podcraft:0.5.3
+          image: git.stadthagen.dev/dev/podcraft:0.5.3@sha256:4245787a78236c885130e14533cfd4c3ace8851ec392e529d9468ee5437c5544
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

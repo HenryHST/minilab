@@ -1,0 +1,34 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: podcraft-echo-demo
+  namespace: podcraft
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: podcraft-echo-demo
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Demo is opt-in and short-lived — allow in-cluster callers (curl Job, main podcraft, peers).
+    - ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: podcraft-echo-demo
+      ports:
+        - protocol: TCP
+          port: 8080

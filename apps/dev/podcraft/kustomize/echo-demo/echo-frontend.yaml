@@ -1,0 +1,113 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: echo-frontend
+  namespace: podcraft
+  labels:
+    app: echo-frontend
+    app.kubernetes.io/part-of: podcraft-echo-demo
+    app.kubernetes.io/name: echo-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: echo-frontend
+  template:
+    metadata:
+      labels:
+        app: echo-frontend
+        app.kubernetes.io/part-of: podcraft-echo-demo
+        app.kubernetes.io/name: echo-frontend
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      imagePullSecrets:
+        - name: registry-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: podcraft
+          # Pin digest after 0.5.3 image build (echo API)
+          image: git.stadthagen.dev/dev/podcraft:0.5.3
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: HOME
+              value: /tmp
+            - name: APP_VERSION
+              value: "0.5.3"
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: PODCRAFT_AUTH_MODE
+              value: "none"
+            - name: PODCRAFT_DRY_RUN
+              value: "true"
+            - name: PODCRAFT_SCHEDULE_ENABLED
+              value: "false"
+            - name: PODCRAFT_SMS_ENABLED
+              value: "false"
+            - name: PODCRAFT_WORKLOADS_FILE
+              value: /config/workloads.json
+            - name: PODCRAFT_BACKEND_URLS
+              value: "http://echo-mid.podcraft.svc.cluster.local:8080/echo"
+          volumeMounts:
+            - name: workloads
+              mountPath: /config
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: workloads
+          configMap:
+            name: podcraft-echo-workloads
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: echo-frontend
+  namespace: podcraft
+  labels:
+    app: echo-frontend
+    app.kubernetes.io/part-of: podcraft-echo-demo
+spec:
+  selector:
+    app: echo-frontend
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

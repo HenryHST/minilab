@@ -14,6 +14,13 @@ from starlette.requests import Request
 from app.api.v1 import api_router
 from app.auth import Principal, require_podcraft_admin
 from app.config import APP_VERSION, state
+from app.echo import (
+    MAX_ECHO_BODY,
+    decode_body,
+    fan_out,
+    instance_hostname,
+    parse_echo_depth,
+)
 from app.lab_state import lab_state, resolve_build_info
 from app.logs import ring
 from app.middleware_fault import FaultInjectionMiddleware
@@ -150,6 +157,43 @@ async def delay_seconds(
         raise HTTPException(status_code=400, detail="seconds must be 0-30")
     await asyncio.sleep(seconds)
     return {"delay": seconds, "status": "ok"}
+
+
+async def _echo_handler(request: Request) -> Response:
+    """podinfo-compatible echo: 202 leaf or 200 call graph with backends."""
+    body = await request.body()
+    if len(body) > MAX_ECHO_BODY:
+        raise HTTPException(status_code=413, detail="request body too large")
+    hostname = instance_hostname()
+    headers = {"X-Hostname": hostname}
+    backends = state.settings.backend_urls
+    if not backends:
+        # Leaf: echo raw body with 202
+        media = request.headers.get("content-type") or "text/plain; charset=utf-8"
+        return Response(content=body, status_code=202, media_type=media, headers=headers)
+
+    depth = parse_echo_depth(request)
+    graph = await fan_out(
+        body,
+        content_type=request.headers.get("content-type"),
+        depth=depth,
+    )
+    payload = {
+        "hostname": hostname,
+        "body": decode_body(body, request.headers.get("content-type")),
+        "backends": graph,
+    }
+    return JSONResponse(content=payload, status_code=200, headers=headers)
+
+
+@app.post("/echo")
+async def echo(request: Request) -> Response:
+    return await _echo_handler(request)
+
+
+@app.post("/api/echo")
+async def api_echo(request: Request) -> Response:
+    return await _echo_handler(request)
 
 
 if _STATIC.is_dir():

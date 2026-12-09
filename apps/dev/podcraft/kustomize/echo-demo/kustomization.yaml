@@ -1,0 +1,16 @@
+# Opt-in multi-hop echo call-graph demo (same Podcraft image, different backends).
+# Not wired into ApplicationSet — apply manually when you want the graph live:
+#
+#   kubectl apply -k apps/dev/podcraft/kustomize/echo-demo
+#   kubectl -n podcraft run curl --rm -it --restart=Never --image=curlimages/curl -- \
+#     curl -sS -d hello http://echo-frontend.podcraft.svc:8080/echo
+#
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: podcraft
+resources:
+  - configmap-workloads.yaml
+  - networkpolicy.yaml
+  - echo-leaf.yaml
+  - echo-mid.yaml
+  - echo-frontend.yaml

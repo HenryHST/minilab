@@ -6,6 +6,8 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app.auth import Principal, require_podcraft_admin
+from app.config import state
+from app.echo import instance_hostname, sanitize_backend_url
 from app.lab_state import lab_state
 
 router = APIRouter(prefix="/lab")
@@ -19,6 +21,8 @@ class LabStatusOut(BaseModel):
     ready: bool
     fault_injection: bool
     health: str = "ok"
+    hostname: str = ""
+    backends: list[str] = Field(default_factory=list)
 
 
 class FlagOut(BaseModel):
@@ -27,7 +31,12 @@ class FlagOut(BaseModel):
 
 @router.get("/status", response_model=LabStatusOut)
 def lab_status(_: Principal = Depends(require_podcraft_admin)) -> LabStatusOut:
-    return LabStatusOut(**lab_state.snapshot())
+    snap = lab_state.snapshot()
+    return LabStatusOut(
+        **snap,
+        hostname=instance_hostname(),
+        backends=[sanitize_backend_url(u) for u in state.settings.backend_urls],
+    )
 
 
 @router.post("/readyz/enable", response_model=FlagOut)

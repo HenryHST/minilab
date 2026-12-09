@@ -2298,6 +2298,45 @@ function parseMetricsCards(sample) {
   });
 }
 
+function echoNodeHtml(node, depth = 0) {
+  if (!node || typeof node !== "object") return "";
+  const host = node.hostname || node.url || "—";
+  const meta = [];
+  if (node.status != null) meta.push(`HTTP ${node.status}`);
+  if (node.duration) meta.push(String(node.duration));
+  if (node.error) meta.push(String(node.error));
+  const kids = Array.isArray(node.backends)
+    ? node.backends.map((b) => echoNodeHtml(b, depth + 1)).join("")
+    : "";
+  return `<li class="echo-node${node.error ? " err" : ""}" style="--d:${depth}">
+    <div class="echo-row">
+      <span class="echo-host">${escapeHtml(String(host))}</span>
+      ${node.url && node.hostname ? `<span class="echo-url">${escapeHtml(String(node.url))}</span>` : ""}
+      ${meta.length ? `<span class="echo-meta">${escapeHtml(meta.join(" · "))}</span>` : ""}
+    </div>
+    ${kids ? `<ul class="echo-children">${kids}</ul>` : ""}
+  </li>`;
+}
+
+function echoGraphHtml(graph, rawText) {
+  if (graph && typeof graph === "object") {
+    const root = {
+      hostname: graph.hostname || "root",
+      body: graph.body,
+      backends: graph.backends,
+      status: 200,
+    };
+    const bodyLine = graph.body != null
+      ? `<p class="echo-body-line"><code>${escapeHtml(String(graph.body))}</code></p>`
+      : "";
+    return `${bodyLine}<ul class="echo-tree" aria-label="echo call graph">${echoNodeHtml(root)}</ul>`;
+  }
+  if (rawText != null && rawText !== "") {
+    return `<pre class="log-box echo-raw">${escapeHtml(String(rawText))}</pre>`;
+  }
+  return `<p class="hint">${escapeHtml(t(state.locale, "podinfoEchoEmpty"))}</p>`;
+}
+
 function pagePodinfo() {
   const lab = state.lab || {};
   const ready = lab.ready !== false;
@@ -2305,6 +2344,7 @@ function pagePodinfo() {
   const version = lab.version || state.me?.version || "—";
   const commit = lab.commit || "—";
   const build = lab.build_date || "—";
+  const backends = Array.isArray(lab.backends) ? lab.backends : [];
   const cards = parseMetricsCards(state.labMetricsSample);
   const metricsCards = cards.length
     ? cards
@@ -2375,6 +2415,7 @@ function pagePodinfo() {
               <div class="endpoint-row" role="group" aria-label="${escapeHtml(t(state.locale, "podinfoEndpoints"))}">
                 <button type="button" class="endpoint-chip" data-endpoint="/healthz">/healthz</button>
                 <button type="button" class="endpoint-chip" data-endpoint="/readyz">/readyz</button>
+                <button type="button" class="endpoint-chip" data-endpoint="/echo">/echo</button>
                 <button type="button" class="endpoint-chip" data-endpoint="/metrics">/metrics</button>
                 <button type="button" class="endpoint-chip" data-endpoint="/version">/version</button>
               </div>
@@ -2417,6 +2458,34 @@ function pagePodinfo() {
                 </div>
               </div>
               <p class="hint" id="lab-chaos-out" style="margin:0.65rem 0 0" aria-live="polite">${escapeHtml(state.labChaosOut || "")}</p>
+            </div>
+          </div>
+        </article>
+        <article class="card podinfo-echo">
+          <div class="card-head"><h2>${escapeHtml(t(state.locale, "podinfoEcho"))}</h2></div>
+          <div class="card-body">
+            <p class="hint" style="margin:0">${escapeHtml(t(state.locale, "podinfoEchoHelp"))}</p>
+            <p class="hint" style="margin:0">${
+              backends.length
+                ? escapeHtml(t(state.locale, "podinfoEchoBackends", { list: backends.join(", ") }))
+                : escapeHtml(t(state.locale, "podinfoEchoLeaf"))
+            }</p>
+            <label class="field">${escapeHtml(t(state.locale, "podinfoEchoBody"))}
+              <textarea id="lab-echo-body" rows="2" spellcheck="false">${escapeHtml(state.labEchoBody ?? "hello")}</textarea>
+            </label>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center">
+              <button type="button" class="btn" id="lab-echo-btn">${escapeHtml(t(state.locale, "podinfoEchoRun"))}</button>
+              ${
+                state.labEchoStatus != null
+                  ? `<span class="hint" id="lab-echo-status">${escapeHtml(
+                      t(state.locale, "podinfoEchoStatus", { status: String(state.labEchoStatus) }),
+                    )}</span>`
+                  : ""
+              }
+            </div>
+            <div class="podinfo-section">
+              <p class="podinfo-section-label">${escapeHtml(t(state.locale, "podinfoEchoGraph"))}</p>
+              ${echoGraphHtml(state.labEchoGraph, state.labEchoRaw)}
             </div>
           </div>
         </article>
@@ -2507,6 +2576,40 @@ function bindPodinfo(root) {
       });
     } catch (err) {
       state.labChaosOut = t(state.locale, "podinfoTestFail", { error: String(err.message || err) });
+    }
+    render();
+  });
+  root.querySelector("#lab-echo-body")?.addEventListener("input", (e) => {
+    state.labEchoBody = e.target.value;
+  });
+  root.querySelector("#lab-echo-btn")?.addEventListener("click", async () => {
+    const body = root.querySelector("#lab-echo-body")?.value ?? "hello";
+    state.labEchoBody = body;
+    try {
+      const res = await fetch("/echo", {
+        method: "POST",
+        headers: { ...headers(false), "Content-Type": "text/plain; charset=utf-8" },
+        body,
+      });
+      state.labEchoStatus = res.status;
+      const text = await res.text();
+      if (res.status === 200) {
+        try {
+          state.labEchoGraph = JSON.parse(text);
+          state.labEchoRaw = "";
+        } catch {
+          state.labEchoGraph = null;
+          state.labEchoRaw = text;
+        }
+      } else {
+        state.labEchoGraph = null;
+        state.labEchoRaw = text;
+      }
+      state.error = "";
+    } catch (err) {
+      state.labEchoStatus = null;
+      state.labEchoGraph = null;
+      state.labEchoRaw = String(err.message || err);
     }
     render();
   });

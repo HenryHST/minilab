@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -62,6 +62,21 @@ class Settings(BaseSettings):
         default="http://unifi-sms.authentik.svc.cluster.local:8080"
     )
     unifi_sms_api_token: str = Field(default="")
+    # podinfo-style HTTP echo call graph (comma-separated full /echo URLs)
+    backend_urls: list[str] = Field(default_factory=list)
+    http_client_timeout: float = Field(default=120.0, ge=0)
+    http_client_dial_timeout: float = Field(default=2.0, ge=0)
+
+    @field_validator("backend_urls", mode="before")
+    @classmethod
+    def _split_backend_urls(cls, value: Any) -> list[str]:
+        if value is None or value == "":
+            return []
+        if isinstance(value, str):
+            return [part.strip() for part in value.split(",") if part.strip()]
+        if isinstance(value, (list, tuple)):
+            return [str(part).strip() for part in value if str(part).strip()]
+        return []
 
 
 @dataclass

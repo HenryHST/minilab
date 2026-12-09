@@ -253,11 +253,11 @@ const STRINGS = {
     docsPodinfoChaos2:
       "<strong>Fault injection</strong> (Liquid-Schalter) — App-Routen antworten mit HTTP 500; Probes, Metrics und Lab-Controls bleiben bewusst gesund.",
     docsPodinfoChaos3:
-      "<strong>Delay testen</strong> / <strong>Status testen</strong> — simulieren <code>/delay/{s}</code> und <code>/status/{code}</code>.",
+      "<strong>Delay testen</strong> / <strong>Status testen</strong> — simulieren <code>/delay/{s}</code> und <code>/status/{code}</code>. <strong>Echo</strong> — <code>POST /echo</code> mit optionalem Call-Graph über <code>PODCRAFT_BACKEND_URLS</code>.",
     docsPodinfoPerm1:
       "Nur <code>podcraft_admins</code>. Vaultwarden-Admins ohne diese Gruppe sehen Podinfo nicht.",
     docsPodinfoTip:
-      "<strong>Tipp:</strong> Fault und Drain nach dem Test wieder ausschalten, sonst wirken Folge-Checks (Health, Sync) verwirrend.",
+      "<strong>Tipp:</strong> Fault und Drain nach dem Test wieder ausschalten, sonst wirken Folge-Checks (Health, Sync) verwirrend. Multi-Hop-Demo: <code>kustomize/echo-demo</code>.",
     docsSmsTitle: "SMS",
     docsSmsLead:
       "Test-SMS über den UniFi-Bridge-Service. Modem-Status und Senden laufen im Podcraft-BFF; Logs und Authentik-Webhooks bleiben unter sms.stadthagen.dev.",
@@ -357,6 +357,17 @@ const STRINGS = {
     podinfoMetricsEmpty: "Keine Metrics geladen.",
     podinfoFaultOnShort: "an",
     podinfoFaultOffShort: "aus",
+    podinfoEcho: "Echo Call Graph",
+    podinfoEchoHelp:
+      "POST /echo — ohne Backends 202 (Leaf), mit PODCRAFT_BACKEND_URLS 200 + Call-Graph.",
+    podinfoEchoBody: "Body",
+    podinfoEchoRun: "Echo senden",
+    podinfoEchoLeaf: "Diese Instanz hat keine Backends (Leaf → 202).",
+    podinfoEchoBackends: "Backends: {list}",
+    podinfoEchoNoBackends: "keine",
+    podinfoEchoGraph: "Call graph",
+    podinfoEchoEmpty: "Noch kein Echo — Body senden.",
+    podinfoEchoStatus: "HTTP {status}",
     copy: "Kopieren",
     copied: "Kopiert: {value}",
     sessionTitle: "Session",
@@ -634,11 +645,11 @@ const STRINGS = {
     docsPodinfoChaos2:
       "<strong>Fault injection</strong> (liquid switch) — app routes return HTTP 500; probes, metrics and lab controls stay healthy on purpose.",
     docsPodinfoChaos3:
-      "<strong>Test delay</strong> / <strong>Test status</strong> — exercise <code>/delay/{s}</code> and <code>/status/{code}</code>.",
+      "<strong>Test delay</strong> / <strong>Test status</strong> — exercise <code>/delay/{s}</code> and <code>/status/{code}</code>. <strong>Echo</strong> — <code>POST /echo</code> with optional call graph via <code>PODCRAFT_BACKEND_URLS</code>.",
     docsPodinfoPerm1:
       "<code>podcraft_admins</code> only. Vaultwarden admins without that group do not see Podinfo.",
     docsPodinfoTip:
-      "<strong>Tip:</strong> Turn fault and drain off after testing, or follow-up checks (health, sync) look confusing.",
+      "<strong>Tip:</strong> Turn fault and drain off after testing, or follow-up checks (health, sync) look confusing. Multi-hop demo: <code>kustomize/echo-demo</code>.",
     docsSmsTitle: "SMS",
     docsSmsLead:
       "Test SMS via the UniFi bridge service. Modem status and send go through the Podcraft BFF; logs and Authentik webhooks stay on sms.stadthagen.dev.",
@@ -738,6 +749,17 @@ const STRINGS = {
     podinfoMetricsEmpty: "No metrics loaded.",
     podinfoFaultOnShort: "on",
     podinfoFaultOffShort: "off",
+    podinfoEcho: "Echo Call Graph",
+    podinfoEchoHelp:
+      "POST /echo — no backends → 202 (leaf); with PODCRAFT_BACKEND_URLS → 200 + call graph.",
+    podinfoEchoBody: "Body",
+    podinfoEchoRun: "Send echo",
+    podinfoEchoLeaf: "This instance has no backends (leaf → 202).",
+    podinfoEchoBackends: "Backends: {list}",
+    podinfoEchoNoBackends: "none",
+    podinfoEchoGraph: "Call graph",
+    podinfoEchoEmpty: "No echo yet — send a body.",
+    podinfoEchoStatus: "HTTP {status}",
     copy: "Copy",
     copied: "Copied: {value}",
     sessionTitle: "Session",

@@ -1,5 +1,6 @@
 # Ingress from the Cilium Gateway (Envoy is reserved:ingress, not a pod).
-# Egress to Prometheus :9090 and Alertmanager :9093, Gatus pod port :8080, and CoreDNS.
+# Egress: Prometheus :9090, Alertmanager :9093, Gatus :8080, Paperless :8000,
+# Audiobookshelf :80, Forgejo :3000, LAN Proxmox :8006 and Home Assistant :8123, CoreDNS.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -41,7 +42,38 @@ spec:
               kubernetes.io/metadata.name: {{ .Values.networkPolicy.statusNamespace }}
       ports:
         - protocol: TCP
+          port: 80
+        - protocol: TCP
           port: 8080
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.paperlessNamespace }}
+      ports:
+        - protocol: TCP
+          port: 8000
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.audiobookshelfNamespace }}
+      ports:
+        - protocol: TCP
+          port: 80
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.forgejoNamespace }}
+      ports:
+        - protocol: TCP
+          port: 3000
+    - to:
+        - ipBlock:
+            cidr: {{ .Values.networkPolicy.lanCidr }}
+      ports:
+        - protocol: TCP
+          port: 8006
+        - protocol: TCP
+          port: 8123
     - to:
         - namespaceSelector:
             matchLabels:

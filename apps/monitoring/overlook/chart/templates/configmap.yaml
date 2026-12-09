@@ -6,6 +6,6 @@ metadata:
   labels:
     {{- include "overlook.labels" . | nindent 4 }}
 data:
-  # No secrets. A set ${VAR} without a Secret stops Overlook at start.
+  # ${VAR} comes from Secret overlook-sources. An unset variable stops Overlook at start.
   overlook.yaml: |
 {{ .Values.config | toYaml | indent 4 }}

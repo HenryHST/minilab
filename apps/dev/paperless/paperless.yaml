@@ -88,7 +88,7 @@ spec:
             - name: PAPERLESS_CSRF_TRUSTED_ORIGINS
               value: https://paperless.stadthagen.dev,https://paperless-ext.stadthagen.dev
             - name: PAPERLESS_ALLOWED_HOSTS
-              value: paperless.stadthagen.dev,paperless-ext.stadthagen.dev
+              value: paperless.stadthagen.dev,paperless-ext.stadthagen.dev,paperless-web.paperless.svc.cluster.local
             - name: PAPERLESS_CORS_ALLOWED_HOSTS
               value: https://paperless.stadthagen.dev,https://paperless-ext.stadthagen.dev
             - name: PAPERLESS_TIME_ZONE

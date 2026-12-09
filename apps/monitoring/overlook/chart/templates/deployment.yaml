@@ -29,6 +29,31 @@ spec:
           env:
             - name: TZ
               value: {{ .Values.timezone | quote }}
+            - name: PROXMOX_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: overlook-sources
+                  key: PROXMOX_SECRET
+            - name: HOMEASSISTANT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: overlook-sources
+                  key: HOMEASSISTANT_TOKEN
+            - name: FORGEJO_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: overlook-sources
+                  key: FORGEJO_TOKEN
+            - name: PAPERLESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: overlook-sources
+                  key: PAPERLESS_TOKEN
+            - name: AUDIOBOOKSHELF_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: overlook-sources
+                  key: AUDIOBOOKSHELF_KEY
           volumeMounts:
             - name: config
               mountPath: /etc/overlook/overlook.yaml

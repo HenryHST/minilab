@@ -36,3 +36,10 @@ spec:
       ports:
         - protocol: TCP
           port: 8080
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: overlook
+      ports:
+        - protocol: TCP
+          port: 8080

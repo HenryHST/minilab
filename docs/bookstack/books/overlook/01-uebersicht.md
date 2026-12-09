@@ -1,13 +1,13 @@
 ---
 title: Übersicht
-book_version: "1.0.0"
+book_version: "1.1.0"
 ---
 
 # Übersicht
 
-> **Buch** v1.0.0 · Stand: 2026-12-08
+> **Buch** v1.1.0 · Stand: 2026-12-09
 
-[Overlook](https://github.com/bnlqn/overlook) ist die LAN-Übersicht des Labs unter https://overlook.stadthagen.dev. Die Seite liest Prometheus und Alertmanager im Cluster und zeigt feste Links auf die übrigen Werkzeuge. GitOps: Argo Application `overlook` (ApplicationSet `monitoring`, Wave 3), Namespace `overlook`, Manifeste unter [`apps/monitoring/overlook/`](../../../../apps/monitoring/overlook/).
+[Overlook](https://github.com/bnlqn/overlook) ist die LAN-Übersicht des Labs unter https://overlook.stadthagen.dev. Die Seite liest Prometheus, Alertmanager und Gatus im Cluster, Today und Aufgaben aus Proxmox, Home Assistant, Forgejo, Paperless und Audiobookshelf, und zeigt feste Links auf die übrigen Werkzeuge. GitOps: Argo Application `overlook` (ApplicationSet `monitoring`, Wave 3), Namespace `overlook`, Manifeste unter [`apps/monitoring/overlook/`](../../../../apps/monitoring/overlook/).
 
 ```mermaid
 flowchart LR
@@ -15,8 +15,15 @@ flowchart LR
   GW --> Svc[Service_8080]
   Svc --> Pod[overlook_0.8.1]
   CM[ConfigMap_overlook_config] --> Pod
+  Sec[Secret_overlook_sources] --> Pod
   Pod --> Prom[Prometheus_9090]
   Pod --> AM[Alertmanager_9093]
+  Pod --> Gatus[Gatus_80]
+  Pod --> Pve[Proxmox_8006]
+  Pod --> HA[Home_Assistant_8123]
+  Pod --> Fg[Forgejo_3000]
+  Pod --> Pl[Paperless_8000]
+  Pod --> Abs[Audiobookshelf_80]
 ```
 
 | | |
@@ -31,7 +38,7 @@ flowchart LR
 | TLS | cert-manager → Secret `overlook-tls`, Listener `https-overlook` |
 | DNS | A `overlook` → Gateway-VIP `192.168.0.215` |
 | Auth | keines (nur LAN, kein SSO) |
-| Datenquellen | Prometheus `:9090`, Alertmanager `:9093` |
+| Datenquellen | Prometheus, Alertmanager, Gatus, Proxmox, Home Assistant, Forgejo, Paperless, Audiobookshelf |
 
 Ops-Kurzform: [`apps/monitoring/overlook/README.md`](../../../../apps/monitoring/overlook/README.md).
 
@@ -40,13 +47,13 @@ Ops-Kurzform: [`apps/monitoring/overlook/README.md`](../../../../apps/monitoring
 | Kapitel | Inhalt |
 |---------|--------|
 | [Deploy & Verify](02-deploy-verify.md) | Argo, Gateway, DNS, NetworkPolicy, Checks |
-| [Config](03-config.md) | Prometheus-Bereiche, Tool-Links, Restart nach ConfigMap |
+| [Config](03-config.md) | Quellen, Check-Punkte, Secret, Restart nach ConfigMap |
 | [Quellen](04-quellen.md) | Manifeste, Upstream, verwandte Bücher |
 
 ## Abgrenzung
 
 - **Nur LAN.** Kein Pangolin-Publish, kein `-ext`-Host.
 - **Kein SSO.** Kein Authentik-OIDC und kein ForwardAuth.
-- **Keine Secrets.** Die ConfigMap enthält nur Cluster-URLs und öffentliche Links.
-- **Gatus ist keine Quelle.** Egress nach Namespace `status` Port 8080 ist reserviert; in `overlook.yaml` steht kein Gatus-Eintrag, solange der Pod keine fertigen Endpoints hat.
-- **Kein Ersatz für Grafana oder Gatus.** Overlook gruppiert bestehende Prometheus-Bereiche und verlinkt die UIs. Badges bleiben bei [Kromgo](../kromgo/01-uebersicht.md), Health-Checks bei [Gatus](../gatus/01-uebersicht.md).
+- **Tokens nur im Secret.** Die ConfigMap enthält `${VAR}`. Die Werte stehen in Secret `overlook-sources`, befüllt aus SecretSpec.
+- **Watchdog bleibt.** Der Alert ist dauernd firing. Diese Ansicht ändert daran nichts.
+- **Kein Ersatz für Grafana oder Gatus.** Overlook gruppiert bestehende Bereiche und verlinkt die UIs. Badges bleiben bei [Kromgo](../kromgo/01-uebersicht.md), Health-Checks bei [Gatus](../gatus/01-uebersicht.md).

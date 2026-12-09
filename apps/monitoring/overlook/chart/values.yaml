@@ -72,3 +72,7 @@ networkPolicy:
   monitoringNamespace: monitoring
   statusNamespace: status
   dnsNamespace: kube-system
+  paperlessNamespace: paperless
+  audiobookshelfNamespace: audiobookshelf
+  forgejoNamespace: forgejo
+  lanCidr: 192.168.0.0/24

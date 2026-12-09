@@ -1,11 +1,11 @@
 ---
 title: Quellen
-book_version: "1.0.0"
+book_version: "1.1.0"
 ---
 
 # Quellen
 
-> **Buch** v1.0.0 · Stand: 2026-12-08
+> **Buch** v1.1.0 · Stand: 2026-12-09
 
 ## Repo
 
@@ -23,5 +23,6 @@ book_version: "1.0.0"
 
 ## Verwandte Bücher
 
-- [Gatus](../gatus/01-uebersicht.md) — Health-Dashboard; keine Overlook-Quelle
+- [Gatus](../gatus/01-uebersicht.md) — Health-Checks; Overlook liest die API und setzt `check:` an den Kacheln
+- SecretSpec `PROXMOX_SECRET`, `HOMEASSISTANT_TOKEN`, `FORGEJO_TOKEN`, `PAPERLESS_TOKEN`, `AUDIOBOOKSHELF_KEY` → Secret `overlook/overlook-sources`
 - [Kromgo](../kromgo/01-uebersicht.md) — Prometheus-Badges, gleicher Gateway-VIP, nur LAN

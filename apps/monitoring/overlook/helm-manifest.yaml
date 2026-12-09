@@ -1,7 +1,8 @@
 ---
 # Source: overlook/templates/networkpolicy.yaml
 # Ingress from the Cilium Gateway (Envoy is reserved:ingress, not a pod).
-# Egress to Prometheus :9090 and Alertmanager :9093, Gatus pod port :8080, and CoreDNS.
+# Egress: Prometheus :9090, Alertmanager :9093, Gatus :8080, Paperless :8000,
+# Audiobookshelf :80, Forgejo :3000, LAN Proxmox :8006 and Home Assistant :8123, CoreDNS.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -48,7 +49,38 @@ spec:
               kubernetes.io/metadata.name: status
       ports:
         - protocol: TCP
+          port: 80
+        - protocol: TCP
           port: 8080
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: paperless
+      ports:
+        - protocol: TCP
+          port: 8000
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: audiobookshelf
+      ports:
+        - protocol: TCP
+          port: 80
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: forgejo
+      ports:
+        - protocol: TCP
+          port: 3000
+    - to:
+        - ipBlock:
+            cidr: 192.168.0.0/24
+      ports:
+        - protocol: TCP
+          port: 8006
+        - protocol: TCP
+          port: 8123
     - to:
         - namespaceSelector:
             matchLabels:
@@ -74,41 +106,79 @@ metadata:
     app.kubernetes.io/version: "0.8.1"
     app.kubernetes.io/managed-by: Helm
 data:
-  # No secrets. A set ${VAR} without a Secret stops Overlook at start.
+  # ${VAR} comes from Secret overlook-sources. An unset variable stops Overlook at start.
   overlook.yaml: |
     apps:
-    - color: '#4F6BED'
+    - check: paperless
+      color: '#4F6BED'
       description: Dokumente / OCR
       icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/paperless-ngx.svg
       name: Paperless
       url: https://paperless.stadthagen.dev
-    - color: '#028C3E'
+    - check: bookstack
+      color: '#028C3E'
       description: Bedienungshandbuch
       icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/bookstack.svg
       name: BookStack
       url: https://book.stadthagen.dev
-    - color: '#F59E0B'
+    - check: audiobookshelf
+      color: '#F59E0B'
       description: Hörbücher / Podcasts
       icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/audiobookshelf.svg
       name: Audiobookshelf
       url: https://audiobookshelf.stadthagen.dev
-    - color: '#AA5CC3'
+    - check: silo
+      color: '#AA5CC3'
       description: Media streaming
       icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg
       name: Silo
       url: https://silo.stadthagen.dev
-    - color: '#175DDC'
+    - check: vaultwarden
+      color: '#175DDC'
       description: Password Manager
       icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/vaultwarden.svg
       name: Vaultwarden
       url: https://vw-ext.stadthagen.dev
-    - color: '#3050FF'
+    - check: searxng
+      color: '#3050FF'
       description: Suchmaschine (LAN)
       icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/searxng.svg
       name: SearXNG
       url: https://searxng.stadthagen.dev
     mcp: true
     sources:
+      audiobookshelf:
+      - key: ${AUDIOBOOKSHELF_KEY}
+        link: https://audiobookshelf.stadthagen.dev
+        url: http://audiobookshelf.audiobookshelf.svc.cluster.local
+      forgejo:
+      - link: https://git.stadthagen.dev
+        repos:
+        - dev/podcraft
+        - dev/paperless-erechnung
+        - dev/vw-restore
+        - ops/k8s-toolbox
+        - ops/unifi-sms
+        token: ${FORGEJO_TOKEN}
+        url: http://forgejo-http.forgejo.svc.cluster.local:3000
+      gatus:
+      - areas:
+          apps: apps
+          homelab: apps
+          plattform: apps
+          sso: apps
+          storage: storage
+        link: https://status.stadthagen.dev
+        threshold: 4
+        url: http://gatus.status.svc.cluster.local
+      homeassistant:
+      - link: https://ha02.stadthagen.dev
+        token: ${HOMEASSISTANT_TOKEN}
+        url: http://192.168.0.106:8123
+      paperless:
+      - link: https://paperless.stadthagen.dev
+        token: ${PAPERLESS_TOKEN}
+        url: http://paperless-web.paperless.svc.cluster.local:8000
       prometheus:
       - alertmanager: http://kube-prometheus-stack-alertmanager.monitoring.svc.cluster.local:9093
         areas:
@@ -129,48 +199,61 @@ data:
           wud: apps
         link: https://prometheus.stadthagen.dev
         url: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
+      proxmox:
+      - secret: ${PROXMOX_SECRET}
+        token: overlook@pve!overlook
+        url: https://pve01.stadthagen.dev:8006
     tools:
-    - color: '#EF7B4D'
+    - check: argocd
+      color: '#EF7B4D'
       description: GitOps
       icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/argo-cd.svg
       name: Argo CD
       url: https://argocd.stadthagen.dev
-    - color: '#F46800'
+    - check: grafana
+      color: '#F46800'
       description: Dashboards und Alerting
       icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grafana.svg
       name: Grafana
       url: https://grafana.stadthagen.dev
-    - color: '#E6522C'
+    - check: prometheus
+      color: '#E6522C'
       description: Metrics und Scrape-Targets
       icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prometheus.svg
       name: Prometheus
       url: https://prometheus.stadthagen.dev
-    - color: '#E6522C'
+    - check: alertmanager
+      color: '#E6522C'
       description: Alert-Routing und Silences
       icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/alertmanager.svg
       name: Alertmanager
       url: https://alert-manager.stadthagen.dev
-    - color: '#326CE5'
+    - check: headlamp
+      color: '#326CE5'
       description: Kubernetes-UI
       icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/headlamp.png
       name: Headlamp
       url: https://headlamp.stadthagen.dev
-    - color: '#F8C21A'
+    - check: hubble
+      color: '#F8C21A'
       description: Cilium-Flows
       icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/cilium.svg
       name: Hubble
       url: https://hubble.stadthagen.dev
-    - color: '#0075A8'
+    - check: longhorn
+      color: '#0075A8'
       description: Verteilter Speicher
       icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/longhorn.svg
       name: Longhorn
       url: https://longhorn.stadthagen.dev
-    - color: '#F46800'
+    - check: loki
+      color: '#F46800'
       description: Log-Aggregation
       icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/loki.svg
       name: Loki
       url: https://loki.stadthagen.dev
-    - color: '#E6522C'
+    - check: kromgo
+      color: '#E6522C'
       description: Metric-Badges (LAN)
       icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prometheus.svg
       name: Kromgo
@@ -185,12 +268,14 @@ data:
       icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/proxmox.svg
       name: Proxmox
       url: https://pve01.stadthagen.dev:8006
-    - color: '#FD4B2D'
+    - check: authentik
+      color: '#FD4B2D'
       description: Identity Provider
       icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/authentik.svg
       name: Authentik
       url: https://idp.stadthagen.dev
-    - color: '#D63C3D'
+    - check: forgejo
+      color: '#D63C3D'
       description: Git und OCI-Registry
       icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/forgejo.svg
       name: Forgejo
@@ -261,6 +346,31 @@ spec:
           env:
             - name: TZ
               value: "Europe/Berlin"
+            - name: PROXMOX_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: overlook-sources
+                  key: PROXMOX_SECRET
+            - name: HOMEASSISTANT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: overlook-sources
+                  key: HOMEASSISTANT_TOKEN
+            - name: FORGEJO_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: overlook-sources
+                  key: FORGEJO_TOKEN
+            - name: PAPERLESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: overlook-sources
+                  key: PAPERLESS_TOKEN
+            - name: AUDIOBOOKSHELF_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: overlook-sources
+                  key: AUDIOBOOKSHELF_KEY
           volumeMounts:
             - name: config
               mountPath: /etc/overlook/overlook.yaml

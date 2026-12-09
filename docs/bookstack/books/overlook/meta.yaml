@@ -1,6 +1,6 @@
 book: Overlook
 cover: cover.png
-book_version: "1.0.0"
-updated: "2026-12-08"
-description: Overlook — LAN-Übersicht auf nXk3 (Prometheus-Bereiche, Tool-Links, Cilium Gateway, kein SSO)
+book_version: "1.1.0"
+updated: "2026-12-09"
+description: Overlook — LAN-Übersicht auf nXk3 (Gatus-Punkte, Today, Aufgaben, Cilium Gateway, kein SSO)
 shelf: Plattform

@@ -25,14 +25,16 @@ Commit `helm-manifest.yaml` after value changes. Page config (sources, apps, too
 - TLS: cert-manager → Secret `overlook-tls`, Gateway listener `https-overlook`
 - DNS: A `overlook` → Gateway VIP `192.168.0.215` (same path as `silo`; not Pangolin)
 
-The config reads Prometheus and Alertmanager in-cluster and links to `https://prometheus.stadthagen.dev`. Gatus is not a source while its pod has no ready endpoints. Further sources stay out until they have a Secret. A set `${VAR}` without that Secret stops Overlook at start.
+The config reads Prometheus, Alertmanager, and Gatus in-cluster. Today and chores come from Proxmox, Home Assistant, Forgejo, Paperless, and Audiobookshelf. Their tokens are `${VAR}` in the ConfigMap and env from Secret `overlook-sources`. A referenced variable that is not set stops Overlook at start. The Deployment uses `secretKeyRef` for all five keys, so the pod does not start until the Secret exists with `PROXMOX_SECRET`, `HOMEASSISTANT_TOKEN`, `FORGEJO_TOKEN`, `PAPERLESS_TOKEN`, and `AUDIOBOOKSHELF_KEY`.
+
+Set the values in SecretSpec (`ansible/playbooks/talos/secrets`, not this repo), then `ansible-playbook site.yaml --tags secrets` from Infra_LAB, then sync. After ConfigMap changes, restart the pod: Overlook reads the file at start.
 
 `mcp: true` answers the Model Context Protocol at `https://overlook.stadthagen.dev/mcp` on the page's own port. The tools only read the snapshot (`problems`, `area`, `today`, `this_week`, `chores`, `apps_and_tools`). There is no login, same as the page, so this host stays on the LAN and off Pangolin and Authentik.
 
 ## NetworkPolicy
 
 - Ingress: Gateway on :8080
-- Egress: namespace `monitoring` :9090 and :9093, namespace `status` :8080 (Gatus pod port, unused until that source returns), and kube-system DNS
+- Egress: namespace `monitoring` :9090 and :9093, namespace `status` :80 and :8080 (Gatus Service and pod port), namespace `paperless` :8000, namespace `audiobookshelf` :80, namespace `forgejo` :3000, `192.168.0.0/24` TCP 8006 and 8123, and kube-system DNS
 
 ## Verify
 

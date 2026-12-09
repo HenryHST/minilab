@@ -1,17 +1,17 @@
 ---
 title: Deploy & Verify
-book_version: "1.0.0"
+book_version: "1.1.0"
 ---
 
 # Deploy & Verify
 
-> **Buch** v1.0.0 · Stand: 2026-12-08
+> **Buch** v1.1.0 · Stand: 2026-12-09
 
 ## Sync
 
 Argo Application `overlook` (ApplicationSet [`applicationset-monitoring.yaml`](../../../../apps/argocd-apps/raw/applicationset-monitoring.yaml)): Pfad `apps/monitoring/overlook`, Namespace `overlook`, Wave 3, Project `monitoring`. Plain YAML, kein Helm. `CreateNamespace` legt den Namespace an.
 
-Es gibt keine Secrets vor dem ersten Sync.
+Secret `overlook-sources` muss vor dem Sync mit den fünf Token-Schlüsseln existieren. Sonst bleibt der Pod auf `CreateContainerConfigError`. Werte setzt SecretSpec, danach `ansible-playbook site.yaml --tags secrets`.
 
 ## Gateway und TLS
 
@@ -35,7 +35,9 @@ NetworkPolicy `overlook`:
 |----------|------|
 | Ingress | TCP 8080 (Gateway; zusätzlich Namespace `overlook`) |
 | Egress | Namespace `monitoring` TCP 9090 und 9093 |
-| Egress | Namespace `status` TCP 8080 (Gatus-Pod-Port, unbenutzt bis eine Quelle dazukommt) |
+| Egress | Namespace `status` TCP 80 und 8080 (Gatus) |
+| Egress | Namespace `paperless` TCP 8000, `audiobookshelf` TCP 80, `forgejo` TCP 3000 |
+| Egress | `192.168.0.0/24` TCP 8006 (Proxmox) und 8123 (Home Assistant) |
 | Egress | Namespace `kube-system` TCP/UDP 53 |
 
 Prometheus- und Alertmanager-Ingress im Stack [`networkpolicy.yaml`](../../../../apps/monitoring/kube-prometheus-stack/manifests/networkpolicy.yaml) lässt die Ports 9090 und 9093 heute auch ohne Namespace-`from` zu. Kromgo hat zusätzlich einen expliziten Selector `kromgo`. Overlook hat keinen eigenen Selector und nutzt die portweite Regel. Diese Policy wird hier nicht geändert.

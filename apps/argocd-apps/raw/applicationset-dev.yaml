@@ -66,10 +66,6 @@ spec:
             path: apps/dev/paperless
             namespace: paperless
             syncWave: "3"
-          - app: audiobookshelf
-            path: apps/dev/audiobookshelf
-            namespace: audiobookshelf
-            syncWave: "3"
           - app: excalidash
             path: apps/dev/excalidash
             namespace: excalidash

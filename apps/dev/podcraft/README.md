@@ -4,7 +4,7 @@ k3s workload control plane for minilab (Classic sidebar SPA) + Vaultwarden resto
 
 - Lab image (SoT): `git.stadthagen.dev/dev/podcraft:<semver>` (+ Dist mirror `registry.stadthagen.dev/dev/podcraft`)
 - Forgejo repo: https://git.stadthagen.dev/dev/podcraft (`.forgejo/workflows/image.yml`, `sbom.yml`)
-- SemVer: file [`VERSION`](VERSION) (current **0.5.4**)
+- SemVer: file [`VERSION`](VERSION) (current **0.5.5**)
 - SBOM: BuildKit OCI attest on push; downloadable CycloneDX/SPDX via Actions workflow **`sbom`** (`workflow_dispatch` / tags `v*`)
 - Runtime host: `https://podcraft.stadthagen.dev`
 - OpenAPI: `/openapi.json`, Swagger `/api/docs` (SPA help remains `/docs`)
@@ -62,7 +62,7 @@ curl -sS -d hello http://127.0.0.1:8080/echo | jq .
 - With backends → `200` + `{ hostname, body, backends: [...] }` (failed hops stay in the graph; root stays 200)
 - `X-Echo-Depth` propagated; depth ≥ 10 stops fan-out (`max echo depth of 10 exceeded`)
 - Opt-in multi-hop demo (same image): [`kustomize/echo-demo`](kustomize/echo-demo) — `kubectl apply -k …` (not in ApplicationSet)
-- UI: Podinfo → **Traffic map** opens a live SVG of browser → pod → backends (polls `/echo` every 10s; Ping refreshes). Responses include `Server-Timing: app;dur=…` for network-time display.
+- UI: Podinfo → **Traffic map** opens a live harbor scene: browser = lighthouse, pods = Podcraft sailboats, leaf endpoints = buoys floating on two water rows; lanes between them animate the flow and are coloured by latency (< 50 ms ok, < 100 ms warn, ≥ 100 ms / error bad). Hover, tap or focus a hop for a tooltip with URL, status, duration, network share and a sparkline of the last 24 pings. Polls `/echo` every 10s; Ping refreshes. Responses include `Server-Timing: app;dur=…` for network-time display.
 
 ## Env
 

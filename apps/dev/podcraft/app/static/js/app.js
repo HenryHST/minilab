@@ -2631,6 +2631,16 @@ function bindPodinfo(root) {
         failed: t(state.locale, "podinfoTrafficFailed"),
         empty: t(state.locale, "podinfoTrafficEmpty"),
         summary: t(state.locale, "podinfoTrafficSummary"),
+        rtt: t(state.locale, "podinfoTrafficRtt"),
+        server: t(state.locale, "podinfoTrafficServer"),
+        legendClient: t(state.locale, "podinfoTrafficLegendClient"),
+        legendPod: t(state.locale, "podinfoTrafficLegendPod"),
+        legendLeaf: t(state.locale, "podinfoTrafficLegendLeaf"),
+        legendError: t(state.locale, "podinfoTrafficLegendError"),
+        tipDur: t(state.locale, "podinfoTrafficTipDur"),
+        tipNet: t(state.locale, "podinfoTrafficTipNet"),
+        tipErr: t(state.locale, "podinfoTrafficTipErr"),
+        tipHistory: t(state.locale, "podinfoTrafficTipHistory"),
       },
     });
   });

@@ -137,6 +137,8 @@ spec:
               value: "https://idp.stadthagen.dev/application/o/termix/"
             - name: OIDC_SCOPES
               value: "openid email profile"
+            - name: OIDC_SILENT_LOGIN_DEFAULT
+              value: "true"
             - name: OIDC_TOKEN_URL
               value: "https://idp.stadthagen.dev/application/o/token/"
             - name: PORT

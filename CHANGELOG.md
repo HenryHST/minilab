@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- **Termix 26.12.0** — Image `ghcr.io/lukegus/termix:26.12.0` (vorher `release-2.9.2`). Liveness `/health/live`, Readiness `/health/ready`. Chart bleibt vendored; Tag ohne `release-`-Präfix. Homepage-Badge und BookStack Termix **1.2.0**.
+- **Termix 26.12.0** — Image `ghcr.io/lukegus/termix:26.12.0` (vorher `release-2.9.2`). Liveness `/health/live`, Readiness `/health/ready`. Chart bleibt vendored; Tag ohne `release-`-Präfix. Homepage-Badge und BookStack Termix **1.2.0**. `OIDC_SILENT_LOGIN_DEFAULT` startet den SSO-Login direkt, statt ihn hinter dem Tab External zu lassen.
 
 ## [1.2.0] - 2026-12-10
 

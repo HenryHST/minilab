@@ -61,6 +61,8 @@ env:
   OIDC_AUTHORIZATION_URL: https://idp.stadthagen.dev/application/o/authorize/
   OIDC_TOKEN_URL: https://idp.stadthagen.dev/application/o/token/
   OIDC_SCOPES: openid email profile
+  # 26.12 puts SSO on a second tab. Start it immediately; the fresh DB has no local users.
+  OIDC_SILENT_LOGIN_DEFAULT: "true"
   OIDC_ADMIN_GROUP: Termix Admins
   OIDC_GROUP_CLAIM: groups
   DATABASE_POOL_MAX: "10"

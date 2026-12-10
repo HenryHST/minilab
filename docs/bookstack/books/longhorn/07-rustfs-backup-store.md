@@ -1,12 +1,12 @@
 ---
 title: RustFS Backup Store
-book_version: "1.1.0"
+book_version: "1.3.0"
 ---
 
 
 # RustFS Backup Store (pi7cl)
 
-> **Buch** v1.1.0 · Stand: 2026-10-16
+> **Buch** v1.3.0 · Stand: 2026-12-10
 
 Longhorn speichert Volume-Backups in einem **S3-kompatiblen** Store auf dem Raspberry Pi **pi7cl** (Debian 13, feste IP `192.168.0.107`).
 
@@ -20,7 +20,8 @@ Longhorn speichert Volume-Backups in einem **S3-kompatiblen** Store auf dem Rasp
 | S3 API | `http://192.168.0.107:9000` |
 | Console | `http://192.168.0.107:9001` |
 | Bucket | `longhorn-backups` |
-| Gatus | Endpoint `rustfs` → `GET /health` → 200 |
+| Gatus | `rustfs` (`/health`), `rustfs-console-oidc`, `rustfs-audit` |
+| Audit | Webhook → `https://rustfs-audit.stadthagen.dev/rustfs` → Loki |
 
 Diagramm: Infra_LAB [`longhorn-rustfs-backup`](https://github.com/HenryHST/Infra_LAB/blob/main/docs/diagrams/archify/longhorn-rustfs-backup.html).
 
@@ -64,8 +65,44 @@ Einmaliger Check: NFS `192.168.0.25:/infra01/longhorn-backups` war **leer** (0 B
 
 ## Monitoring
 
-- **Gatus:** HTTP `/health` → 200.
+- **Gatus:** HTTP `/health` → 200, dazu Console-OIDC und der Audit-Empfänger.
 - **Prometheus:** RustFS hat kein natives `/metrics`. OTLP HTTP → otel-collector LoadBalancer `http://192.168.0.219:4318` (`RUSTFS_OBS_ENDPOINT`); Collector exportiert Prometheus auf `:8889` (ServiceMonitor).
+- **Audit-Log:** jede API-Anfrage, siehe unten. Das ist kein Bucket-Event.
+
+## Audit → Loki
+
+RustFS auf pi7cl schickt jeden API-Aufruf an den Empfänger im Talos-Cluster. Der Empfänger schreibt nach Loki. Es gibt keinen Filter in RustFS: List und Get landen mit im Strom.
+
+| | |
+|--|--|
+| Zielname | `primary` (Env-Suffix `_PRIMARY`) |
+| Endpoint | `https://rustfs-audit.stadthagen.dev/rustfs` |
+| Health-Check | `HEAD /` auf dem Empfänger, **ohne** Bearer |
+| Auth | `Authorization: Bearer`, Secret `rustfs/rustfs-audit`, Key `token` |
+| SecretSpec | `RUSTFS_AUDIT_WEBHOOK_TOKEN` — derselbe Wert in `ansible/playbooks/talos/secrets` und `ansible/playbooks/k3s_cluster/secrets` (getrennte Age-Dateien) |
+| Queue | `/var/lib/rustfs/audit` auf der Host-Disk (uid 10001), nicht auf einem Longhorn-PVC |
+| Allowlist | `RUSTFS_OUTBOUND_ALLOW_ORIGINS=https://idp.stadthagen.dev,https://rustfs-audit.stadthagen.dev` |
+| Loki | `{job="rustfs-audit"}` — Labels `api`, `status`, `bucket`, `class`. Pfad und Access Key nur in der Zeile |
+| Alerts | `RustFSAuditAuthFailures` (viele 401/403), `RustFSAuditBucketDelete` |
+
+Leeres Token: Ansible schreibt kein Audit-Env und bricht das Play nicht ab. Zustellung ist at-least-once; der Empfänger erkennt eine wiederholte `requestID` in diesem Prozess.
+
+Reihenfolge, sonst restartet RustFS gegen einen Namen, den es nicht erreicht:
+
+1. minilab pushen (Argo: Deployment `rustfs-audit`, Gateway-Listener `https-rustfs-audit`, Zertifikat, Gatus, Loki-Regel).
+2. UniFi-DNS: `rustfs-audit.stadthagen.dev` → Traefik-VIP `192.168.0.215` (`terraform/unifi`).
+3. Talos-Playbook: `ansible-playbook site.yaml --tags secrets` (Secret `rustfs/rustfs-audit`).
+4. k3s-Playbook: `ansible-playbook site.yaml --tags rustfs --limit pi7cl` (Host-Env und Neustart).
+
+```bash
+curl -fsSI https://rustfs-audit.stadthagen.dev/
+# Grafana / Loki:
+# {job="rustfs-audit"}
+# {job="rustfs-audit", class="auth"}
+# {job="rustfs-audit", api="DeleteBucket"}
+```
+
+Manifeste: minilab `apps/infra/rustfs/audit-receiver.yaml`. Rolle: Infra_LAB `roles/rustfs`.
 
 ## ADR
 

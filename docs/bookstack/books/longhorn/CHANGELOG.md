@@ -1,5 +1,11 @@
 # Changelog — Buch Longhorn
 
+## [1.3.0] - 2026-12-10
+
+### Added
+
+- Kapitel **RustFS Backup Store**: Audit-Webhook nach Loki (Empfänger im Talos-Cluster, SecretSpec in beiden Age-Dateien, Gatus `rustfs-audit`)
+
 - 2026-11-28: App-/Rollback-NFS auf UniFi → **NFSv4.1** (`vers=4.1`, Client-Pfad `/infra01/...`)
 
 ## [1.2.0] - 2026-10-28

@@ -439,6 +439,15 @@ config:
       conditions:
         - "[STATUS] == 200"
       alerts: *pushover
+    - name: rustfs-audit
+      group: storage
+      url: https://rustfs-audit.stadthagen.dev/
+      interval: 2m
+      client:
+        timeout: 10s
+      conditions:
+        - "[STATUS] == 200"
+      alerts: *pushover
     - name: pangolin
       group: extern
       url: https://pangolin.stadthagen.dev

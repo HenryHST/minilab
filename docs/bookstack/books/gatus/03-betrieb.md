@@ -10,7 +10,7 @@ Intervalle: Kernsysteme **1 Minute**, die meisten Apps/SSO/Storage **2 Minuten**
 | `apps` | HTTP 200 | Die App antwortet selbst (Tools, Homepage, Vaultwarden `/alive`, Longhorn, Headlamp und weitere) |
 | `plattform` | HTTP 200 auf dem Health-Pfad | Grafana, Prometheus, Alertmanager, Loki, Argo CD, WUD |
 | `sso` | `ignore-redirect`, Status **302** | Traefik und der Authentik-Outpost antworten (Hubble, Registry UI, Stirling PDF) |
-| `storage` | HTTP 200 | RustFS LAN `/health` und Console-OIDC-Provider |
+| `storage` | HTTP 200 | RustFS LAN `/health`, Console-OIDC-Provider und Audit-Empfänger `https://rustfs-audit.stadthagen.dev/` |
 | `extern` | HTTP 200, Mail zusätzlich TCP 465 | Pangolin und `mail.henrystadthagen.de`. Port 465 ist der SMTP-Relay der Apps |
 
 Gatus folgt Redirects. Ohne `ignore-redirect` landet ein ForwardAuth-Dienst auf der Authentik-Loginseite und der Check wird grün, obwohl die App nicht antwortet. In der Gruppe `sso` wird der Redirect deshalb nicht verfolgt.
@@ -43,7 +43,7 @@ NFS-Backup-CronJobs haben ein Fenster von 30 Minuten ab der Cron-Minute, Zeitzon
 
 `https://status.stadthagen.dev/uebersicht` zeigt Health-Badges und verlangt kein Login. Die Homepage bettet die Seite ein. Historie und die volle Liste bleiben hinter OIDC.
 
-Ein neuer Gatus-Check braucht ein Bild auf dieser Seite. Der Badge-Schlüssel ist `gruppe_name`, zum Beispiel `extern_mail-smtp`. Abschnitte: homelab, apps, plattform (inkl. WUD), sso, **storage** (RustFS), extern.
+Ein neuer Gatus-Check braucht ein Bild auf dieser Seite. Der Badge-Schlüssel ist `gruppe_name`, zum Beispiel `extern_mail-smtp`. Abschnitte: homelab, apps, plattform (inkl. WUD), sso, **storage** (RustFS: `storage_rustfs`, `storage_rustfs-console-oidc`, `storage_rustfs-audit`), extern.
 
 ### nXk3 cluster / pis (Kromgo)
 

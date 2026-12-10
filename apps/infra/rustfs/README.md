@@ -16,3 +16,18 @@ Create an A (and optional AAAA) record for `rustfs.stadthagen.dev` pointing at t
 ## S3 API
 
 Longhorn BackupTarget keeps using `http://192.168.0.107:9000` (not published here).
+
+## Audit → Loki
+
+`rustfs-audit` receives RustFS audit webhooks and pushes them to Loki (`{job="rustfs-audit"}`). `HEAD /` is open for the RustFS origin check. `POST /rustfs` requires `Authorization: Bearer` from Secret `rustfs-audit` / `token`.
+
+The process on pi7cl stays off until SecretSpec `RUSTFS_AUDIT_WEBHOOK_TOKEN` is set in **both** age stores (they are separate copies): `ansible/playbooks/talos/secrets` (this Deployment) and `ansible/playbooks/k3s_cluster/secrets` (host env). Then:
+
+```bash
+# talos playbook root
+ansible-playbook site.yaml --tags secrets
+# k3s_cluster playbook root — restarts RustFS
+ansible-playbook site.yaml --tags rustfs --limit pi7cl
+```
+
+Grafana: `{job="rustfs-audit"}`. Auth bursts and `DeleteBucket` alert via the Loki ruler. Object paths and access keys stay in the log line, not in labels.

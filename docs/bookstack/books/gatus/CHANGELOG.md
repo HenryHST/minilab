@@ -1,5 +1,11 @@
 # Changelog — Buch Gatus
 
+## [1.2.2] - 2026-12-10
+
+### Changed
+
+- Betrieb: Gruppe `storage` prüft zusätzlich den RustFS-Audit-Empfänger (`rustfs-audit`, Badge `storage_rustfs-audit`)
+
 - 2026-11-28: NFS-Backup Mount → **NFSv4.1** (`vers=4.1`)
 
 ## [1.2.1] - 2026-10-21

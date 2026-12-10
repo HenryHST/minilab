@@ -369,6 +369,19 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    - name: https-rustfs-audit
+      protocol: HTTPS
+      port: 443
+      hostname: "rustfs-audit.stadthagen.dev"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: rustfs-audit-tls
+            namespace: rustfs
+      allowedRoutes:
+        namespaces:
+          from: All
     - name: https-searxng
       protocol: HTTPS
       port: 443

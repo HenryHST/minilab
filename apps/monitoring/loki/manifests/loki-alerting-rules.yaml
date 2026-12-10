@@ -61,3 +61,32 @@ data:
               description: |
                 Host `{{ $labels.host }}` logged filesystem or I/O errors for over 5 minutes.
                 Explore: {job="syslog"} | host=~"{{ $labels.host }}.*" |~ "(?i)I/O error|ext4|XFS"
+
+      - name: baseline.rustfs.audit
+        interval: 1m
+        rules:
+          - alert: RustFSAuditAuthFailures
+            expr: |
+              sum(count_over_time({job="rustfs-audit", class="auth"}[15m])) > 20
+            for: 5m
+            labels:
+              severity: warning
+              source: loki
+            annotations:
+              summary: "RustFS audit shows repeated authentication failures"
+              description: |
+                More than 20 RustFS API calls returned 401 or 403 in 15 minutes.
+                Explore: {job="rustfs-audit", class="auth"}
+
+          - alert: RustFSAuditBucketDelete
+            expr: |
+              sum by (bucket) (count_over_time({job="rustfs-audit", api="DeleteBucket"}[15m])) > 0
+            for: 0m
+            labels:
+              severity: critical
+              source: loki
+            annotations:
+              summary: "RustFS bucket {{ $labels.bucket }} was deleted"
+              description: |
+                DeleteBucket was recorded for `{{ $labels.bucket }}`.
+                Explore: {job="rustfs-audit", api="DeleteBucket"}

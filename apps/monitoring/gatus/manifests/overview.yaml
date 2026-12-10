@@ -107,6 +107,7 @@ data:
       <h2 title="Object Storage / Console OIDC">storage</h2>
       <img alt="rustfs" title="RustFS S3 health — HTTP 200 (:9000/health)" src="/api/v1/endpoints/storage_rustfs/health/badge.svg">
       <img alt="rustfs-console-oidc" title="RustFS Console OIDC providers — HTTP 200" src="/api/v1/endpoints/storage_rustfs-console-oidc/health/badge.svg">
+      <img alt="rustfs-audit" title="RustFS audit receiver — HTTP 200 (HEAD /)" src="/api/v1/endpoints/storage_rustfs-audit/health/badge.svg">
       <h2 title="Externe Dienste">extern</h2>
       <img alt="pangolin" title="Pangolin — HTTP 200" src="/api/v1/endpoints/extern_pangolin/health/badge.svg">
       <img alt="mail" title="Mail Web — HTTP 200 (mail.henrystadthagen.de)" src="/api/v1/endpoints/extern_mail/health/badge.svg">

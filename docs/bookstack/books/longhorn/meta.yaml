@@ -1,6 +1,6 @@
 book: Longhorn
 cover: cover.png
-book_version: "1.2.0"
-updated: "2026-10-16"
-description: Longhorn — Default-Storage, Snapshots, RustFS S3 Backup auf pi7cl
+book_version: "1.3.0"
+updated: "2026-12-10"
+description: Longhorn — Default-Storage, Snapshots, RustFS S3 Backup auf pi7cl, Audit-Webhook nach Loki
 shelf: Plattform

@@ -52,6 +52,7 @@ data:
     check vaultwarden.stadthagen.dev "200,302"
     check web.stadthagen.dev "200,302"
     check rustfs.stadthagen.dev "200,302,401,403"
+    check rustfs-audit.stadthagen.dev "200"
     echo "----"
     redir="$(curl -sk --connect-timeout 5 --max-time 10 \
       --resolve "argocd.stadthagen.dev:80:${VIP}" \

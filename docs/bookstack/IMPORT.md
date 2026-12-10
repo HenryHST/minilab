@@ -127,15 +127,9 @@ Manifeste: `apps/ops/newt/`. Argo App `newt` (Wave 0).
 
 ## 4f. Silo
 
-Buch **Silo** — Reihenfolge aus `books/silo/` (**v1.0.0**):
+Der Betrieb liegt in minilab_b. Der BookStack-Import dieser Kapitel kommt aus [`docs/bookstack/books/silo`](https://github.com/HenryHST/minilab_b/tree/main/docs/bookstack/books/silo) (**v1.1.0**): Übersicht, Deploy & Verify, OIDC mit Authentik, Storage & Libraries, Quellen.
 
-1. Übersicht
-2. Deploy & Verify
-3. OIDC mit Authentik
-4. Storage & Libraries
-5. Quellen
-
-Manifeste: `apps/dev/silo/`. Argo ApplicationSet `dev`. IdP-Kurzform: Infra_LAB Authentik Runtime Kap. Integrate Silo.
+Manifeste: minilab_b `apps/fun/silo`. Argo ApplicationSet `fun`. Dieses Repo hat unter `books/silo/` nur den Hinweis. Gateway und Gatus bleiben hier. IdP-Kurzform: Infra_LAB Authentik Runtime Kap. Integrate Silo.
 
 ## 4g. Overlook
 

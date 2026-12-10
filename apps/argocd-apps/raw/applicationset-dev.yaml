@@ -8,9 +8,6 @@ metadata:
 spec:
   goTemplate: true
   goTemplateOptions: ["missingkey=error"]
-  # Holds workload objects when an element leaves this set. Removed again after Silo is owned by minilab_b.
-  syncPolicy:
-    preserveResourcesOnDeletion: true
   generators:
     - list:
         elements:

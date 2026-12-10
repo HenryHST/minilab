@@ -1,6 +1,0 @@
-apiVersion: v2
-name: silo
-description: Silo Server omnibus (media streaming) for nXk3 GitOps
-type: application
-version: 0.1.0
-appVersion: "build-3277"

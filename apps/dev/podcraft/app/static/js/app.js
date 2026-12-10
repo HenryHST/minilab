@@ -10,6 +10,7 @@ import { paintScheduleClock, parseHm, scheduleClockShellHtml } from "./schedule-
 import { timezoneSelectHtml } from "./timezones.js";
 import { bindLiqSwitch, bindLiqToggles, liqRowHtml } from "./ui-liq.js";
 import { bindLbiFields, lbiFieldHtml } from "./ui-lbi.js";
+import { bindSmsScene, smsSceneHtml, splitUtf8Parts } from "./ui-sms.js";
 import { closeTrafficMap, openTrafficMap } from "./ui-traffic.js";
 
 const PREF = {
@@ -102,6 +103,7 @@ const state = {
   logItems: [],
   smsStatus: null,
   smsSending: false,
+  smsLast: null,
 };
 
 let tipEl;
@@ -1265,9 +1267,24 @@ function backupDetailHtml() {
     <button type="button" class="backup-detail-btn" id="bdAction">${escapeHtml(t(state.locale, "bdApply"))}</button>`;
 }
 
-function smsUtf8Parts(text, max = 64) {
-  const enc = new TextEncoder().encode(text || "");
-  return Math.max(1, Math.ceil(enc.length / max));
+function smsUtf8Parts(text) {
+  return Math.max(1, splitUtf8Parts(text).length);
+}
+
+/** Unwrap FastAPI `{"detail": ...}` (possibly nested from the bridge) into a readable line. */
+function smsErrorText(err) {
+  let msg = String(err?.message || err || "").trim();
+  for (let i = 0; i < 3 && msg.startsWith("{"); i++) {
+    try {
+      const obj = JSON.parse(msg);
+      const d = obj?.detail;
+      if (d == null) break;
+      msg = typeof d === "string" ? d.trim() : JSON.stringify(d);
+    } catch {
+      break;
+    }
+  }
+  return msg || "error";
 }
 
 function smsStatusLabel(st) {
@@ -1279,70 +1296,73 @@ function smsStatusLabel(st) {
   return t(state.locale, "smsConnected");
 }
 
-function smsModemHealthy(st) {
-  return !!(st && st.bridge_configured && !st.last_error);
+function smsSceneLabels() {
+  return {
+    sceneAria: t(state.locale, "smsSceneAria"),
+    recipient: t(state.locale, "smsRecipient"),
+    previewEmpty: t(state.locale, "smsPreviewEmpty"),
+    previewPart: t(state.locale, "smsPreviewPart"),
+    delivered: t(state.locale, "smsDelivered"),
+    failed: t(state.locale, "smsFailed"),
+    quota: t(state.locale, "smsQuota"),
+    quotaOf: t(state.locale, "smsQuotaOf"),
+  };
 }
 
-function pageSms() {
-  const st = state.smsStatus;
-  const healthy = smsModemHealthy(st);
+function smsMetaHtml(st) {
   const sent = st ? `${st.sent_today ?? 0} / ${st.daily_cap ?? 0}` : "—";
   const host = st?.host || "—";
   const rate = st?.rate_per_minute != null ? `${st.rate_per_minute}/min` : "—";
   const prefixes = st?.allow_prefixes || "+49";
-  const statusCls = healthy ? "ok" : "err";
-  const downCls = healthy ? "" : "is-down";
+  return `
+    <div id="smsMeta">
+      <div class="sms-meta">
+        <div class="modem-chip">
+          <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h10"/></svg></div>
+          <div>
+            <div class="chip-k">${escapeHtml(t(state.locale, "smsHost"))}</div>
+            <div class="chip-v">${escapeHtml(host)}</div>
+          </div>
+        </div>
+        <div class="modem-chip">
+          <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg></div>
+          <div>
+            <div class="chip-k">${escapeHtml(t(state.locale, "smsSentToday"))}</div>
+            <div class="chip-v">${escapeHtml(sent)}</div>
+          </div>
+        </div>
+        <div class="modem-chip">
+          <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg></div>
+          <div>
+            <div class="chip-k">${escapeHtml(t(state.locale, "smsRate"))}</div>
+            <div class="chip-v">${escapeHtml(rate)}</div>
+          </div>
+        </div>
+      </div>
+      ${
+        st?.last_error
+          ? `<p class="hint" style="margin:0.35rem 0 0;color:var(--danger);padding:0 0.7rem">${escapeHtml(st.last_error)}</p>`
+          : ""
+      }
+      <p class="hint" style="margin:0.35rem 0 0.5rem;padding:0 0.7rem">${escapeHtml(t(state.locale, "smsAllowHint", { prefixes }))}</p>
+    </div>`;
+}
+
+function pageSms() {
+  const st = state.smsStatus;
+  const last = state.smsLast;
+  const draft = last && !last.ok ? last : { to: "", message: "" };
   return `
     <section id="page-sms" aria-label="${escapeHtml(t(state.locale, "navSms"))}">
       <p class="hint" style="margin:0">
         ${escapeHtml(t(state.locale, "smsIntroBefore"))}<a class="sms-bridge-link" href="https://sms.stadthagen.dev" target="_blank" rel="noopener">sms.stadthagen.dev</a>${escapeHtml(t(state.locale, "smsIntroAfter"))}
         ${escapeHtml(t(state.locale, "smsIntroDocsBefore"))}<a class="sms-bridge-link" href="/docs#docs-sms">${escapeHtml(t(state.locale, "smsIntroDocsLink"))}</a>${escapeHtml(t(state.locale, "smsIntroDocsAfter"))}
       </p>
-      <article class="card" id="statusCard">
-        <div class="card-head"><h2>${escapeHtml(t(state.locale, "smsModem"))}</h2></div>
-        <div class="sms-card-body">
-          <div class="modem-a-hero">
-            <div class="modem-a-status ${downCls}">
-              <div class="signal-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M7 17a5 5 0 0 1 10 0"/><path d="M5 14a8 8 0 0 1 14 0"/><path d="M3 11a11 11 0 0 1 18 0"/><circle cx="12" cy="20" r="1.2" fill="currentColor" stroke="none"/></svg>
-              </div>
-              <span class="badge-pill"><span class="sms-dot ${statusCls}"></span><span>${escapeHtml(smsStatusLabel(st))}</span></span>
-            </div>
-            <div class="modem-a-meta">
-              <div class="modem-chip">
-                <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h10"/></svg></div>
-                <div>
-                  <div class="chip-k">${escapeHtml(t(state.locale, "smsHost"))}</div>
-                  <div class="chip-v">${escapeHtml(host)}</div>
-                </div>
-              </div>
-              <div class="modem-chip">
-                <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg></div>
-                <div>
-                  <div class="chip-k">${escapeHtml(t(state.locale, "smsSentToday"))}</div>
-                  <div class="chip-v">${escapeHtml(sent)}</div>
-                </div>
-              </div>
-              <div class="modem-chip">
-                <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg></div>
-                <div>
-                  <div class="chip-k">${escapeHtml(t(state.locale, "smsRate"))}</div>
-                  <div class="chip-v">${escapeHtml(rate)}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-          ${
-            st?.last_error
-              ? `<p class="hint" style="margin:0.55rem 0 0;color:var(--danger);padding:0">${escapeHtml(st.last_error)}</p>`
-              : ""
-          }
-          <p class="hint" style="margin:0.55rem 0 0;padding:0">${escapeHtml(t(state.locale, "smsAllowHint", { prefixes }))}</p>
-        </div>
-      </article>
-      <article class="card">
+      <article class="card" id="smsCard">
         <div class="card-head"><h2>${escapeHtml(t(state.locale, "smsSendTitle"))}</h2></div>
         <div class="sms-card-body">
+          ${smsSceneHtml(smsSceneLabels())}
+          ${smsMetaHtml(st)}
           <form class="sms-form" id="smsSendForm">
             <div class="row">
               ${lbiFieldHtml({
@@ -1351,6 +1371,7 @@ function pageSms() {
                 label: t(state.locale, "smsTo"),
                 type: "tel",
                 required: true,
+                value: draft.to || "",
                 extraAttrs: 'inputmode="tel" autocomplete="tel"',
                 escapeHtml,
               })}
@@ -1360,6 +1381,7 @@ function pageSms() {
                 label: t(state.locale, "smsMessage"),
                 multiline: true,
                 required: true,
+                value: draft.message || "",
                 extraAttrs: 'maxlength="480"',
                 height: 96,
                 escapeHtml,
@@ -1390,20 +1412,24 @@ async function refreshSms() {
   }
 }
 
+let smsScene = null;
+
+function smsApplyStatus(root) {
+  const st = state.smsStatus;
+  smsScene?.setStatus(st, smsStatusLabel(st));
+  const meta = root?.querySelector("#smsMeta");
+  if (meta) {
+    const next = el(smsMetaHtml(st));
+    meta.replaceWith(next);
+  }
+}
+
 async function pollSms() {
   if (smsPolling || !state.me || activePageId() !== "sms" || document.hidden) return;
   smsPolling = true;
   try {
     await refreshSms();
-    if (activePageId() === "sms") {
-      const root = document.getElementById("app");
-      const card = root?.querySelector("#statusCard");
-      if (card) {
-        const tmp = el(`<div>${pageSms()}</div>`);
-        const next = tmp.querySelector("#statusCard");
-        if (next) card.replaceWith(next);
-      }
-    }
+    if (activePageId() === "sms") smsApplyStatus(document.getElementById("app"));
   } finally {
     smsPolling = false;
   }
@@ -1411,40 +1437,79 @@ async function pollSms() {
 
 function bindSms(root) {
   bindLbiFields(root);
+  smsScene?.destroy();
+  smsScene = bindSmsScene(root, { reduceMotion, labels: smsSceneLabels() });
+  smsApplyStatus(root);
+
+  const to = root.querySelector("#smsTo");
   const msg = root.querySelector("#smsMsg");
   const hint = root.querySelector("#smsCharHint");
-  const updateHint = () => {
-    if (!hint || !msg) return;
-    hint.textContent = t(state.locale, "smsCharHint", {
-      n: msg.value.length,
-      parts: smsUtf8Parts(msg.value),
-    });
+  const btn = root.querySelector("#smsSendBtn");
+  const updateDraft = () => {
+    if (!msg) return;
+    smsScene?.setDraft({ to: to?.value || "", message: msg.value });
+    if (hint) {
+      hint.textContent = t(state.locale, "smsCharHint", {
+        n: msg.value.length,
+        parts: smsUtf8Parts(msg.value),
+      });
+    }
   };
-  msg?.addEventListener("input", updateHint);
-  updateHint();
+  to?.addEventListener("input", updateDraft);
+  msg?.addEventListener("input", updateDraft);
+  updateDraft();
+
+  // Restore the outcome of the last send once (page was re-rendered after the request).
+  const last = state.smsLast;
+  if (last) {
+    state.smsLast = null;
+    if (last.ok && Date.now() - last.at < 4000) {
+      smsScene?.setDraft({ to: last.to, message: last.message });
+      smsScene?.delivered({ parts: last.parts, silent: true });
+    } else if (!last.ok) {
+      smsScene?.failed(last.error);
+    }
+  }
+
+  const setBusy = (busy) => {
+    state.smsSending = busy;
+    if (btn) {
+      btn.disabled = busy;
+      btn.textContent = t(state.locale, busy ? "smsSending" : "smsSend");
+    }
+  };
 
   root.querySelector("#smsSendForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const to = root.querySelector("#smsTo")?.value?.trim() || "";
+    const toVal = to?.value?.trim() || "";
     const message = msg?.value || "";
-    if (!to || !message || state.smsSending) return;
-    state.smsSending = true;
+    if (!toVal || !message || state.smsSending) return;
+    const parts = smsUtf8Parts(message);
+    setBusy(true);
     state.error = "";
-    render();
+    const anim = smsScene ? smsScene.send(parts) : Promise.resolve();
     try {
       const out = await api("/api/v1/sms/send", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...headers() },
-        body: JSON.stringify({ to, message }),
+        body: JSON.stringify({ to: toVal, message }),
       });
+      await anim;
+      const sentParts = out?.parts || parts;
+      smsScene?.delivered({ parts: sentParts });
+      state.smsLast = { ok: true, parts: sentParts, to: toVal, message, at: Date.now() };
       state.toastOk = true;
-      state.toast = t(state.locale, "smsToastSent", { parts: out?.parts || 1 });
+      state.toast = t(state.locale, "smsToastSent", { parts: sentParts });
       await refreshSms();
     } catch (err) {
+      const error = smsErrorText(err).slice(0, 300);
+      smsScene?.failed(error);
+      state.smsLast = { ok: false, to: toVal, message, error, at: Date.now() };
       state.toastOk = false;
-      state.error = String(err.message || err).slice(0, 300);
+      state.error = error;
+      await new Promise((r) => setTimeout(r, reduceMotion ? 0 : 1300));
     } finally {
-      state.smsSending = false;
+      setBusy(false);
       render();
     }
   });

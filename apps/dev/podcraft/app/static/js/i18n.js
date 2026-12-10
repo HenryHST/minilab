@@ -263,9 +263,9 @@ const STRINGS = {
       "Test-SMS über den UniFi-Bridge-Service. Modem-Status und Senden laufen im Podcraft-BFF; Logs und Authentik-Webhooks bleiben unter sms.stadthagen.dev.",
     docsSmsSee: "Was du siehst",
     docsSmsSee1:
-      "<strong>Modem</strong> — Hero-Status mit Signal, Badge (verbunden / offline / dry-run) und Chips für Host, heute gesendet und Rate.",
+      "<strong>Hafen-Szene</strong> — der Steg ist das Modem: Leuchtfeuer grün (verbunden), gelb (dry-run), rot blinkend (offline); der Pegelstab zeigt das Tageskontingent. Darunter Chips für Host, heute gesendet und Rate.",
     docsSmsSee2:
-      "<strong>Fehlerzeile</strong> — erscheint nur bei <code>last_error</code> (z. B. SSH/Host-Key).",
+      "<strong>Handy am Ufer</strong> — Live-Vorschau deiner Nachricht als Sprechblasen, eine pro 64-Byte-Teil. Beim Senden treibt pro Teil eine Flaschenpost hinüber; Zustellung oder Fehler stehen unter der Vorschau. Die Fehlerzeile erscheint nur bei <code>last_error</code> (z. B. SSH/Host-Key).",
     docsSmsSee3:
       "<strong>Prefix-Hinweis</strong> — erlaubte Nummernprefixe und 64-UTF-8-Byte-Teile pro SMS.",
     docsSmsSend: "Test-SMS senden",
@@ -408,6 +408,14 @@ const STRINGS = {
     smsToastSent: "Gesendet ({parts} Teil)",
     smsNotConfigured: "SMS-Bridge ist nicht konfiguriert (Token/URL).",
     smsLoadError: "Modem-Status konnte nicht geladen werden.",
+    smsSceneAria: "Flaschenpost-Szene: Modem-Steg mit Leuchtfeuer und Tagespegel links, Empfänger-Handy am Ufer rechts",
+    smsRecipient: "Empfänger",
+    smsPreviewEmpty: "Deine Nachricht erscheint hier…",
+    smsPreviewPart: "Teil {i}/{n} · {b}/64 B",
+    smsDelivered: "Zugestellt",
+    smsFailed: "Nicht zugestellt",
+    smsQuota: "Tageskontingent",
+    smsQuotaOf: "{sent} / {cap}",
   },
   en: {
     tagline: "Homelab workload control — day/night, restore, logs.",
@@ -672,9 +680,9 @@ const STRINGS = {
       "Test SMS via the UniFi bridge service. Modem status and send go through the Podcraft BFF; logs and Authentik webhooks stay on sms.stadthagen.dev.",
     docsSmsSee: "What you see",
     docsSmsSee1:
-      "<strong>Modem</strong> — hero status with signal, badge (connected / offline / dry-run) and chips for host, sent today and rate.",
+      "<strong>Harbor scene</strong> — the pier is the modem: beacon green (connected), yellow (dry-run), red blinking (offline); the gauge shows the daily quota. Chips below for host, sent today and rate.",
     docsSmsSee2:
-      "<strong>Error line</strong> — only when <code>last_error</code> is set (e.g. SSH/host key).",
+      "<strong>Phone on the shore</strong> — live preview of your message as bubbles, one per 64-byte part. On send one bottle per part drifts across; delivery or failure shows under the preview. The error line only appears when <code>last_error</code> is set (e.g. SSH/host key).",
     docsSmsSee3:
       "<strong>Prefix hint</strong> — allowed number prefixes and 64 UTF-8 byte parts per SMS.",
     docsSmsSend: "Send a test SMS",
@@ -817,6 +825,14 @@ const STRINGS = {
     smsToastSent: "Sent ({parts} part)",
     smsNotConfigured: "SMS bridge is not configured (token/URL).",
     smsLoadError: "Could not load modem status.",
+    smsSceneAria: "Message-in-a-bottle scene: modem pier with beacon and daily gauge on the left, recipient phone on the shore to the right",
+    smsRecipient: "Recipient",
+    smsPreviewEmpty: "Your message appears here…",
+    smsPreviewPart: "Part {i}/{n} · {b}/64 B",
+    smsDelivered: "Delivered",
+    smsFailed: "Not delivered",
+    smsQuota: "Daily quota",
+    smsQuotaOf: "{sent} / {cap}",
   },
 };
 

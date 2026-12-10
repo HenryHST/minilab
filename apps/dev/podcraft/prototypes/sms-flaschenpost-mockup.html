@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PROTOTYPE — Podcraft SMS Flaschenpost</title>
+  <link rel="stylesheet" href="../app/static/css/app.css" />
+  <!-- Serve from apps/dev/podcraft: python3 -m http.server 8765 → /prototypes/sms-flaschenpost-mockup.html -->
+  <style>
+    body { margin: 0; padding: 1.25rem; background: var(--bg); color: var(--text); font-family: var(--font); }
+    .proto-bar {
+      position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 100;
+      display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; padding: 0.45rem;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 999px; box-shadow: 0 8px 28px rgba(0,0,0,.35);
+      max-width: calc(100vw - 1.5rem);
+    }
+    .proto-bar button, .proto-bar label { min-height: 34px; padding: 0 0.7rem; border-radius: 999px; border: 1px solid var(--border); background: var(--panel-2); font: inherit; font-size: 0.76rem; color: var(--text); display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; }
+    .proto-bar input[type=range] { width: 90px; }
+  </style>
+</head>
+<body>
+  <section id="page-sms" aria-label="SMS">
+    <p class="hint" style="margin:0">Test-SMS über den UniFi-Bridge-Service. Modem-Logs und Authentik-Webhooks bleiben unter <a class="sms-bridge-link" href="#">sms.stadthagen.dev</a>.</p>
+    <article class="card">
+      <div class="card-head"><h2>SMS senden</h2></div>
+      <div class="sms-card-body">
+        <div id="scene"></div>
+        <div class="sms-meta" id="smsMeta">
+          <div class="modem-chip"><div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h10"/></svg></div><div><div class="chip-k">Host</div><div class="chip-v">unifi-sms</div></div></div>
+          <div class="modem-chip"><div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg></div><div><div class="chip-k">Heute gesendet</div><div class="chip-v" id="sentChip">12 / 50</div></div></div>
+          <div class="modem-chip"><div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg></div><div><div class="chip-k">Rate</div><div class="chip-v">5/min</div></div></div>
+        </div>
+        <p class="hint" style="margin:0.35rem 0 0.5rem;padding:0 0.7rem">Erlaubte Prefixe: +49 · max. 64 UTF-8-Bytes pro SMS-Teil</p>
+        <form class="sms-form" id="f" style="padding:0 0.35rem 0.35rem">
+          <div class="row">
+            <label class="lbi" style="display:grid;gap:.3rem"><span class="hint" style="padding:0">An</span><input id="to" class="input" type="tel" value="+49 151 2345678" style="min-height:44px;padding:0 .7rem;border-radius:8px;border:1px solid var(--border);background:var(--panel-2);color:inherit;font:inherit"></label>
+            <label class="lbi" style="display:grid;gap:.3rem"><span class="hint" style="padding:0">Nachricht</span><textarea id="msg" rows="3" maxlength="480" style="padding:.5rem .7rem;border-radius:8px;border:1px solid var(--border);background:var(--panel-2);color:inherit;font:inherit">Moin! Die Flaschenpost-Vorschau zeigt jede SMS als eigene Sprechblase — mit Umlauten (ÄÖÜ) und Emoji 🚢 wird's schneller voll.</textarea></label>
+            <div class="send-wrap"><button class="btn primary" type="submit" id="send">Senden</button></div>
+          </div>
+          <p class="hint" id="hint" style="padding:0;margin:0"></p>
+        </form>
+      </div>
+    </article>
+  </section>
+
+  <div class="proto-bar">
+    <button data-theme-toggle>Theme</button>
+    <button data-st="ok">verbunden</button>
+    <button data-st="dry">dry-run</button>
+    <button data-st="down">offline</button>
+    <button data-st="none">nicht konfiguriert</button>
+    <label>Pegel <input type="range" id="quota" min="0" max="50" value="12"></label>
+    <button data-act="send">Senden</button>
+    <button data-act="fail">Fehler</button>
+    <button data-act="reset">Reset</button>
+  </div>
+
+  <script type="module">
+    import { smsSceneHtml, bindSmsScene, splitUtf8Parts } from "../app/static/js/ui-sms.js";
+    const labels = { sceneAria: "Flaschenpost: Modem-Steg, Wasser, Empfänger-Handy", recipient: "Empfänger", previewEmpty: "Deine Nachricht erscheint hier…", previewPart: "Teil {i}/{n} · {b}/64 B", delivered: "Zugestellt", failed: "Nicht zugestellt", quota: "Tageskontingent", quotaOf: "{sent} / {cap}" };
+    document.getElementById("scene").innerHTML = smsSceneHtml(labels);
+    const scene = bindSmsScene(document.body, { reduceMotion: false, labels });
+    const label = { ok: "verbunden", dry: "dry-run", down: "offline", none: "SMS-Bridge ist nicht konfiguriert (Token/URL)." };
+    let st = { bridge_configured: true, dry_run: false, last_error: null, sent_today: 12, daily_cap: 50 };
+    let mode = "ok";
+    const apply = () => { scene.setStatus(st, label[mode]); document.getElementById("sentChip").textContent = `${st.sent_today} / ${st.daily_cap}`; };
+    apply();
+    const to = document.getElementById("to"), msg = document.getElementById("msg"), hint = document.getElementById("hint");
+    const draft = () => { scene.setDraft({ to: to.value, message: msg.value }); hint.textContent = `${msg.value.length} / 480 · ~${Math.max(1, splitUtf8Parts(msg.value).length)} SMS-Teil(e)`; };
+    to.addEventListener("input", draft); msg.addEventListener("input", draft); draft();
+    document.querySelectorAll("[data-st]").forEach((b) => b.onclick = () => { mode = b.dataset.st; st = { ...st, bridge_configured: mode !== "none", dry_run: mode === "dry", last_error: mode === "down" ? "ssh: host key mismatch" : null }; apply(); });
+    document.getElementById("quota").oninput = (e) => { st = { ...st, sent_today: Number(e.target.value) }; apply(); };
+    document.querySelector("[data-theme-toggle]").onclick = () => document.documentElement.dataset.theme = document.documentElement.dataset.theme === "light" ? "" : "light";
+    const doSend = async (fail) => {
+      const parts = Math.max(1, splitUtf8Parts(msg.value).length);
+      const btn = document.getElementById("send"); btn.disabled = true; btn.textContent = "Senden…";
+      const anim = scene.send(parts);
+      await new Promise((r) => setTimeout(r, fail ? 900 : 400));
+      if (fail) scene.failed("HTTP 502 bridge unavailable");
+      else { await anim; scene.delivered({ parts }); st = { ...st, sent_today: st.sent_today + parts }; apply(); }
+      btn.disabled = false; btn.textContent = "Senden";
+    };
+    document.getElementById("f").onsubmit = (e) => { e.preventDefault(); doSend(false); };
+    document.querySelector('[data-act="send"]').onclick = () => doSend(false);
+    document.querySelector('[data-act="fail"]').onclick = () => doSend(true);
+    document.querySelector('[data-act="reset"]').onclick = () => { scene.reset(); draft(); };
+    window.__sms = { scene, doSend, apply, set: (m) => document.querySelector(`[data-st="${m}"]`).click() };
+  </script>
+</body>
+</html>

@@ -93,6 +93,32 @@ spec:
           containers:
             - name: trigger-backup
               image: git.stadthagen.dev/ops/k8s-toolbox:1.0.2
+              env:
+                - name: AWS_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: paperless-backup-s3
+                      key: AWS_ACCESS_KEY_ID
+                - name: AWS_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: paperless-backup-s3
+                      key: AWS_SECRET_ACCESS_KEY
+                - name: AWS_ENDPOINT_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: paperless-backup-s3
+                      key: AWS_ENDPOINT_URL
+                - name: AWS_DEFAULT_REGION
+                  valueFrom:
+                    secretKeyRef:
+                      name: paperless-backup-s3
+                      key: AWS_DEFAULT_REGION
+                - name: S3_BUCKET
+                  valueFrom:
+                    secretKeyRef:
+                      name: paperless-backup-s3
+                      key: S3_BUCKET
               command:
                 - /bin/bash
                 - -c
@@ -128,11 +154,75 @@ spec:
                   kubectl -n "${NS}" exec "${WEB_POD}" -c paperless -- \
                     rm -f "/usr/src/paperless/export/${ZIP_NAME}"
                   ls -lh "/backup/${ZIP_NAME}" "/backup/${ZIP_BASE}.meta"
-                  ls -1t /backup/paperless-*.zip 2>/dev/null | tail -n +8 | while read -r old; do
-                    base="${old%.zip}"
-                    rm -f "${old}" "${base}.meta"
+                  # Keep the 7 newest zips. An empty tar.gz glob must not fail the job:
+                  # with pipefail, ls of a non-matching glob exits 2 after a good export.
+                  shopt -s nullglob
+                  mapfile -t old_zips < <(ls -1t /backup/paperless-*.zip | tail -n +8 || true)
+                  for old in "${old_zips[@]+"${old_zips[@]}"}"; do
+                    rm -f "${old}" "${old%.zip}.meta"
                   done
-                  ls -1t /backup/paperless-*.tar.gz 2>/dev/null | xargs -r rm -f
+                  for old in /backup/paperless-*.tar.gz; do
+                    rm -f "${old}"
+                  done
+                  # Second copy on RustFS every 48h. NFS stays nightly.
+                  # Quota and lifecycle belong to the RustFS role, not this job.
+                  aws configure set default.s3.addressing_style path
+                  if ! aws --endpoint-url "${AWS_ENDPOINT_URL}" s3api head-bucket \
+                      --bucket "${S3_BUCKET}" >/dev/null 2>&1; then
+                    aws --endpoint-url "${AWS_ENDPOINT_URL}" s3api create-bucket \
+                      --bucket "${S3_BUCKET}"
+                  fi
+                  ver="$(aws --endpoint-url "${AWS_ENDPOINT_URL}" s3api get-bucket-versioning \
+                    --bucket "${S3_BUCKET}" --query Status --output text 2>/dev/null || true)"
+                  if [[ "${ver}" != "Enabled" ]]; then
+                    aws --endpoint-url "${AWS_ENDPOINT_URL}" s3api put-bucket-versioning \
+                      --bucket "${S3_BUCKET}" \
+                      --versioning-configuration Status=Enabled
+                    ver="$(aws --endpoint-url "${AWS_ENDPOINT_URL}" s3api get-bucket-versioning \
+                      --bucket "${S3_BUCKET}" --query Status --output text)"
+                  fi
+                  test "${ver}" = "Enabled"
+                  echo "versioning=${ver}"
+                  s3_decision="$(python3 - <<'PY'
+                  import datetime, json, os, subprocess, sys
+                  endpoint = os.environ["AWS_ENDPOINT_URL"]
+                  bucket = os.environ["S3_BUCKET"]
+                  token = None
+                  contents = []
+                  while True:
+                      cmd = [
+                          "aws", "--endpoint-url", endpoint, "s3api", "list-objects-v2",
+                          "--bucket", bucket, "--prefix", "paperless-",
+                          "--max-keys", "1000", "--output", "json",
+                      ]
+                      if token:
+                          cmd += ["--continuation-token", token]
+                      data = json.loads(subprocess.check_output(cmd, text=True) or "{}")
+                      contents.extend(data.get("Contents") or [])
+                      if not data.get("IsTruncated"):
+                          break
+                      token = data.get("NextContinuationToken")
+                  zips = [c for c in contents if str(c.get("Key", "")).endswith(".zip")]
+                  if not zips:
+                      print("upload")
+                      sys.exit(0)
+                  newest = max(zips, key=lambda c: c["LastModified"])
+                  lm = datetime.datetime.fromisoformat(newest["LastModified"].replace("Z", "+00:00"))
+                  age = (datetime.datetime.now(datetime.timezone.utc) - lm).total_seconds()
+                  print("skip" if age < 172800 else "upload")
+                  print(f"{newest['Key']} age={int(age)}s", file=sys.stderr)
+                  PY
+                  )"
+                  if [[ "${s3_decision}" == "skip" ]]; then
+                    echo "S3 skip: newest zip is younger than 48h"
+                  else
+                    echo "Uploading s3://${S3_BUCKET}/${ZIP_NAME}"
+                    aws --endpoint-url "${AWS_ENDPOINT_URL}" s3 cp \
+                      "/backup/${ZIP_NAME}" "s3://${S3_BUCKET}/${ZIP_NAME}"
+                    aws --endpoint-url "${AWS_ENDPOINT_URL}" s3 cp \
+                      "/backup/${ZIP_BASE}.meta" "s3://${S3_BUCKET}/${ZIP_BASE}.meta"
+                    echo "S3 upload OK"
+                  fi
                   echo "Done."
                   ls -1t /backup/paperless-*.zip 2>/dev/null || true
               volumeMounts:

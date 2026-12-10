@@ -1,15 +1,15 @@
 ---
 title: Backup & Restore
-book_version: "1.9.0"
-chapter_version: "1.0.0"
-updated: "2026-10-25"
+book_version: "1.13.0"
+chapter_version: "1.1.0"
+updated: "2026-12-10"
 ---
 
 # Backup & Restore
 
-> **Buch** v1.9.0 · **Kapitel** v1.0.0 · Stand: 2026-10-25
+> **Buch** v1.13.0 · **Kapitel** v1.1.0 · Stand: 2026-12-10
 
-**Strategie C (hybrid):** Kanonisches Disaster-Recovery über Paperless `document_exporter` / `document_importer` (ZIP auf NFS). Parallel sichert CNPG `paperless-pg-snapshot` die Postgres-VolumeSnapshots (Longhorn) — **kein** Ersatz für Full-DR (Media/Metadaten).
+**Strategie C (hybrid):** Kanonisches Disaster-Recovery über Paperless `document_exporter` / `document_importer` (ZIP auf NFS). Alle 48 Stunden dieselbe Kopie nach RustFS. Parallel sichert CNPG `paperless-pg-snapshot` die Postgres-VolumeSnapshots (Longhorn) — **kein** Ersatz für Full-DR (Media/Metadaten).
 
 ![Paperless Backup](../../../diagrams/archify/exports/paperless-backup.png)
 
@@ -28,12 +28,15 @@ Infra_LAB-Querverweis (hostPath-Prereq): Buch **Infra_LAB** → Kapitel **Paperl
 | Ebene | Ressource | Inhalt | Ziel | RPO / Zweck |
 |-------|-----------|--------|------|-------------|
 | **App-Exporter** | CronJob `paperless-backup-cron` | `document_exporter -z` → ZIP (Docs, Thumbnails, Manifest/DB-Inhalt) | NFS `192.168.0.25:/infra01/paperless-backups` | ~24 h — Full-DR / Migration |
+| **RustFS-Kopie** | derselbe CronJob, Upload nur alle 48 h | dasselbe ZIP + `.meta` | `http://192.168.0.107:9000` Bucket `paperless-backups` | zweite Notfallkopie, 3294 Tage |
 | **CNPG Snapshot** | `ScheduledBackup paperless-pg-snapshot` | Longhorn VolumeSnapshot (online) | Cluster-Storage | ~6 h — schneller **DB-only**-Rollback |
 
 | | |
 |--|--|
-| Schedule Exporter | `0 5 * * *` UTC (≈ 06:00/07:00 CE(S)T) |
+| Schedule Exporter | `0 5 * * *` UTC (≈ 06:00/07:00 CE(S)T); RustFS nur wenn das neueste ZIP im Bucket fehlt oder ≥ 48 h alt ist |
 | Retention NFS | letzte **7** `paperless-*.zip` (+ `.meta`) |
+| RustFS | Versionierung an, hartes Kontingent **100 GiB**, Lifecycle `paperless-beleg-9y` **3294 Tage** (aktuelle Objekte und ältere Versionen, Präfix `paperless-`). Kein WORM. Ein volles Kontingent macht den fälligen Lauf rot. Secret `paperless-backup-s3` |
+| RustFS-Endpoint | `http://192.168.0.107:9000` (S3-API). `https://rustfs.stadthagen.dev` ist die Console auf Port 9001 |
 | PVC Backup | `paperless-backups` (PV `paperless-backups-nfs`, NFSv4.1 (`vers=4.1`)) |
 | Export-Arbeitsfläche | PVC `paperless-export` → `/usr/src/paperless/export` (hostPath `/var/lib/paperless-export`) |
 | Image-Pin | `ghcr.io/paperless-ngx/paperless-ngx:3.4.1` — **Export und Import gleiche Version** |
@@ -97,7 +100,13 @@ kubectl -n paperless logs -f "job/${JOB}"
 6. ZIP im Export-PVC wieder löschen (Platz).
 7. Retention: ältere als die 7 neuesten `paperless-*.zip` (+ `.meta`) entfernen; Legacy `*.tar.gz` aufräumen.
 
-**Erfolg in den Logs:** Zeile `Done.`, `ls -lh` zeigt ZIP + `.meta`, keine Fehler von `document_exporter` / `kubectl cp`.
+**Erfolg in den Logs:** Zeile `Done.`, `ls -lh` zeigt ZIP + `.meta`, keine Fehler von `document_exporter` / `kubectl cp`. Im Bucket liegt das ZIP dieser Nacht oder ein ZIP, das jünger als 48 Stunden ist (`S3 upload OK` oder `S3 skip`). Ein fälliger Upload, der scheitert, macht den Job rot. Ein volles Kontingent ebenfalls.
+
+### 2.6 RustFS (alle 48 Stunden)
+
+Der Job lädt ZIP und `.meta` nach `s3://paperless-backups/`, wenn dort noch kein `paperless-*.zip` liegt oder das neueste mindestens 48 Stunden alt ist. Versionierung ist an. Lifecycle `paperless-beleg-9y` löscht nach 3294 Tagen. Der Job ruft kein `s3 rm` und setzt weder Quota noch Lifecycle. Die legt die RustFS-Rolle an (`--tags rustfs --limit pi7cl`).
+
+Fehlt die NFS-Freigabe, das ZIP mit demselben Namen aus dem Bucket auf die Freigabe legen und Abschnitt 3 unverändert benutzen. Kein automatisches Zurückspielen aus S3.
 
 ### 2.5 Consume während des Backups
 

@@ -58,7 +58,7 @@ kubectl -n paperless exec deploy/paperless -- python -c 'import paperless_ngx_er
 
 Expect `XRechnung` / `ZUGFeRD` in logs. Ingest an XRechnung XML and a ZUGFeRD PDF to confirm metadata + archive PDF.
 
-**Gotenberg / Tika smoke** (CronJob `paperless-gt-smoke`, every 6h): LibreOffice convert → PDF → Tika text extract; then system status (workloads, CNPG, PVC, health, backups), **Paperless API** (Secret `paperless-gt-smoke` / `api-token`), app **version** + image, and optional **Trivy** VulnerabilityReports (`TRIVY_REPORT=1` default). Report language: `REPORT_LANG=de|en` (default `de`). PDF mailed to `paperless@stadthagen.dev` (Subject `SMOKE=… SYS=… TRIVY=…`, optional `[FAIL-PDF]`). After bumping `gotenberg.yaml` / `tika.yaml` tags, run manually:
+**Gotenberg / Tika smoke** (CronJob `paperless-gt-smoke`, every 6h): LibreOffice convert → PDF → Tika text extract; then a throwaway **TEST XRechnung** and **TEST ZUGFeRD** (uploaded, checked, deleted from the trash). The smoke checklist lists `xrechnung-test` and `zugferd-test` as separate rows. Then system status (workloads, CNPG, PVC, health, backups), **Paperless API** (Secret `paperless-gt-smoke` / `api-token`), app **version** + image, and optional **Trivy** VulnerabilityReports (`TRIVY_REPORT=1` default). Report language: `REPORT_LANG=de|en` (default `de`). PDF mailed to `paperless@stadthagen.dev` (Subject `SMOKE=… SYS=… TRIVY=…`, optional `[FAIL-PDF]`). After bumping `gotenberg.yaml` / `tika.yaml` tags, run manually:
 
 ```bash
 # Token: Paperless UI → Profile → Auth tokens → secret paperless-gt-smoke/api-token
@@ -73,13 +73,15 @@ If pods stuck in `Init` with `FailedMount` / path does not exist: create the thr
 
 ## Backup
 
-CronJob `paperless-backup-cron` (05:00 UTC): `document_exporter -z` im Web-Pod → ZIP + `.meta` (Image-Tag) auf NFS `paperless-backups`, Retention 7. CNPG `paperless-pg-snapshot` alle 6h (DB-only). Manuell: `kubectl -n paperless create job --from=cronjob/paperless-backup-cron …`.
+CronJob `paperless-backup-cron` (05:00 UTC): `document_exporter -z` im Web-Pod → ZIP + `.meta` (Image-Tag) auf NFS `paperless-backups`, Retention 7. Dieselben zwei Dateien gehen alle 48 Stunden nach RustFS (`http://192.168.0.107:9000`, Bucket `paperless-backups`, Secret `paperless-backup-s3`). Der Bucket hat Versionierung, ein hartes Kontingent von 100 GiB und die Lifecycle `paperless-beleg-9y` (3294 Tage, auch für ältere Versionen). Ein volles Kontingent macht den fälligen Lauf rot. Versionierung ist kein WORM. CNPG `paperless-pg-snapshot` alle 6h (DB-only). Manuell: `kubectl -n paperless create job --from=cronjob/paperless-backup-cron …`.
 
 ## Restore
 
 ConfigMap `paperless-restore`: `enabled=true`, `archive=latest|<zip>`, `force=true` bei nicht-leerer Instanz → PostSync Job leert DB + data/media, startet Web, `document_importer`, skaliert Worker/HPA zurück. Danach sofort `enabled=false` in Git. **API-Tokens neu.** Pflicht-Checkliste V1–V14: BookStack **Paperless → Backup & Restore**.
 
-ADR: [`docs/adr/0026-paperless-ngx.md`](../../docs/adr/0026-paperless-ngx.md) · [`0015-backup-restore-cronjobs.md`](../../docs/adr/0015-backup-restore-cronjobs.md).
+Fehlt die NFS-Freigabe, das Zip aus `s3://paperless-backups/` holen und über dasselbe ConfigMap-Tor einspielen. Kein automatisches Zurückspielen aus S3.
+
+ADR: [`docs/adr/0026-paperless-ngx.md`](../../docs/adr/0026-paperless-ngx.md) · [`0015-backup-restore-cronjobs.md`](../../docs/adr/0015-backup-restore-cronjobs.md) · [`0042-paperless-rustfs-backup.md`](../../docs/adr/0042-paperless-rustfs-backup.md).
 
 ## Trivy residuals (accepted until upstream)
 

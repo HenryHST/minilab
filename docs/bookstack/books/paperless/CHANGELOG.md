@@ -2,6 +2,12 @@
 
 - 2026-11-28: Backup-PVC Mount → **NFSv4.1** (`vers=4.1`, `/infra01/paperless-backups`)
 
+## [1.13.0] - 2026-12-10
+
+### Added
+
+- Backup & Restore: zweite Kopie nach RustFS `paperless-backups` alle 48 Stunden, Versionierung, 100 GiB, Lifecycle 3294 Tage
+
 ## [Unreleased]
 
 ### Changed

@@ -4,14 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-10
+
+Paperless schreibt das nächtliche ZIP weiter auf NFS und kopiert es alle 48 Stunden nach RustFS. Der CronJob läuft auf dem Talos-Cluster. Begleit-Release Plattform: [Infra_LAB v2.2.0](https://github.com/HenryHST/Infra_LAB/releases/tag/v2.2.0).
+
 ### Added
 
+- **Paperless RustFS** — `paperless-backup-cron` lädt ZIP und `.meta` nach `paperless-backups`, wenn das neueste ZIP im Bucket fehlt oder mindestens 48 Stunden alt ist. Versionierung, 100 GiB und Lifecycle 3294 Tage setzt die RustFS-Rolle, nicht der Job. [ADR-0042](docs/adr/0042-paperless-rustfs-backup.md). BookStack Paperless **1.13.0**.
 - **Forgejo image-repo sync** — Forgejo Actions `sync-from-minilab` (LAN) pull `podcraft` / `unifi-sms` from public minilab; LAN script `scripts/forgejo-sync-image-repos.sh`. GitHub-hosted push sync removed (DNS `git.stadthagen.dev` → `192.168.0.215`).
 - **podcraft UI** — Bencho liquid toggles (MIT) on Settings → Anzeige and Podinfo Controls (Ready/Fault); Bencho Label Input on SMS An/Nachricht; `node --test` helpers under `apps/dev/podcraft/tests/`.
 - **unifi-sms UI** — same Label Input on send form; `apps/ops/unifi-sms/tests/ui-lbi.test.js`.
 - **podcraft 0.5.1** — Image pin `git.stadthagen.dev/dev/podcraft:0.5.1@sha256:e61261f7…` (UI polish).
 - **podcraft 0.5.2** — Compact liquid toggles (~52×28); fix SMS Label Input stacking (`label { display: grid }` override); pin `@sha256:0fda27b5…`.
 - **unifi-sms 0.1.6** — Same SMS label horizontal fix; pin `@sha256:87501d5e…`.
+- Release-Notes [`docs/releases/v1.2.0.md`](docs/releases/v1.2.0.md)
 
 ## [1.1.0] - 2026-11-29
 

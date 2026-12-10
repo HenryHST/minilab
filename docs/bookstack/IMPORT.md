@@ -142,6 +142,12 @@ Buch **Overlook** — Reihenfolge aus `books/overlook/` (**v1.0.0**):
 
 Manifeste: `apps/monitoring/overlook/`. Argo Application `overlook` (ApplicationSet `monitoring`, Wave 3). LAN `https://overlook.stadthagen.dev`, kein SSO, kein Pangolin.
 
+## 4h. Audiobookshelf
+
+Der Betrieb liegt in minilab_b. Der BookStack-Import dieser Kapitel kommt aus [`docs/bookstack/books/audiobookshelf`](https://github.com/HenryHST/minilab_b/tree/main/docs/bookstack/books/audiobookshelf) (**v1.2.0**): Übersicht, Deploy & Verify, Quellen.
+
+Manifeste: minilab_b `apps/fun/audiobookshelf`. Argo ApplicationSet `fun`. Dieses Repo hat unter `books/audiobookshelf/` nur den Hinweis. Gateway, Gatus, Overlook und die Homepage-Kachel bleiben hier. Secrets und die Authentik-App bleiben in Infra_LAB.
+
 ## 5. Automatischer Import (empfohlen)
 
 Cluster-CronJob / PostSync in [`apps/dev/bookstack/`](../../apps/dev/bookstack/) synct Git-Sources (Infra_LAB + minilab) per REST Upsert + SemVer-Gate. Script: [`scripts/bookstack-import/import_books.py`](../../scripts/bookstack-import/import_books.py). Pro Ordner: `meta.yaml` (`book`, `shelf`, optional `mode: files_as_books`).

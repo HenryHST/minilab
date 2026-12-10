@@ -11,6 +11,7 @@ Hörbücher und Podcasts sollen auf nXk3 laufen (LAN-only), mit SSO über Authen
 ## Entscheidung
 
 - **Ownership:** ApplicationSet `dev`, Wave 3, Pfad `apps/dev/audiobookshelf` ([ADR-0022](0022-apps-bucket-applicationsets.md)).
+- **Betrieb:** seit 2026-12-10 in minilab_b `apps/fun/audiobookshelf`, ApplicationSet `fun`. LAN, NFS und OIDC bleiben wie entschieden.
 - **Image:** `ghcr.io/advplyr/audiobookshelf` (Version pin), Port 80, Strategy `Recreate`.
 - **Host:** `audiobookshelf.stadthagen.dev` → Traefik LB `192.168.0.215` (manueller Hetzner A; kein Terraform `dns_records`, kein pangolin-publish).
 - **TLS:** Certificate `audiobookshelf-tls`, Issuer `letsencrypt-prod`.

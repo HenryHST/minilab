@@ -57,6 +57,17 @@ Upstream zum Bridge-Service: Podcraft setzt `Authorization: Bearer $PODCRAFT_UNI
 
 Ohne Bridge-Env: **200** mit `configured: false`, `bridge_configured: false` (kein Upstream-Call).
 
+### UI-Mapping (Flaschenpost-Szene, SPA `/sms`)
+
+| Status-Feld | Darstellung |
+|-------------|-------------|
+| `bridge_configured` / `last_error` / `dry_run` | Leuchtfeuer am Steg: grau (nicht konfiguriert), rot blinkend (`last_error`), gelb (`dry_run`), sonst grün |
+| `sent_today` / `daily_cap` | Pegelstab am Steg (Ton ok &lt; 70 %, warn &lt; 90 %, bad ≥ 90 %) und Chip „Heute gesendet“ |
+| `host` / `rate_per_minute` / `allow_prefixes` | Chips und Prefix-Hinweis unter der Szene |
+| `SendOut.parts` | Anzahl Flaschen in der Drift-Animation und „Zugestellt · n×“ |
+
+Die SPA pollt `GET /status` alle 15 s und aktualisiert Beacon/Pegel/Chips in-place (ohne Neuaufbau der Szene).
+
 ## Beispiele
 
 ```bash

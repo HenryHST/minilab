@@ -260,27 +260,27 @@ const STRINGS = {
       "<strong>Tipp:</strong> Fault und Drain nach dem Test wieder ausschalten, sonst wirken Folge-Checks (Health, Sync) verwirrend. Multi-Hop-Demo: <code>kustomize/echo-demo</code>.",
     docsSmsTitle: "SMS",
     docsSmsLead:
-      "Test-SMS über den UniFi-Bridge-Service. Modem-Status und Senden laufen im Podcraft-BFF; Logs und Authentik-Webhooks bleiben unter sms.stadthagen.dev.",
+      "Test-SMS über den UniFi-Bridge-Service als Flaschenpost-Szene. Modem-Status und Senden laufen im Podcraft-BFF; Logs und Authentik-Webhooks bleiben unter sms.stadthagen.dev.",
     docsSmsSee: "Was du siehst",
     docsSmsSee1:
-      "<strong>Hafen-Szene</strong> — der Steg ist das Modem: Leuchtfeuer grün (verbunden), gelb (dry-run), rot blinkend (offline); der Pegelstab zeigt das Tageskontingent. Darunter Chips für Host, heute gesendet und Rate.",
+      "<strong>Hafen-Szene</strong> — der Steg ist das Modem: Leuchtfeuer grün (verbunden), gelb (dry-run), rot blinkend (offline); der Pegelstab zeigt das Tageskontingent (<code>sent_today</code> / Cap). Darunter Chips für Host, heute gesendet und Rate.",
     docsSmsSee2:
-      "<strong>Handy am Ufer</strong> — Live-Vorschau deiner Nachricht als Sprechblasen, eine pro 64-Byte-Teil. Beim Senden treibt pro Teil eine Flaschenpost hinüber; Zustellung oder Fehler stehen unter der Vorschau. Die Fehlerzeile erscheint nur bei <code>last_error</code> (z. B. SSH/Host-Key).",
+      "<strong>Handy am Ufer</strong> — Live-Vorschau deiner Nachricht als Sprechblasen, eine pro 64-Byte-UTF-8-Teil. Beim Senden treibt pro Teil eine Flaschenpost hinüber; Zustellung (Haken + Wellenkringel) oder Fehler (sinkende Flasche) stehen unter der Vorschau. Die Fehlerzeile unter den Chips erscheint nur bei <code>last_error</code> (z. B. SSH/Host-Key).",
     docsSmsSee3:
-      "<strong>Prefix-Hinweis</strong> — erlaubte Nummernprefixe und 64-UTF-8-Byte-Teile pro SMS.",
+      "<strong>Formular darunter</strong> — Prefixe (+49), 64-Byte-Teile und Zeichenhinweis (<code>n / 480 · ~Teile</code>). Bei Fehler bleibt der Entwurf im Formular erhalten.",
     docsSmsSend: "Test-SMS senden",
     docsSmsSend1:
-      "Felder <strong>An</strong> / <strong>Nachricht</strong> mit floating Labels. Nur <code>+49…</code> (E.164). Nachricht max. 480 Zeichen; lange Texte werden in 64-Byte-Teile gesplittet.",
+      "Felder <strong>An</strong> / <strong>Nachricht</strong> mit floating Labels; die Vorschau auf dem Handy aktualisiert sich live. Nur <code>+49…</code> (E.164). Nachricht max. 480 Zeichen; lange Texte werden an Codepoint-Grenzen in 64-Byte-Teile gesplittet (Umlaute/Emoji bleiben ganz).",
     docsSmsSend2:
-      "Senden nutzt den BFF (<code>POST /api/v1/sms/send</code>) mit deiner Authentik-Session — kein Machine-Token im Browser.",
+      "Senden nutzt den BFF (<code>POST /api/v1/sms/send</code>) mit deiner Authentik-Session — kein Machine-Token im Browser. Die Flaschen-Animation läuft parallel; Erfolg/Fehler erscheinen in der Szene und als Toast bzw. Banner.",
     docsSmsSend3:
-      "Rate-Limit und Tagescap setzt die Bridge (Status zeigt <code>sent_today</code> / Cap / Rate).",
+      "Rate-Limit und Tagescap setzt die Bridge; der Pegelstab und die Chips zeigen <code>sent_today</code> / Cap / Rate und aktualisieren sich alle 15 s.",
     docsSmsPerm1:
       "Nur <code>podcraft_admins</code> über Authentik-SSO. Basic-HA hat keinen SMS-Zugriff; ohne Flag <code>PODCRAFT_SMS_ENABLED</code> fehlt der Menüpunkt.",
     docsSmsPerm2:
       "Ops-UI, Modem-Logs und Webhooks: <a class=\"sms-bridge-link\" href=\"https://sms.stadthagen.dev\" target=\"_blank\" rel=\"noopener\">sms.stadthagen.dev</a>.",
     docsSmsTip:
-      "<strong>Tipp:</strong> Bleibt der Status offline mit Host-Key-Fehler, Host-Key am Modem neu pinnen (<code>UNIFI_SMS_HOST_KEY</code>) und unifi-sms neu starten. SSH verbindet lazy beim ersten Send.",
+      "<strong>Tipp:</strong> Bleibt das Leuchtfeuer rot mit Host-Key-Fehler, Host-Key am Modem neu pinnen (<code>UNIFI_SMS_HOST_KEY</code>) und unifi-sms neu starten. SSH verbindet lazy beim ersten Send.",
     smsIntroDocsBefore: " Bedienung: ",
     smsIntroDocsLink: "Dokumentation",
     smsIntroDocsAfter: ".",
@@ -677,27 +677,27 @@ const STRINGS = {
       "<strong>Tip:</strong> Turn fault and drain off after testing, or follow-up checks (health, sync) look confusing. Multi-hop demo: <code>kustomize/echo-demo</code>.",
     docsSmsTitle: "SMS",
     docsSmsLead:
-      "Test SMS via the UniFi bridge service. Modem status and send go through the Podcraft BFF; logs and Authentik webhooks stay on sms.stadthagen.dev.",
+      "Test SMS via the UniFi bridge service as a message-in-a-bottle scene. Modem status and send go through the Podcraft BFF; logs and Authentik webhooks stay on sms.stadthagen.dev.",
     docsSmsSee: "What you see",
     docsSmsSee1:
-      "<strong>Harbor scene</strong> — the pier is the modem: beacon green (connected), yellow (dry-run), red blinking (offline); the gauge shows the daily quota. Chips below for host, sent today and rate.",
+      "<strong>Harbor scene</strong> — the pier is the modem: beacon green (connected), yellow (dry-run), red blinking (offline); the gauge shows the daily quota (<code>sent_today</code> / cap). Chips below for host, sent today and rate.",
     docsSmsSee2:
-      "<strong>Phone on the shore</strong> — live preview of your message as bubbles, one per 64-byte part. On send one bottle per part drifts across; delivery or failure shows under the preview. The error line only appears when <code>last_error</code> is set (e.g. SSH/host key).",
+      "<strong>Phone on the shore</strong> — live preview of your message as bubbles, one per 64-byte UTF-8 part. On send one bottle per part drifts across; delivery (check + ripple) or failure (sinking bottle) shows under the preview. The error line under the chips only appears when <code>last_error</code> is set (e.g. SSH/host key).",
     docsSmsSee3:
-      "<strong>Prefix hint</strong> — allowed number prefixes and 64 UTF-8 byte parts per SMS.",
+      "<strong>Form below</strong> — prefixes (+49), 64-byte parts and the character hint (<code>n / 480 · ~parts</code>). On failure the draft stays in the form.",
     docsSmsSend: "Send a test SMS",
     docsSmsSend1:
-      "<strong>To</strong> / <strong>Message</strong> fields use floating labels. Only <code>+49…</code> (E.164). Message max 480 characters; long texts split into 64-byte parts.",
+      "<strong>To</strong> / <strong>Message</strong> fields use floating labels; the phone preview updates live. Only <code>+49…</code> (E.164). Message max 480 characters; long texts split at code-point boundaries into 64-byte parts (umlauts/emoji stay intact).",
     docsSmsSend2:
-      "Send uses the BFF (<code>POST /api/v1/sms/send</code>) with your Authentik session — no machine token in the browser.",
+      "Send uses the BFF (<code>POST /api/v1/sms/send</code>) with your Authentik session — no machine token in the browser. The bottle animation runs in parallel; success/failure appear in the scene and as a toast or banner.",
     docsSmsSend3:
-      "Rate limit and daily cap are enforced by the bridge (status shows <code>sent_today</code> / cap / rate).",
+      "Rate limit and daily cap are enforced by the bridge; the gauge and chips show <code>sent_today</code> / cap / rate and refresh every 15 s.",
     docsSmsPerm1:
       "Only <code>podcraft_admins</code> via Authentik SSO. Basic HA has no SMS access; without <code>PODCRAFT_SMS_ENABLED</code> the menu item is hidden.",
     docsSmsPerm2:
       "Ops UI, modem logs and webhooks: <a class=\"sms-bridge-link\" href=\"https://sms.stadthagen.dev\" target=\"_blank\" rel=\"noopener\">sms.stadthagen.dev</a>.",
     docsSmsTip:
-      "<strong>Tip:</strong> If status stays offline with a host-key error, re-pin the modem host key (<code>UNIFI_SMS_HOST_KEY</code>) and restart unifi-sms. SSH connects lazily on first send.",
+      "<strong>Tip:</strong> If the beacon stays red with a host-key error, re-pin the modem host key (<code>UNIFI_SMS_HOST_KEY</code>) and restart unifi-sms. SSH connects lazily on first send.",
     smsIntroDocsBefore: " Help: ",
     smsIntroDocsLink: "Documentation",
     smsIntroDocsAfter: ".",

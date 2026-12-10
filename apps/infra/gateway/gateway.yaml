@@ -330,6 +330,19 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    - name: https-radarr
+      protocol: HTTPS
+      port: 443
+      hostname: "radarr.stadthagen.dev"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: radarr-tls
+            namespace: radarr
+      allowedRoutes:
+        namespaces:
+          from: All
     - name: https-registry-ui
       protocol: HTTPS
       port: 443
@@ -418,6 +431,19 @@ spec:
           - kind: Secret
             name: silo-abs-tls
             namespace: silo
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: https-sonarr
+      protocol: HTTPS
+      port: 443
+      hostname: "sonarr.stadthagen.dev"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: sonarr-tls
+            namespace: sonarr
       allowedRoutes:
         namespaces:
           from: All

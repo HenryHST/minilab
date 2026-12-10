@@ -262,6 +262,24 @@ config:
       conditions:
         - "[STATUS] == 200"
       alerts: *pushover
+    - name: sonarr
+      group: apps
+      url: https://sonarr.stadthagen.dev/ping
+      interval: 2m
+      client:
+        timeout: 10s
+      conditions:
+        - "[STATUS] == 200"
+      alerts: *pushover
+    - name: radarr
+      group: apps
+      url: https://radarr.stadthagen.dev/ping
+      interval: 2m
+      client:
+        timeout: 10s
+      conditions:
+        - "[STATUS] == 200"
+      alerts: *pushover
     - name: homepage
       group: apps
       url: https://web.stadthagen.dev

@@ -42,6 +42,10 @@ spec:
     - server: "*"
       namespace: silo
     - server: "*"
+      namespace: sonarr
+    - server: "*"
+      namespace: radarr
+    - server: "*"
       namespace: excalidash
     - server: "*"
       namespace: podcraft

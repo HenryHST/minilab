@@ -1,3 +1,5 @@
+# GitOps values — regenerate helm-manifest.yaml after edits:
+# helm template termix ./charts/termix -f values.yaml --namespace termix > helm-manifest.yaml
 replicaCount: 2
 
 # Must not share the CNPG cluster SA name "termix" (cluster == SA).
@@ -10,7 +12,7 @@ serviceAccount:
 image:
   repository: ghcr.io/lukegus/termix
   pullPolicy: IfNotPresent
-  tag: release-2.9.2
+  tag: "26.12.0"
 
 strategy:
   type: RollingUpdate

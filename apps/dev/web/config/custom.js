@@ -82,7 +82,7 @@
     forgejo: "17.0.2",
     wud: "9.8.0",
     excalidash: "0.6.5",
-    termix: "2.9.2",
+    termix: "26.12.0",
     vaultwarden: "1.37.5",
     podcraft: "0.4.2",
     bytestash: "1.5.12",

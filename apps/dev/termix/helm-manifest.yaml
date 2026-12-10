@@ -9,7 +9,7 @@ metadata:
     helm.sh/chart: termix-0.1.0
     app.kubernetes.io/name: termix
     app.kubernetes.io/instance: termix
-    app.kubernetes.io/version: "2.9.2"
+    app.kubernetes.io/version: "26.12.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   minAvailable: 1
@@ -28,7 +28,7 @@ metadata:
     helm.sh/chart: termix-0.1.0
     app.kubernetes.io/name: termix
     app.kubernetes.io/instance: termix
-    app.kubernetes.io/version: "2.9.2"
+    app.kubernetes.io/version: "26.12.0"
     app.kubernetes.io/managed-by: Helm
 automountServiceAccountToken: false
 
@@ -42,7 +42,7 @@ metadata:
     helm.sh/chart: termix-0.1.0
     app.kubernetes.io/name: termix
     app.kubernetes.io/instance: termix
-    app.kubernetes.io/version: "2.9.2"
+    app.kubernetes.io/version: "26.12.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   type: ClusterIP
@@ -65,7 +65,7 @@ metadata:
     helm.sh/chart: termix-0.1.0
     app.kubernetes.io/name: termix
     app.kubernetes.io/instance: termix
-    app.kubernetes.io/version: "2.9.2"
+    app.kubernetes.io/version: "26.12.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   replicas: 2
@@ -100,7 +100,7 @@ spec:
             readOnlyRootFilesystem: true
             runAsNonRoot: true
             runAsUser: 1000
-          image: "ghcr.io/lukegus/termix:release-2.9.2"
+          image: "ghcr.io/lukegus/termix:26.12.0"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -184,7 +184,7 @@ spec:
                   name: termix-ha
           livenessProbe:
             httpGet:
-              path: /health
+              path: /health/live
               port: http
             initialDelaySeconds: 60
             periodSeconds: 30
@@ -192,7 +192,7 @@ spec:
             failureThreshold: 3
           readinessProbe:
             httpGet:
-              path: /health
+              path: /health/ready
               port: http
             initialDelaySeconds: 15
             periodSeconds: 10
@@ -252,5 +252,3 @@ spec:
                 app.kubernetes.io/instance: termix
                 app.kubernetes.io/name: termix
             topologyKey: kubernetes.io/hostname
-
----

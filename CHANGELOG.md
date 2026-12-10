@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- **Termix 26.12.0** — Image `ghcr.io/lukegus/termix:26.12.0` (vorher `release-2.9.2`). Liveness `/health/live`, Readiness `/health/ready`. Chart bleibt vendored; Tag ohne `release-`-Präfix. Homepage-Badge und BookStack Termix **1.2.0**.
+
 ## [1.2.0] - 2026-12-10
 
 Paperless schreibt das nächtliche ZIP weiter auf NFS und kopiert es alle 48 Stunden nach RustFS. Der CronJob läuft auf dem Talos-Cluster. Begleit-Release Plattform: [Infra_LAB v2.2.0](https://github.com/HenryHST/Infra_LAB/releases/tag/v2.2.0).

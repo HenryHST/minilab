@@ -1,6 +1,6 @@
 ---
 title: Deploy und Verify
-book_version: "1.1.0"
+book_version: "1.2.0"
 ---
 
 # Deploy und Verify
@@ -12,6 +12,10 @@ book_version: "1.1.0"
 3. Authentik-App `termix`, Gruppe `Termix Admins`.
 4. ApplicationSet `dev` listet `termix`.
 5. CloudNativePG-Operator Ready, CRD `clusters.postgresql.cnpg.io`.
+
+## Image
+
+Pin `ghcr.io/lukegus/termix:26.12.0` in `apps/dev/termix/values.yaml`. Nach einer Values-Änderung `helm-manifest.yaml` neu rendern (Befehl steht im Kopf von `values.yaml`). Liveness prüft `/health/live`, Readiness `/health/ready`. Der Pod bleibt `runAsUser: 1000` mit `readOnlyRootFilesystem` und ohne zusätzliche Capabilities. Das leere Data-Volume gehört schon der UID 1000, der Root-Launcher aus dem Image entfällt.
 
 ## Sync
 

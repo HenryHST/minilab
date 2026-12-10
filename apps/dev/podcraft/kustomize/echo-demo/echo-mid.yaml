@@ -32,7 +32,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: podcraft
-          image: git.stadthagen.dev/dev/podcraft:0.5.6@sha256:15ffb332765882b084026093c4855ed7c7e1863342a40988ced50f7d111d5fe4
+          image: git.stadthagen.dev/dev/podcraft:0.5.7@sha256:596aedaf94b779f9320783213640e166814b7ceed5ba8a6bcf31057df3a5f33f
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -41,7 +41,7 @@ spec:
             - name: HOME
               value: /tmp
             - name: APP_VERSION
-              value: "0.5.6"
+              value: "0.5.7"
             - name: POD_NAME
               valueFrom:
                 fieldRef:

@@ -21,6 +21,9 @@ rules:
   - apiGroups: [""]
     resources: ["pods", "services", "persistentvolumeclaims"]
     verbs: ["get", "list"]
+  - apiGroups: [""]
+    resources: ["pods/exec"]
+    verbs: ["create"]
   - apiGroups: ["apps"]
     resources: ["deployments", "statefulsets"]
     verbs: ["get", "list"]
@@ -68,7 +71,7 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 1
-      activeDeadlineSeconds: 300
+      activeDeadlineSeconds: 600
       template:
         metadata:
           labels:
@@ -201,7 +204,332 @@ spec:
                       --data-binary @"${WORK}/out.pdf" \
                       "${TIKA_URL}/tika")"
                     echo "${TEXT}" | grep -F "${MARKER}" >/dev/null
-                    log "tika extract ok (marker found)"
+                    log "==> e-rechnung fixtures"
+                    python3 - <<'PY' | tee -a "${REPORT}"
+                  import json
+                  import subprocess
+                  import time
+                  import urllib.error
+                  import urllib.request
+                  import uuid
+                  from datetime import datetime, timezone
+
+                  NOTE = "TEST Papierlos Smoke. Keine echte Rechnung."
+                  STAMP = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
+                  XR_NO = "TEST-XR-" + STAMP
+                  ZF_NO = "TEST-ZF-" + STAMP
+                  XR_TITLE = "TEST XRechnung " + STAMP
+                  ZF_TITLE = "TEST ZUGFeRD " + STAMP
+                  BASE = __import__("os").environ.get("PAPERLESS_URL", "").rstrip("/")
+                  TOKEN = (__import__("os").environ.get("PAPERLESS_API_TOKEN") or "").strip()
+                  HOST = "paperless.stadthagen.dev"
+                  created = []
+
+
+                  def ubl():
+                      return f'''<?xml version="1.0" encoding="UTF-8"?>
+                  <ubl:Invoice xmlns:ubl="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+                    <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:xoev-de:kosit:standard:xrechnung_3.0</cbc:CustomizationID>
+                    <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>
+                    <cbc:ID>{XR_NO}</cbc:ID>
+                    <cbc:IssueDate>2026-12-09</cbc:IssueDate>
+                    <cbc:DueDate>2026-12-23</cbc:DueDate>
+                    <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
+                    <cbc:Note>{NOTE}</cbc:Note>
+                    <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
+                    <cbc:BuyerReference>SMOKE-TEST</cbc:BuyerReference>
+                    <cac:AccountingSupplierParty><cac:Party>
+                      <cbc:EndpointID schemeID="EM">smoke-test@example.invalid</cbc:EndpointID>
+                      <cac:PartyName><cbc:Name>Paperless Smoke Test</cbc:Name></cac:PartyName>
+                      <cac:PostalAddress><cbc:StreetName>Testweg 1</cbc:StreetName><cbc:CityName>Stadthagen</cbc:CityName><cbc:PostalZone>31655</cbc:PostalZone><cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country></cac:PostalAddress>
+                      <cac:PartyTaxScheme><cbc:CompanyID>DE123456789</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>
+                      <cac:PartyLegalEntity><cbc:RegistrationName>Paperless Smoke Test</cbc:RegistrationName></cac:PartyLegalEntity>
+                    </cac:Party></cac:AccountingSupplierParty>
+                    <cac:AccountingCustomerParty><cac:Party>
+                      <cbc:EndpointID schemeID="EM">smoke-buyer@example.invalid</cbc:EndpointID>
+                      <cac:PartyName><cbc:Name>Paperless Smoke Test</cbc:Name></cac:PartyName>
+                      <cac:PostalAddress><cbc:StreetName>Testweg 2</cbc:StreetName><cbc:CityName>Stadthagen</cbc:CityName><cbc:PostalZone>31655</cbc:PostalZone><cac:Country><cbc:IdentificationCode>DE</cbc:IdentificationCode></cac:Country></cac:PostalAddress>
+                      <cac:PartyLegalEntity><cbc:RegistrationName>Paperless Smoke Test</cbc:RegistrationName></cac:PartyLegalEntity>
+                    </cac:Party></cac:AccountingCustomerParty>
+                    <cac:PaymentMeans><cbc:PaymentMeansCode>30</cbc:PaymentMeansCode><cac:PayeeFinancialAccount><cbc:ID>DE89370400440532013000</cbc:ID><cbc:Name>Paperless Smoke Test</cbc:Name></cac:PayeeFinancialAccount></cac:PaymentMeans>
+                    <cac:TaxTotal><cbc:TaxAmount currencyID="EUR">0.19</cbc:TaxAmount><cac:TaxSubtotal>
+                      <cbc:TaxableAmount currencyID="EUR">1.00</cbc:TaxableAmount><cbc:TaxAmount currencyID="EUR">0.19</cbc:TaxAmount>
+                      <cac:TaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>19.00</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory>
+                    </cac:TaxSubtotal></cac:TaxTotal>
+                    <cac:LegalMonetaryTotal>
+                      <cbc:LineExtensionAmount currencyID="EUR">1.00</cbc:LineExtensionAmount>
+                      <cbc:TaxExclusiveAmount currencyID="EUR">1.00</cbc:TaxExclusiveAmount>
+                      <cbc:TaxInclusiveAmount currencyID="EUR">1.19</cbc:TaxInclusiveAmount>
+                      <cbc:PayableAmount currencyID="EUR">1.19</cbc:PayableAmount>
+                    </cac:LegalMonetaryTotal>
+                    <cac:InvoiceLine>
+                      <cbc:ID>1</cbc:ID>
+                      <cbc:InvoicedQuantity unitCode="C62">1</cbc:InvoicedQuantity>
+                      <cbc:LineExtensionAmount currencyID="EUR">1.00</cbc:LineExtensionAmount>
+                      <cac:Item><cbc:Name>Smoke-Testposition</cbc:Name>
+                        <cac:ClassifiedTaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>19.00</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:ClassifiedTaxCategory>
+                      </cac:Item>
+                      <cac:Price><cbc:PriceAmount currencyID="EUR">1.00</cbc:PriceAmount></cac:Price>
+                    </cac:InvoiceLine>
+                  </ubl:Invoice>
+                  '''
+
+
+                  def cii():
+                      return f'''<?xml version="1.0" encoding="UTF-8"?>
+                  <rsm:CrossIndustryInvoice xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100">
+                    <rsm:ExchangedDocumentContext>
+                      <ram:GuidelineSpecifiedDocumentContextParameter>
+                        <ram:ID>urn:cen.eu:en16931:2017</ram:ID>
+                      </ram:GuidelineSpecifiedDocumentContextParameter>
+                    </rsm:ExchangedDocumentContext>
+                    <rsm:ExchangedDocument>
+                      <ram:ID>{ZF_NO}</ram:ID>
+                      <ram:TypeCode>380</ram:TypeCode>
+                      <ram:IssueDateTime><udt:DateTimeString format="102">20261209</udt:DateTimeString></ram:IssueDateTime>
+                      <ram:IncludedNote><ram:Content>{NOTE}</ram:Content></ram:IncludedNote>
+                    </rsm:ExchangedDocument>
+                    <rsm:SupplyChainTradeTransaction>
+                      <ram:IncludedSupplyChainTradeLineItem>
+                        <ram:AssociatedDocumentLineDocument><ram:LineID>1</ram:LineID></ram:AssociatedDocumentLineDocument>
+                        <ram:SpecifiedTradeProduct><ram:Name>Smoke-Testposition</ram:Name></ram:SpecifiedTradeProduct>
+                        <ram:SpecifiedLineTradeAgreement>
+                          <ram:NetPriceProductTradePrice><ram:ChargeAmount>1.00</ram:ChargeAmount></ram:NetPriceProductTradePrice>
+                        </ram:SpecifiedLineTradeAgreement>
+                        <ram:SpecifiedLineTradeDelivery><ram:BilledQuantity unitCode="C62">1</ram:BilledQuantity></ram:SpecifiedLineTradeDelivery>
+                        <ram:SpecifiedLineTradeSettlement>
+                          <ram:ApplicableTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>S</ram:CategoryCode><ram:RateApplicablePercent>19.00</ram:RateApplicablePercent></ram:ApplicableTradeTax>
+                          <ram:SpecifiedTradeSettlementLineMonetarySummation><ram:LineTotalAmount>1.00</ram:LineTotalAmount></ram:SpecifiedTradeSettlementLineMonetarySummation>
+                        </ram:SpecifiedLineTradeSettlement>
+                      </ram:IncludedSupplyChainTradeLineItem>
+                      <ram:ApplicableHeaderTradeAgreement>
+                        <ram:SellerTradeParty><ram:Name>Paperless Smoke Test</ram:Name></ram:SellerTradeParty>
+                        <ram:BuyerTradeParty><ram:Name>Paperless Smoke Test</ram:Name></ram:BuyerTradeParty>
+                      </ram:ApplicableHeaderTradeAgreement>
+                      <ram:ApplicableHeaderTradeDelivery/>
+                      <ram:ApplicableHeaderTradeSettlement>
+                        <ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>
+                        <ram:ApplicableTradeTax><ram:CalculatedAmount>0.19</ram:CalculatedAmount><ram:TypeCode>VAT</ram:TypeCode><ram:BasisAmount>1.00</ram:BasisAmount><ram:CategoryCode>S</ram:CategoryCode><ram:RateApplicablePercent>19.00</ram:RateApplicablePercent></ram:ApplicableTradeTax>
+                        <ram:SpecifiedTradeSettlementHeaderMonetarySummation>
+                          <ram:LineTotalAmount>1.00</ram:LineTotalAmount>
+                          <ram:TaxBasisTotalAmount>1.00</ram:TaxBasisTotalAmount>
+                          <ram:TaxTotalAmount currencyID="EUR">0.19</ram:TaxTotalAmount>
+                          <ram:GrandTotalAmount>1.19</ram:GrandTotalAmount>
+                          <ram:DuePayableAmount>1.19</ram:DuePayableAmount>
+                        </ram:SpecifiedTradeSettlementHeaderMonetarySummation>
+                      </ram:ApplicableHeaderTradeSettlement>
+                    </rsm:SupplyChainTradeTransaction>
+                  </rsm:CrossIndustryInvoice>
+                  '''
+
+
+                  def api(method, path, data=None, content_type=None, timeout=60):
+                      req = urllib.request.Request(BASE + path, data=data, method=method)
+                      req.add_header("Authorization", "Token " + TOKEN)
+                      req.add_header("Host", HOST)
+                      req.add_header("Accept", "application/json")
+                      if content_type:
+                          req.add_header("Content-Type", content_type)
+                      try:
+                          with urllib.request.urlopen(req, timeout=timeout) as resp:
+                              body = resp.read()
+                              return resp.getcode(), body
+                      except urllib.error.HTTPError as exc:
+                          return exc.code, exc.read() if exc.fp else b""
+
+
+                  def zugferd_pdf(xml_bytes):
+                      pod = subprocess.check_output(
+                          [
+                              "kubectl", "-n", "paperless", "get", "pod", "-l", "app=paperless",
+                              "--field-selector=status.phase=Running",
+                              "-o", "jsonpath={.items[0].metadata.name}",
+                          ],
+                          text=True,
+                      ).strip()
+                      if not pod:
+                          raise SystemExit("no running paperless pod")
+                      script = (
+                          "import base64,sys,pikepdf\n"
+                          "from io import BytesIO\n"
+                          "xml=sys.stdin.buffer.read()\n"
+                          "pdf=pikepdf.Pdf.new()\n"
+                          "pdf.add_blank_page(page_size=(595,842))\n"
+                          "pdf.attachments['factur-x.xml']=pikepdf.AttachedFileSpec("
+                          "pdf, xml, filename='factur-x.xml', mime_type='text/xml', "
+                          "relationship=pikepdf.Name('/Alternative'))\n"
+                          "buf=BytesIO(); pdf.save(buf)\n"
+                          "sys.stdout.write(base64.b64encode(buf.getvalue()).decode())\n"
+                      )
+                      proc = subprocess.run(
+                          ["kubectl", "-n", "paperless", "exec", "-i", pod, "-c", "paperless", "--", "python3", "-c", script],
+                          input=xml_bytes,
+                          capture_output=True,
+                      )
+                      if proc.returncode != 0:
+                          err = proc.stderr.decode("utf-8", "replace")[-400:]
+                          raise SystemExit("zugferd build failed: " + err)
+                      import base64
+                      return base64.b64decode(proc.stdout)
+
+
+                  def upload(filename, payload, mime, title):
+                      boundary = "smoke" + uuid.uuid4().hex
+                      parts = []
+                      for name, value in (("title", title),):
+                          parts.append(
+                              ("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + name + "\"\r\n\r\n" + value + "\r\n").encode()
+                          )
+                      head = (
+                          "--" + boundary + "\r\n"
+                          "Content-Disposition: form-data; name=\"document\"; filename=\"" + filename + "\"\r\n"
+                          "Content-Type: " + mime + "\r\n\r\n"
+                      ).encode()
+                      body = b"".join(parts) + head + payload + ("\r\n--" + boundary + "--\r\n").encode()
+                      code, raw = api("POST", "/api/documents/post_document/", body, "multipart/form-data; boundary=" + boundary, timeout=120)
+                      if code != 200:
+                          raise SystemExit("upload %s HTTP %s %s" % (filename, code, raw[:180].decode("utf-8", "replace")))
+                      text = raw.decode("utf-8", "replace").strip().strip('"')
+                      try:
+                          parsed = json.loads(raw.decode())
+                          if isinstance(parsed, str):
+                              text = parsed
+                          elif isinstance(parsed, dict):
+                              text = str(parsed.get("task_id") or parsed.get("id") or "")
+                      except Exception:
+                          pass
+                      if not text:
+                          raise SystemExit("upload %s returned no task id" % filename)
+                      return text
+
+
+                  def document_id(task):
+                      ids = task.get("related_document_ids") or []
+                      if ids:
+                          return int(ids[0])
+                      rel = task.get("related_document")
+                      if isinstance(rel, list):
+                          rel = rel[0] if rel else None
+                      if isinstance(rel, dict):
+                          rel = rel.get("id")
+                      if rel:
+                          return int(rel)
+                      result = task.get("result_data") or task.get("result")
+                      if isinstance(result, str):
+                          try:
+                              result = json.loads(result)
+                          except Exception:
+                              result = None
+                      if isinstance(result, dict):
+                          for key in ("document_id", "related_document", "id"):
+                              if result.get(key):
+                                  return int(result[key])
+                      return None
+
+
+                  def poll(task_id):
+                      deadline = time.time() + 180
+                      last = ""
+                      while time.time() < deadline:
+                          code, raw = api("GET", "/api/tasks/?task_id=" + task_id)
+                          if code != 200:
+                              last = "HTTP %s" % code
+                              time.sleep(3)
+                              continue
+                          data = json.loads(raw.decode())
+                          rows = data.get("results") if isinstance(data, dict) else None
+                          task = rows[0] if rows else (data if isinstance(data, dict) and data.get("status") else None)
+                          if not task:
+                              time.sleep(3)
+                              continue
+                          status = (task.get("status") or "").upper()
+                          if status in ("SUCCESS", "FAILURE"):
+                              return task
+                          last = status
+                          time.sleep(3)
+                      raise SystemExit("task %s timeout (%s)" % (task_id, last))
+
+
+                  def load_doc(doc_id):
+                      code, raw = api("GET", "/api/documents/%s/" % doc_id)
+                      if code != 200:
+                          raise SystemExit("document %s HTTP %s" % (doc_id, code))
+                      return json.loads(raw.decode())
+
+
+                  def purge(doc_id):
+                      api("DELETE", "/api/documents/%s/" % doc_id)
+                      body = json.dumps({"action": "empty", "documents": [doc_id]}).encode()
+                      api("POST", "/api/trash/", body, "application/json")
+
+
+                  def main():
+                      if not TOKEN:
+                          raise SystemExit("PAPERLESS_API_TOKEN missing")
+                      errors = []
+                      tasks = []
+                      try:
+                          tasks.append(("xrechnung", upload("TEST-XRechnung-%s.xml" % STAMP, ubl().encode(), "application/xml", XR_TITLE), XR_TITLE, XR_NO))
+                          zf_pdf = zugferd_pdf(cii().encode())
+                          if not zf_pdf.startswith(b"%PDF"):
+                              raise SystemExit("zugferd pdf missing header (%s bytes)" % len(zf_pdf))
+                          tasks.append(("zugferd", upload("TEST-ZUGFeRD-%s.pdf" % STAMP, zf_pdf, "application/pdf", ZF_TITLE), ZF_TITLE, ZF_NO))
+                          for label, task_id, title, number in tasks:
+                              task = poll(task_id)
+                              if (task.get("status") or "").upper() != "SUCCESS":
+                                  errors.append("%s task %s" % (label, task.get("status")))
+                                  continue
+                              doc_id = document_id(task)
+                              if not doc_id:
+                                  errors.append("%s missing document id" % label)
+                                  continue
+                              created.append(doc_id)
+                              doc = load_doc(doc_id)
+                              content = doc.get("content") or ""
+                              doc_title = doc.get("title") or ""
+                              archive = doc.get("archived_file_name") or ""
+                              prefix = "TEST XRechnung" if label == "xrechnung" else "TEST ZUGFeRD"
+                              ok = doc_title.startswith(prefix) and ("Invoice-Number: " + number) in content and "TEST Papierlos Smoke" in content
+                              if label == "xrechnung" and not str(archive).lower().endswith(".pdf"):
+                                  ok = False
+                              if ok:
+                                  print("%s ok invoice=%s archive=%s" % (label, number, archive or "pdf"))
+                              else:
+                                  errors.append("%s content mismatch title=%s archive=%s" % (label, doc_title[:40], archive[:40]))
+                          if errors:
+                              raise SystemExit("erechnung failed: " + "; ".join(errors))
+                      finally:
+                          failed = False
+                          seen = set(created)
+                          for label, task_id, title, number in tasks:
+                              try:
+                                  task = poll(task_id)
+                              except SystemExit:
+                                  continue
+                              if (task.get("status") or "").upper() == "SUCCESS":
+                                  doc_id = document_id(task)
+                                  if doc_id:
+                                      seen.add(doc_id)
+                          code, raw = api("GET", "/api/documents/?page_size=20&query=" + STAMP)
+                          if code == 200:
+                              for row in (json.loads(raw.decode()).get("results") or []):
+                                  title = row.get("title") or ""
+                                  if title.startswith("TEST XRechnung") or title.startswith("TEST ZUGFeRD"):
+                                      if STAMP in title:
+                                          seen.add(row["id"])
+                          for doc_id in seen:
+                              try:
+                                  purge(doc_id)
+                              except Exception as exc:
+                                  failed = True
+                                  print("erechnung cleanup failed id=%s %s" % (doc_id, type(exc).__name__))
+                          if seen and not failed:
+                              print("erechnung cleanup ok")
+
+
+                  if __name__ == "__main__":
+                      main()
+                  PY
                     log "paperless-gt-smoke: PASS"
                   }
 
@@ -246,10 +574,10 @@ spec:
                       print("api: FAIL", out["error"])
                       open("/tmp/api.json", "w").write(json.dumps(out))
                       raise SystemExit(0)
-                  def call(path):
+                  def call(path, accept="application/json"):
                       req = urllib.request.Request(base + path, method="GET")
                       req.add_header("Authorization", "Token " + token)
-                      req.add_header("Accept", "application/json")
+                      req.add_header("Accept", accept)
                       # Django ALLOWED_HOSTS rejects Host paperless-web:8000
                       req.add_header("Host", "paperless.stadthagen.dev")
                       try:
@@ -266,7 +594,8 @@ spec:
                           return {"code": e.code, "headers": {k.lower(): v for k, v in (e.headers.items() if e.headers else [])}, "data": None, "error": str(e)[:160]}
                       except Exception as e:
                           return {"code": "err", "headers": {}, "data": None, "error": str(e)[:160]}
-                  root = call("/api/")
+                  # /api/ redirects to the HTML schema view, which returns 406 for Accept: application/json.
+                  root = call("/api/", accept="application/json, text/html;q=0.9")
                   out["endpoints"]["api"] = {"code": root["code"], "error": root.get("error")}
                   ver = (root.get("headers") or {}).get("x-version")
                   if ver:
@@ -453,18 +782,30 @@ spec:
                   trivy_enabled = (os.environ.get("TRIVY_REPORT") or "1").strip() == "1"
                   report = Path("/tmp/gt-smoke-report.txt").read_text(errors="replace")
 
+                  def first_line(prefix):
+                      for line in report.splitlines():
+                          if line.startswith(prefix):
+                              return line.strip()
+                      return None
+
                   smoke_checks = [
-                      ("gotenberg-health", "gotenberg /health ok" in report),
-                      ("tika-version", "tika /version ok" in report),
-                      ("libreoffice-pdf", "gotenberg convert ok" in report),
-                      ("tika-marker", "tika extract ok" in report),
+                      ("gotenberg-health", "gotenberg /health ok" in report, None),
+                      ("tika-version", "tika /version ok" in report, None),
+                      ("libreoffice-pdf", "gotenberg convert ok" in report, None),
+                      ("tika-marker", "tika extract ok" in report, None),
+                      ("XRechnung", first_line("xrechnung ok") is not None, "xrechnung ok"),
+                      ("ZUGFeRD", first_line("zugferd ok") is not None, "zugferd ok"),
                   ]
                   smoke_rows = []
-                  for name, ok in smoke_checks:
+                  for name, ok, prefix in smoke_checks:
+                      detail = "ok" if ok else T["missing_log"]
+                      if prefix:
+                          found = first_line(prefix)
+                          detail = found if found else T["missing_log"]
                       smoke_rows.append({
                           "name": name,
                           "level": "PASS" if ok else "FAIL",
-                          "detail": "ok" if ok else T["missing_log"],
+                          "detail": detail,
                       })
                   if smoke_status != "PASS":
                       if not any(r["level"] == "FAIL" for r in smoke_rows):

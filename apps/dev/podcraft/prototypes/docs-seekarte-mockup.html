@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PROTOTYPE — Podcraft Doku als Seekarte</title>
+  <link rel="stylesheet" href="../app/static/css/app.css" />
+  <!-- Serve from apps/dev/podcraft: python3 -m http.server 8765 → /prototypes/docs-seekarte-mockup.html -->
+  <style>
+    body { margin: 0; padding: 1.25rem; background: var(--bg); color: var(--text); font-family: var(--font); }
+    .proto-bar {
+      position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 100;
+      display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; padding: 0.45rem;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 999px; box-shadow: 0 8px 28px rgba(0,0,0,.35);
+      max-width: calc(100vw - 1.5rem);
+    }
+    .proto-bar button { min-height: 34px; padding: 0 0.7rem; border-radius: 999px; border: 1px solid var(--border); background: var(--panel-2); font: inherit; font-size: 0.76rem; color: var(--text); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <section class="page" id="page-docs" aria-label="Dokumentation">
+    <div id="chart"></div>
+    <p class="page-note">Bedienhilfe für die wichtigsten Bereiche — Station anklicken oder scrollen.</p>
+    <nav class="docs-toc" aria-label="Themen" id="toc"></nav>
+    <div id="cards"></div>
+  </section>
+
+  <div class="proto-bar">
+    <button data-theme-toggle>Theme</button>
+    <button data-go="dashboard">→ Dashboard</button>
+    <button data-go="restore">→ Restore</button>
+    <button data-go="podinfo">→ Podinfo</button>
+    <button data-go="sms">→ SMS</button>
+  </div>
+
+  <script type="module">
+    import { DOCS_TOPICS, docsChartHtml, docsIconHtml, bindDocsChart } from "../app/static/js/ui-docs.js";
+    const topics = { dashboard: "Dashboard", restore: "Vaultwarden Restore", podinfo: "Podinfo", sms: "SMS" };
+    const news = ["Traffic Map als Hafen", "SMS als Flaschenpost", "Doku als Seekarte"];
+    document.getElementById("chart").innerHTML = docsChartHtml({
+      labels: { chartAria: "Seekarte der Dokumentation", boardTitle: "Neu in dieser Version", boardVersion: "Version" },
+      topics, version: "0.5.8", news,
+    });
+    document.getElementById("toc").innerHTML = DOCS_TOPICS.map((tp, i) => `<a href="#docs-${tp.id}"><span class="docs-toc-num">${i + 1}</span>${topics[tp.id]}</a>`).join("");
+
+    const sec = (title, items, steps) => `<div class="docs-sec"><h3 class="docs-sub">${title}</h3><${steps ? 'ol class="docs-steps"' : 'ul class="docs-list"'}>${items.map((i) => `<li>${i}</li>`).join("")}</${steps ? "ol" : "ul"}></div>`;
+    const callout = (txt, warn) => `<p class="docs-callout${warn ? " warn" : ""}"><span class="docs-callout-ico">${docsIconHtml(warn ? "warn" : "tip")}</span><span>${txt}</span></p>`;
+    const card = (tp, i, lead, body, call) => `
+      <article class="card docs-card" id="docs-${tp.id}">
+        <div class="docs-card-head"><span class="docs-topic-mark">${docsIconHtml(tp.icon)}<span class="docs-topic-num">${i + 1}</span></span><h2>${topics[tp.id]}</h2></div>
+        <p class="docs-lead">${lead}</p>
+        <div class="docs-grid">${body}</div>
+        ${call}
+      </article>`;
+    const long = "Lorem ipsum dolor sit amet, <strong>consetetur</strong> sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore.";
+    document.getElementById("cards").innerHTML = [
+      card(DOCS_TOPICS[0], 0, "Zentrale Steuerung für registrierte k3s-Workloads. Hier siehst du auf einen Blick, ob das Day/Night-Fenster offen ist.",
+        sec("Was du siehst", ["<strong>KPI-Karten</strong> — Schedule-Fenster, Ready-Quote, Restore-Hinweis.", "<strong>Workloads</strong> — Liste der konfigurierten Apps.", "Ringfarbe folgt der Auswahlfarbe."]) +
+        sec("Typische Aktionen", ["Workload <strong>starten / stoppen</strong> bzw. Replicas setzen.", "Prüfen, ob das <strong>Schedule</strong> nachts auf 0 erzwingt.", "Erst Schedule und Logs prüfen, dann skalieren."], true) +
+        sec("Berechtigung", ["Nur Gruppe <code>podcraft_admins</code>."]),
+        callout("<strong>Tipp:</strong> Nachts auf 0 skaliert? Zuerst das Schedule-Fenster prüfen.")),
+      card(DOCS_TOPICS[1], 1, "Vaultwarden aus einem Backup-Archiv wiederherstellen. Ziel ist ein Kubernetes-Job.",
+        sec("Archiv wählen", [long, long, long, long], true) + sec("Prüfen und starten", [long, long, long], true) + sec("Berechtigung &amp; Ziel", [long, long]),
+        callout("<strong>Achtung:</strong> Ein Restore überschreibt den aktuellen Datenstand.", true)),
+      card(DOCS_TOPICS[2], 2, "Lab-Seite für den Podinfo-Demo-Stack mit Traffic Map (Hafen).",
+        sec("Runtime &amp; Status", [long, long, long]) + sec("Readiness (Drain)", [long, long, long], true) + sec("Metrics &amp; Chaos", [long, long, long]) + sec("Berechtigung", [long]),
+        callout("<strong>Tipp:</strong> Die Traffic Map zeigt den Hafen mit Leuchtturm, Booten und Bojen.")),
+      card(DOCS_TOPICS[3], 3, "Test-SMS über den UniFi-Bridge-Service als Flaschenpost.",
+        sec("Was du siehst", [long, long, long]) + sec("Test-SMS senden", [long, long, long], true) + sec("Berechtigung", [long, long]),
+        callout("<strong>Tipp:</strong> Teile mit Umlauten werden schneller voll.")),
+    ].join("");
+
+    const ctl = bindDocsChart(document.getElementById("page-docs"), { reduceMotion: false });
+    window.__docs = ctl;
+    document.querySelector("[data-theme-toggle]").addEventListener("click", () => {
+      const h = document.documentElement; h.dataset.theme = h.dataset.theme === "light" ? "" : "light";
+    });
+    document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => document.getElementById(`docs-${b.dataset.go}`).scrollIntoView({ behavior: "smooth" })));
+  </script>
+</body>
+</html>

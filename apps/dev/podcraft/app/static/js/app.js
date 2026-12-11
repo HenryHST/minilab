@@ -10,6 +10,7 @@ import { paintScheduleClock, parseHm, scheduleClockShellHtml } from "./schedule-
 import { timezoneSelectHtml } from "./timezones.js";
 import { bindLiqSwitch, bindLiqToggles, liqRowHtml } from "./ui-liq.js";
 import { bindLbiFields, lbiFieldHtml } from "./ui-lbi.js";
+import { DOCS_TOPICS, bindDocsChart, docsChartHtml, docsIconHtml } from "./ui-docs.js";
 import { bindSmsScene, smsSceneHtml, splitUtf8Parts } from "./ui-sms.js";
 import { closeTrafficMap, openTrafficMap } from "./ui-traffic.js";
 
@@ -2238,67 +2239,102 @@ function pageLogs() {
 
 /* ───────────────────────── docs (in-app help) ───────────────────────── */
 
-function docsList(keys) {
-  return `<ul class="docs-list">${keys.map((k) => `<li>${t(state.locale, k)}</li>`).join("")}</ul>`;
+function docsList(keys, { steps = false } = {}) {
+  const items = keys.map((k) => `<li>${t(state.locale, k)}</li>`).join("");
+  return steps ? `<ol class="docs-steps">${items}</ol>` : `<ul class="docs-list">${items}</ul>`;
+}
+
+function docsSec(titleKey, keys, opts = {}) {
+  return `<div class="docs-sec"><h3 class="docs-sub">${t(state.locale, titleKey)}</h3>${docsList(keys, opts)}</div>`;
+}
+
+function docsCallout(key, { warn = false } = {}) {
+  return `<p class="docs-callout${warn ? " warn" : ""}"><span class="docs-callout-ico">${docsIconHtml(warn ? "warn" : "tip")}</span><span>${t(state.locale, key)}</span></p>`;
+}
+
+function docsCardHead(topic, titleKey) {
+  const i = DOCS_TOPICS.findIndex((tp) => tp.id === topic);
+  const icon = DOCS_TOPICS[i]?.icon || "flag";
+  return `<div class="docs-card-head"><span class="docs-topic-mark" aria-hidden="true">${docsIconHtml(icon)}<span class="docs-topic-num">${i + 1}</span></span><h2>${escapeHtml(t(state.locale, titleKey))}</h2></div>`;
+}
+
+function docsTopicLabels() {
+  return {
+    dashboard: t(state.locale, "docsTocDashboard"),
+    restore: t(state.locale, "docsTocRestore"),
+    podinfo: t(state.locale, "docsTocPodinfo"),
+    sms: t(state.locale, "docsTocSms"),
+  };
 }
 
 function pageDocs() {
+  const topics = docsTopicLabels();
+  const toc = DOCS_TOPICS.map((tp, i) => `<a href="#docs-${tp.id}"><span class="docs-toc-num">${i + 1}</span>${escapeHtml(topics[tp.id])}</a>`).join("");
   return `
     <section class="page" id="page-docs" aria-label="${escapeHtml(t(state.locale, "navDocs"))}">
+      ${docsChartHtml({
+        labels: {
+          chartAria: t(state.locale, "docsChartAria"),
+          boardTitle: t(state.locale, "docsBoardTitle"),
+          boardVersion: t(state.locale, "docsBoardVersion"),
+        },
+        topics,
+        version: state.me?.version || "—",
+        news: [t(state.locale, "docsNews1"), t(state.locale, "docsNews2"), t(state.locale, "docsNews3")],
+      })}
       <p class="page-note">${escapeHtml(t(state.locale, "docsNote"))}</p>
-      <nav class="docs-toc" aria-label="${escapeHtml(t(state.locale, "docsTocAria"))}">
-        <a href="#docs-dashboard">${escapeHtml(t(state.locale, "docsTocDashboard"))}</a>
-        <a href="#docs-restore">${escapeHtml(t(state.locale, "docsTocRestore"))}</a>
-        <a href="#docs-podinfo">${escapeHtml(t(state.locale, "docsTocPodinfo"))}</a>
-        <a href="#docs-sms">${escapeHtml(t(state.locale, "docsTocSms"))}</a>
-      </nav>
+      <nav class="docs-toc" aria-label="${escapeHtml(t(state.locale, "docsTocAria"))}">${toc}</nav>
       <article class="card docs-card" id="docs-dashboard">
-        <div class="card-head"><h2>${escapeHtml(t(state.locale, "docsDashTitle"))}</h2></div>
+        ${docsCardHead("dashboard", "docsDashTitle")}
         <p class="docs-lead">${escapeHtml(t(state.locale, "docsDashLead"))}</p>
-        <h3 class="docs-sub">${escapeHtml(t(state.locale, "docsDashSee"))}</h3>
-        ${docsList(["docsDashSee1", "docsDashSee2", "docsDashSee3"])}
-        <h3 class="docs-sub">${escapeHtml(t(state.locale, "docsDashActions"))}</h3>
-        ${docsList(["docsDashAct1", "docsDashAct2", "docsDashAct3"])}
-        <h3 class="docs-sub">${escapeHtml(t(state.locale, "docsPerm"))}</h3>
-        ${docsList(["docsDashPerm1"])}
-        <p class="docs-callout">${t(state.locale, "docsDashTip")}</p>
+        <div class="docs-grid">
+          ${docsSec("docsDashSee", ["docsDashSee1", "docsDashSee2", "docsDashSee3"])}
+          ${docsSec("docsDashActions", ["docsDashAct1", "docsDashAct2", "docsDashAct3"], { steps: true })}
+          ${docsSec("docsPerm", ["docsDashPerm1"])}
+        </div>
+        ${docsCallout("docsDashTip")}
       </article>
       <article class="card docs-card" id="docs-restore">
-        <div class="card-head"><h2>${escapeHtml(t(state.locale, "docsRestoreTitle"))}</h2></div>
+        ${docsCardHead("restore", "docsRestoreTitle")}
         <p class="docs-lead">${escapeHtml(t(state.locale, "docsRestoreLead"))}</p>
-        <h3 class="docs-sub">${escapeHtml(t(state.locale, "docsRestorePick"))}</h3>
-        ${docsList(["docsRestorePick1", "docsRestorePick2", "docsRestorePick3", "docsRestorePick4"])}
-        <h3 class="docs-sub">${escapeHtml(t(state.locale, "docsRestoreRun"))}</h3>
-        ${docsList(["docsRestoreRun1", "docsRestoreRun2", "docsRestoreRun3", "docsRestoreRun4"])}
-        <h3 class="docs-sub">${t(state.locale, "docsRestoreTarget")}</h3>
-        ${docsList(["docsRestoreTarget1", "docsRestoreTarget2"])}
-        <p class="docs-callout warn">${t(state.locale, "docsRestoreWarn")}</p>
+        <div class="docs-grid">
+          ${docsSec("docsRestorePick", ["docsRestorePick1", "docsRestorePick2", "docsRestorePick3", "docsRestorePick4"], { steps: true })}
+          ${docsSec("docsRestoreRun", ["docsRestoreRun1", "docsRestoreRun2", "docsRestoreRun3", "docsRestoreRun4"], { steps: true })}
+          ${docsSec("docsRestoreTarget", ["docsRestoreTarget1", "docsRestoreTarget2"])}
+        </div>
+        ${docsCallout("docsRestoreWarn", { warn: true })}
       </article>
       <article class="card docs-card" id="docs-podinfo">
-        <div class="card-head"><h2>${escapeHtml(t(state.locale, "docsPodinfoTitle"))}</h2></div>
+        ${docsCardHead("podinfo", "docsPodinfoTitle")}
         <p class="docs-lead">${escapeHtml(t(state.locale, "docsPodinfoLead"))}</p>
-        <h3 class="docs-sub">${t(state.locale, "docsPodinfoRuntime")}</h3>
-        ${docsList(["docsPodinfoRuntime1", "docsPodinfoRuntime2", "docsPodinfoRuntime3"])}
-        <h3 class="docs-sub">${escapeHtml(t(state.locale, "docsPodinfoReady"))}</h3>
-        ${docsList(["docsPodinfoReady1", "docsPodinfoReady2", "docsPodinfoReady3"])}
-        <h3 class="docs-sub">${t(state.locale, "docsPodinfoChaos")}</h3>
-        ${docsList(["docsPodinfoChaos1", "docsPodinfoChaos2", "docsPodinfoChaos3"])}
-        <h3 class="docs-sub">${escapeHtml(t(state.locale, "docsPerm"))}</h3>
-        ${docsList(["docsPodinfoPerm1"])}
-        <p class="docs-callout">${t(state.locale, "docsPodinfoTip")}</p>
+        <div class="docs-grid">
+          ${docsSec("docsPodinfoRuntime", ["docsPodinfoRuntime1", "docsPodinfoRuntime2", "docsPodinfoRuntime3"])}
+          ${docsSec("docsPodinfoReady", ["docsPodinfoReady1", "docsPodinfoReady2", "docsPodinfoReady3"], { steps: true })}
+          ${docsSec("docsPodinfoChaos", ["docsPodinfoChaos1", "docsPodinfoChaos2", "docsPodinfoChaos3"])}
+          ${docsSec("docsPerm", ["docsPodinfoPerm1"])}
+        </div>
+        ${docsCallout("docsPodinfoTip")}
       </article>
       <article class="card docs-card" id="docs-sms">
-        <div class="card-head"><h2>${escapeHtml(t(state.locale, "docsSmsTitle"))}</h2></div>
+        ${docsCardHead("sms", "docsSmsTitle")}
         <p class="docs-lead">${escapeHtml(t(state.locale, "docsSmsLead"))}</p>
-        <h3 class="docs-sub">${escapeHtml(t(state.locale, "docsSmsSee"))}</h3>
-        ${docsList(["docsSmsSee1", "docsSmsSee2", "docsSmsSee3"])}
-        <h3 class="docs-sub">${escapeHtml(t(state.locale, "docsSmsSend"))}</h3>
-        ${docsList(["docsSmsSend1", "docsSmsSend2", "docsSmsSend3"])}
-        <h3 class="docs-sub">${escapeHtml(t(state.locale, "docsPerm"))}</h3>
-        ${docsList(["docsSmsPerm1", "docsSmsPerm2"])}
-        <p class="docs-callout">${t(state.locale, "docsSmsTip")}</p>
+        <div class="docs-grid">
+          ${docsSec("docsSmsSee", ["docsSmsSee1", "docsSmsSee2", "docsSmsSee3"])}
+          ${docsSec("docsSmsSend", ["docsSmsSend1", "docsSmsSend2", "docsSmsSend3"], { steps: true })}
+          ${docsSec("docsPerm", ["docsSmsPerm1", "docsSmsPerm2"])}
+        </div>
+        ${docsCallout("docsSmsTip")}
       </article>
     </section>`;
+}
+
+let docsChart = null;
+let docsEntered = false;
+
+function bindDocs(root) {
+  docsChart?.destroy();
+  docsChart = bindDocsChart(root, { reduceMotion, scrollToHash: !docsEntered });
+  docsEntered = true;
 }
 
 /* ───────────────────────── podinfo (lab) ───────────────────────── */
@@ -2837,6 +2873,12 @@ function renderApp() {
   scheduleForm?.addEventListener("change", paintClock);
 
   if (page === "restore") bindRestore(root);
+  if (page === "docs") bindDocs(root);
+  else {
+    docsChart?.destroy();
+    docsChart = null;
+    docsEntered = false;
+  }
   if (page === "sms") {
     bindSms(root);
     if (!state.smsStatus) {

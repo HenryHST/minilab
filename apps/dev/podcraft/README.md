@@ -4,7 +4,7 @@ k3s workload control plane for minilab (Classic sidebar SPA) + Vaultwarden resto
 
 - Lab image (SoT): `git.stadthagen.dev/dev/podcraft:<semver>` (+ Dist mirror `registry.stadthagen.dev/dev/podcraft`)
 - Forgejo repo: https://git.stadthagen.dev/dev/podcraft (`.forgejo/workflows/image.yml`, `sbom.yml`)
-- SemVer: file [`VERSION`](VERSION) (current **0.5.7**)
+- SemVer: file [`VERSION`](VERSION) (current **0.5.8**)
 - SBOM: BuildKit OCI attest on push; downloadable CycloneDX/SPDX via Actions workflow **`sbom`** (`workflow_dispatch` / tags `v*`)
 - Runtime host: `https://podcraft.stadthagen.dev`
 - OpenAPI: `/openapi.json`, Swagger `/api/docs` (SPA help remains `/docs`)
@@ -22,7 +22,7 @@ App sources + Dockerfile: Forgejo `dev/podcraft`. Auto-sync runs **on Forgejo** 
 - Sidebar SPA: Dashboard, Schedule, Vaultwarden Restore, Settings, Logs, **Podinfo**, **SMS**, **Dokumentation** (group-filtered; docs toggle under Settings → Anzeige)
 - SMS (`/sms`, `podcraft_admins` SSO, `PODCRAFT_SMS_ENABLED`): message-in-a-bottle harbor scene — pier beacon = modem status, gauge = daily quota, live preview of the message as phone bubbles (one per 64-byte UTF-8 part), one bottle per part drifts to the phone on send, delivered/failed shown in-scene — plus send form (Bencho Label Input on An/Nachricht) via BFF → `unifi-sms` (`sms.stadthagen.dev` remains for logs/webhooks)
 - Podinfo lab page (`/podinfo`, `podcraft_admins`): status tiles, runtime/endpoints, readiness/fault **liquid toggles**, parsed Metrics sample, delay/status probes, **echo call graph** + **traffic map**
-- In-app docs (`/docs`): Dashboard, Vaultwarden Restore, Podinfo, SMS help — `podcraft_admins` or `vaultwarden_admins`
+- In-app docs (`/docs`): nautical chart hero (lighthouse = Dashboard, boat = Restore, buoy = Podinfo, pier = SMS; stations scroll to their card), harbor board with version + "new in this version", scroll-spy TOC, numbered how-to steps — `podcraft_admins` or `vaultwarden_admins`
 - Logs: search + level filter (INFO/WARN/DEBUG/ERROR), pause/clear
 - Settings: Profil / HA / Anzeige / Session tabs — Anzeige prefs use **liquid switches** (Bencho liq-toggle)
 - UI unit tests: `npm test` (`node --test` on `tests/ui-*.test.js`)

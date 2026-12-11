@@ -31,8 +31,8 @@ spec:
       containers:
         - name: podcraft
           # Pin digest after CI + crane mirror — see README.md
-          # semver: 0.5.7
-          image: git.stadthagen.dev/dev/podcraft:0.5.7@sha256:596aedaf94b779f9320783213640e166814b7ceed5ba8a6bcf31057df3a5f33f
+          # semver: 0.5.8
+          image: git.stadthagen.dev/dev/podcraft:0.5.8@sha256:fbf71a286295c6a51fe91cc417d023a38ea56b09070ec6a53615066f86c01eb0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -41,7 +41,7 @@ spec:
             - name: HOME
               value: /tmp
             - name: APP_VERSION
-              value: "0.5.7"
+              value: "0.5.8"
             - name: PODCRAFT_AUTH_MODE
               value: "both"
             - name: PODCRAFT_OIDC_CLIENT_ID

@@ -28,7 +28,7 @@ spec:
             syncWave: "1"
             helmRepo: https://aquasecurity.github.io/helm-charts/
             helmChart: trivy-operator
-            helmVersion: "0.38.1"
+            helmVersion: "0.39.0"
             helmReleaseName: trivy-operator
             helmValuesFile: apps/ops/trivy-operator/values.yaml
           # Distribution registry restored for dual-publish (Forgejo OCI + registry.stadthagen.dev).

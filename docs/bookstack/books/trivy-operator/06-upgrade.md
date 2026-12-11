@@ -1,14 +1,14 @@
 ---
 title: Upgrade
-book_version: "1.2.0"
+book_version: "1.4.0"
 chapter: upgrade
-chapter_version: "1.0.0"
-updated: "2026-10-20"
+chapter_version: "1.1.0"
+updated: "2026-12-11"
 ---
 
 # Upgrade
 
-> **Buch** v1.2.0 · **Kapitel** v1.0.0 · Stand: 2026-10-20
+> **Buch** v1.4.0 · **Kapitel** v1.1.0 · Stand: 2026-12-11
 
 Wiederverwendbare Anleitung, um **Trivy Operator** und den built-in **Trivy-Server** im nXk3-Cluster selbst zu aktualisieren. Deploy-Pfad: Argo ApplicationSet `ops` → Helm-Chart + Git-Values (`apps/ops/trivy-operator/`).
 
@@ -16,13 +16,13 @@ Wiederverwendbare Anleitung, um **Trivy Operator** und den built-in **Trivy-Serv
 
 | Komponente | Pin |
 |------------|-----|
-| Helm-Chart | **0.37.0** (`applicationset-ops.yaml` → `helmVersion`) |
-| Operator (`appVersion`) | **0.35.0** |
-| Trivy-Server-Image | **0.76.0** (`trivy.image.tag` in `values.yaml`) |
+| Helm-Chart | **0.39.0** (`applicationset-ops.yaml` → `helmVersion`) |
+| Operator (`appVersion`) | **0.37.0** |
+| Trivy-Server-Image | **0.77.0** (`trivy.image.tag` in `values.yaml`) |
 
 ## Wichtig: Chart ≠ Operator ≠ Trivy
 
-- Die **Chart-Version** (z. B. `0.37.0`) ist nicht die Operator-Version.
+- Die **Chart-Version** (z. B. `0.39.0`) ist nicht die Operator-Version.
 - Die Operator-Version steht als Chart-`appVersion` (Image-Tag, wenn `image.tag` leer).
 - Der built-in Server nutzt `trivy.image.tag` — der Chart-Default kann hinter der gewünschten Trivy-Version liegen → bei Bedarf **explizit pinnen**.
 
@@ -34,7 +34,7 @@ helm repo update
 # Chart finden, dessen appVersion dem gewünschten Operator entspricht:
 helm search repo aqua/trivy-operator --versions | head -20
 helm show chart aqua/trivy-operator --version <CHART_VERSION>
-# → appVersion: z. B. 0.35.0
+# → appVersion: z. B. 0.37.0
 
 # Default-Trivy-Tag im Chart:
 helm show values aqua/trivy-operator --version <CHART_VERSION> \
@@ -52,7 +52,7 @@ Wenn `appVersion` passt, aber `trivy.image.tag` nicht die gewünschte Server-Ver
 trivy:
   ignoreUnfixed: true
   image:
-    tag: "<TRIVY_VERSION>"   # z. B. "0.76.0"
+    tag: "<TRIVY_VERSION>"   # z. B. "0.77.0"
 ```
 
 3. Doku mitziehen: App-README, [ADR-0031](../../../adr/0031-trivy-operator.md), [Architektur](02-architektur.md), Archify-Label, dieses Kapitel + `meta.yaml` / Buch-CHANGELOG.

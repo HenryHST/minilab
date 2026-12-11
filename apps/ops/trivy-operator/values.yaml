@@ -1,6 +1,6 @@
 # Trivy Operator — Aqua Security vulnerability & config auditor for nXk3.
-# Chart 0.37.0 (app 0.35.0): https://aquasecurity.github.io/trivy-operator/
-# Trivy server image pinned to 0.76.0 (chart default may lag).
+# Chart 0.39.0 (app 0.37.0): https://aquasecurity.github.io/trivy-operator/
+# Trivy server image pinned to 0.77.0 (matches the chart default for operator 0.37.0).
 # Align ignoreUnfixed with Infra_LAB CI (.github/workflows/trivy-scan.yml).
 # Issue #91: builtInTrivyServer, ClusterIP Service, Grafana dashboard via kube-prometheus-stack.
 

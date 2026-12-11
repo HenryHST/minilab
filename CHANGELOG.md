@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- **Trivy Operator** — Helm-Chart **0.38.1 → 0.39.0** (Operator **0.36.1 → 0.37.0**). Trivy-Server bleibt **0.77.0**. BookStack Trivy Operator **1.4.0**. Rollout ist der Argo-Sync der Application `trivy-operator`.
 - **Termix 26.12.0** — Image `ghcr.io/lukegus/termix:26.12.0` (vorher `release-2.9.2`). Liveness `/health/live`, Readiness `/health/ready`. Chart bleibt vendored; Tag ohne `release-`-Präfix. Homepage-Badge und BookStack Termix **1.2.0**. `OIDC_SILENT_LOGIN_DEFAULT` startet den SSO-Login direkt, statt ihn hinter dem Tab External zu lassen.
 
 ## [1.2.0] - 2026-12-10

@@ -18,7 +18,7 @@ Commit `helm-manifest.yaml` after value changes. Page config (sources, apps, too
 
 ## Deploy
 
-- Image pin: `ghcr.io/bnlqn/overlook:0.8.1` (scratch, uid 65532, read-only root)
+- Image pin: `ghcr.io/bnlqn/overlook:0.9.0` (scratch, uid 65532, read-only root)
 - ConfigMap `overlook-config` → `/etc/overlook/overlook.yaml` (image default path)
 - `TZ=Europe/Berlin`
 - `nodeSelector: worker=true`

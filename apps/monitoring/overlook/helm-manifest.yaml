@@ -149,11 +149,9 @@ data:
     sources:
       audiobookshelf:
       - key: ${AUDIOBOOKSHELF_KEY}
-        link: https://audiobookshelf.stadthagen.dev
         url: http://audiobookshelf.audiobookshelf.svc.cluster.local
       forgejo:
-      - link: https://git.stadthagen.dev
-        repos:
+      - repos:
         - dev/podcraft
         - dev/paperless-erechnung
         - dev/vw-restore
@@ -176,8 +174,7 @@ data:
         token: ${HOMEASSISTANT_TOKEN}
         url: http://192.168.0.106:8123
       paperless:
-      - link: https://paperless.stadthagen.dev
-        token: ${PAPERLESS_TOKEN}
+      - token: ${PAPERLESS_TOKEN}
         url: http://paperless-web.paperless.svc.cluster.local:8000
       prometheus:
       - alertmanager: http://kube-prometheus-stack-alertmanager.monitoring.svc.cluster.local:9093
@@ -293,7 +290,7 @@ metadata:
     app.kubernetes.io/name: overlook
     app.kubernetes.io/instance: overlook
     app.kubernetes.io/part-of: overlook
-    app.kubernetes.io/version: "0.8.1"
+    app.kubernetes.io/version: "0.9.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   selector:
@@ -315,7 +312,7 @@ metadata:
     app.kubernetes.io/name: overlook
     app.kubernetes.io/instance: overlook
     app.kubernetes.io/part-of: overlook
-    app.kubernetes.io/version: "0.8.1"
+    app.kubernetes.io/version: "0.9.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   replicas: 1
@@ -330,7 +327,7 @@ spec:
         app.kubernetes.io/name: overlook
         app.kubernetes.io/instance: overlook
         app.kubernetes.io/part-of: overlook
-        app.kubernetes.io/version: "0.8.1"
+        app.kubernetes.io/version: "0.9.0"
         app.kubernetes.io/managed-by: Helm
     spec:
       # Same pin as Gatus/Kromgo — Proxmox workers, not the Pis.
@@ -338,7 +335,7 @@ spec:
         worker: "true"
       containers:
         - name: overlook
-          image: "ghcr.io/bnlqn/overlook:0.8.1"
+          image: "ghcr.io/bnlqn/overlook:0.9.0"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -422,7 +419,7 @@ metadata:
     app.kubernetes.io/name: overlook
     app.kubernetes.io/instance: overlook
     app.kubernetes.io/part-of: overlook
-    app.kubernetes.io/version: "0.8.1"
+    app.kubernetes.io/version: "0.9.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   secretName: overlook-tls
@@ -444,7 +441,7 @@ metadata:
     app.kubernetes.io/name: overlook
     app.kubernetes.io/instance: overlook
     app.kubernetes.io/part-of: overlook
-    app.kubernetes.io/version: "0.8.1"
+    app.kubernetes.io/version: "0.9.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   parentRefs:

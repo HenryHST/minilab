@@ -33,7 +33,6 @@ config:
     forgejo:
       - url: http://forgejo-http.forgejo.svc.cluster.local:3000
         token: ${FORGEJO_TOKEN}
-        link: https://git.stadthagen.dev
         repos:
           - dev/podcraft
           - dev/paperless-erechnung
@@ -43,11 +42,9 @@ config:
     paperless:
       - url: http://paperless-web.paperless.svc.cluster.local:8000
         token: ${PAPERLESS_TOKEN}
-        link: https://paperless.stadthagen.dev
     audiobookshelf:
       - url: http://audiobookshelf.audiobookshelf.svc.cluster.local
         key: ${AUDIOBOOKSHELF_KEY}
-        link: https://audiobookshelf.stadthagen.dev
     prometheus:
       - url: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
         alertmanager: http://kube-prometheus-stack-alertmanager.monitoring.svc.cluster.local:9093

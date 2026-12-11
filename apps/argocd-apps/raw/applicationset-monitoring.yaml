@@ -24,7 +24,7 @@ spec:
             syncWave: "2"
             helmRepo: https://cloudnative-pg.github.io/grafana-dashboards
             helmChart: cluster
-            helmVersion: "0.0.5"
+            helmVersion: "0.0.6"
             helmReleaseName: cnpg-grafana
             helmValuesFile: apps/monitoring/cnpg-grafana/values.yaml
           - app: kube-prometheus-stack

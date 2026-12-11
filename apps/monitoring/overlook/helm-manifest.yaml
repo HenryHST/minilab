@@ -13,7 +13,7 @@ metadata:
     app.kubernetes.io/name: overlook
     app.kubernetes.io/instance: overlook
     app.kubernetes.io/part-of: overlook
-    app.kubernetes.io/version: "0.8.1"
+    app.kubernetes.io/version: "0.9.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   podSelector:
@@ -103,7 +103,7 @@ metadata:
     app.kubernetes.io/name: overlook
     app.kubernetes.io/instance: overlook
     app.kubernetes.io/part-of: overlook
-    app.kubernetes.io/version: "0.8.1"
+    app.kubernetes.io/version: "0.9.0"
     app.kubernetes.io/managed-by: Helm
 data:
   # ${VAR} comes from Secret overlook-sources. An unset variable stops Overlook at start.

@@ -1,6 +1,6 @@
 book: Cloudnative-pg
 cover: cover.png
-book_version: "1.6.0"
-updated: "2026-11-06"
-description: CloudNativePG — Operator in cnpg-system, Onboarding weiterer Datenbanken; Operator-NP Egress :9090 für Barman-Cloud-Plugin; Perun production failure patterns (Alerts, HA, PITR, probes); Authentik WAL/PITR-Referenz
+book_version: "1.7.0"
+updated: "2026-12-11"
+description: CloudNativePG — Chart 0.30.0 / Operator 1.31.0, Rolling Update aller Cluster, CONNECT nur für neue Datenbanken; Operator in cnpg-system; Barman-Cloud-Plugin; Perun failure patterns
 shelf: Plattform

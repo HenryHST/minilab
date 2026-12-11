@@ -1,7 +1,7 @@
 # ADR-0030: CloudNativePG operator
 
 - **Status:** Accepted
-- **Datum:** 2026-09-30
+- **Datum:** 2026-09-30 (ergänzt 2026-12-11 Chart 0.30.0 / Operator 1.31.0)
 - **Kontext:** `apps/infra/cloudnative-pg/`, Issue [HenryHST/minilab#70](https://github.com/HenryHST/minilab/issues/70)
 
 ## Kontext

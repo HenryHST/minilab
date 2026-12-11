@@ -4,7 +4,7 @@
 
 image:
   repository: ghcr.io/bnlqn/overlook
-  tag: 0.8.1
+  tag: 0.9.0
   pullPolicy: IfNotPresent
 
 # Page config. ${VAR} is read from Secret overlook-sources (pod env).

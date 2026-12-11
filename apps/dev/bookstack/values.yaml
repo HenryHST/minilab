@@ -83,7 +83,8 @@ persistence:
     enabled: true
     retain: true
     accessMode: ReadWriteOnce
-    size: 5Gi
+    # 9Gi is the largest step that still fits the 150% schedule cap on talos-w03.
+    size: 9Gi
 
 mariadb:
   enabled: false

@@ -8,7 +8,7 @@
 | URL | `https://wupd.stadthagen.dev` (Traefik TLS, cert-manager) |
 | Image | `getwud/wud:9.5.0` (digest-pinned) |
 | Auth | WUD-native OIDC → Authentik provider `wupd`; `wupd_admins` = admin, `wupd_users` = read-only, everyone else denied |
-| Watcher | `kubernetes.nxk3` — in-cluster ServiceAccount, all namespaces, daily 06:00 (Europe/Berlin) |
+| Watcher | `kubernetes.nxk3` (cluster) and `docker.pi7cl` (RustFS on pi7cl via Podman API, mTLS, semver labels, read-only) |
 | Registries | Docker Hub/GHCR/Quay (built-in) + `custom.nxk3` → `https://git.stadthagen.dev` (Forgejo; user from `REGISTRY_USER`) |
 | Triggers | `pushover.nxk3` (one message per update) + `mqtt.mosquitto` (`wud/container/#`, Home Assistant discovery) |
 | Storage | PVC `wud-store` 1Gi Longhorn → `/store` |

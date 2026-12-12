@@ -19,7 +19,7 @@ Explorer: [wud-architektur.html](https://github.com/HenryHST/minilab/blob/main/d
 | Namespace | `wud` |
 | URL | https://wupd.stadthagen.dev |
 | Login | Authentik-OIDC, Slug `wupd` — `wupd_admins` = Admin, `wupd_users` = nur lesen |
-| Watcher | Kubernetes, alle Namespaces, täglich 06:00 |
+| Watcher | Kubernetes (nXk3) und Docker-Watcher `pi7cl` (RustFS, Podman-API, nur lesen, mTLS, Semver) |
 | Registries | Docker Hub, GHCR, Quay + intern `registry.stadthagen.dev` |
 | Meldungen | Pushover (Trigger `NXK3`) und MQTT → Home Assistant |
 | Monitoring | ServiceMonitor `/metrics`, Grafana-Dashboard, Gatus `/health` |
@@ -27,7 +27,7 @@ Explorer: [wud-architektur.html](https://github.com/HenryHST/minilab/blob/main/d
 
 ## Abgrenzung zu den Compose-WUDs
 
-Auf `auth`, `pi3cl`, `pi5cl` und `s04` laufen weiter eigene WUD-8.3.0-Container per Docker Compose. Sie beobachten die Docker-Hosts. Die Cluster-Instanz beobachtet nur nXk3 und ändert an den Compose-Instanzen nichts.
+Auf `auth`, `pi3cl`, `pi5cl` und `s04` laufen weiter eigene WUD-8.3.0-Container per Docker Compose. Sie beobachten die Docker-Hosts. Die Cluster-Instanz beobachtet nXk3 und zusätzlich RustFS auf pi7cl (Podman-API, nur lesen, mTLS). An den Compose-Instanzen ändert sie nichts.
 
 ## Ablauf in Kurzform
 

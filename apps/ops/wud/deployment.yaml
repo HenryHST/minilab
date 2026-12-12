@@ -52,6 +52,26 @@ spec:
               value: "true"
             - name: WUD_WATCHER_KUBERNETES_NXK3_WATCHBYDEFAULT
               value: "true"
+            # Docker watcher against pi7cl Podman. Secret wud-pi7-docker-tls comes from
+            # Infra_LAB --tags rustfs. Sync this Deployment only after that Secret exists.
+            - name: WUD_WATCHER_PI7CL_HOST
+              value: "192.168.0.107"
+            - name: WUD_WATCHER_PI7CL_PORT
+              value: "2376"
+            - name: WUD_WATCHER_PI7CL_CAFILE
+              value: /certs/ca.pem
+            - name: WUD_WATCHER_PI7CL_CERTFILE
+              value: /certs/cert.pem
+            - name: WUD_WATCHER_PI7CL_KEYFILE
+              value: /certs/key.pem
+            - name: WUD_WATCHER_PI7CL_CRON
+              value: "0 * * * *"
+            - name: WUD_WATCHER_PI7CL_WATCHATSTART
+              value: "true"
+            - name: WUD_WATCHER_PI7CL_WATCHBYDEFAULT
+              value: "false"
+            - name: WUD_WATCHER_PI7CL_INCLUDE
+              value: "^rustfs$"
             # Lab registry — Forgejo OCI (git.stadthagen.dev); login from wud-env / REGISTRY_*
             - name: WUD_REGISTRY_CUSTOM_NXK3_URL
               value: https://git.stadthagen.dev
@@ -135,7 +155,13 @@ spec:
           volumeMounts:
             - name: store
               mountPath: /store
+            - name: pi7-docker-tls
+              mountPath: /certs
+              readOnly: true
       volumes:
         - name: store
           persistentVolumeClaim:
             claimName: wud-store
+        - name: pi7-docker-tls
+          secret:
+            secretName: wud-pi7-docker-tls

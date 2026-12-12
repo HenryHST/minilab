@@ -72,6 +72,9 @@ spec:
               value: "false"
             - name: WUD_WATCHER_PI7CL_INCLUDE
               value: "^rustfs$"
+            # Proxy denies GET /events (EVENTS=0). Default true retries that 403 forever.
+            - name: WUD_WATCHER_PI7CL_WATCHEVENTS
+              value: "false"
             # Lab registry — Forgejo OCI (git.stadthagen.dev); login from wud-env / REGISTRY_*
             - name: WUD_REGISTRY_CUSTOM_NXK3_URL
               value: https://git.stadthagen.dev

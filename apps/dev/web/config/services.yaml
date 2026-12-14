@@ -33,7 +33,7 @@
     - WUPD:
         id: wupd
         href: https://wupd.stadthagen.dev
-        icon: wupd.png
+        icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/whats-up-docker.svg
         description: Updates Downloader
 - Tools:
     - Omni Tools:

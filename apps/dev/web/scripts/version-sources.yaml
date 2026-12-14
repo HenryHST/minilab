@@ -1,0 +1,134 @@
+# Homepage version pins for apps/dev/web/scripts/sync-homepage-versions.mjs
+# manual: true keeps the badge already written in custom.js (no app image pin in git).
+# replaces: drop that old VERSION_BADGES key when this id is written.
+
+- id: authentik
+  root: minilab
+  file: apps/ops/authentik/values.yaml
+  pattern: 'tag:\s*(\S+)'
+  stripSuffix: "-distroless"
+
+- id: forgejo
+  root: minilab
+  file: apps/dev/forgejo/values.yaml
+  pattern: 'tag:\s*"([^"]+)"'
+
+- id: wupd
+  replaces: wud
+  root: minilab
+  file: apps/ops/wud/deployment.yaml
+  pattern: 'getwud/wud:([^@\s]+)'
+
+- id: excalidash
+  root: minilab
+  file: apps/dev/excalidash/deployment-frontend.yaml
+  pattern: 'excalidash-frontend:([^@\s]+)'
+
+- id: termix
+  root: minilab
+  file: apps/dev/termix/values.yaml
+  pattern: 'repository: ghcr.io/lukegus/termix[\s\S]*?tag:\s*"([^"]+)"'
+
+- id: vaultwarden
+  root: minilab
+  file: apps/dev/vaultwarden/values.yaml
+  pattern: 'tag:\s*"([^"]+)"'
+
+- id: podcraft
+  root: minilab
+  file: apps/dev/podcraft/deployment.yaml
+  pattern: 'podcraft:([^@\s]+)'
+
+- id: bytestash
+  root: minilab
+  file: apps/dev/bytestash/deployment.yaml
+  pattern: 'bytestash:([^@\s]+)'
+
+- id: audiobookshelf
+  root: minilab_b
+  file: apps/fun/audiobookshelf/deployment.yaml
+  pattern: 'audiobookshelf:([^@\s]+)'
+
+- id: silo
+  root: minilab_b
+  file: apps/fun/silo/values.yaml
+  pattern: 'tag:\s*(build-\d+)'
+
+- id: hubble
+  manual: true
+  note: Cilium-Chart in Infra_LAB, kein Image-Pin in minilab
+
+- id: bookstack
+  root: minilab
+  file: apps/dev/bookstack/values.yaml
+  pattern: 'tag:\s*(\S+)'
+  stripPrefix: "version-"
+
+- id: paperless
+  root: minilab
+  file: apps/dev/paperless/paperless.yaml
+  pattern: 'paperless-ngx:([0-9]+\.[0-9]+\.[0-9]+)'
+
+- id: grafana
+  root: minilab
+  file: apps/monitoring/kube-prometheus-stack/values.yaml
+  pattern: 'repository: grafana/grafana\s+tag:\s*"([^"]+)"'
+
+- id: gatus
+  root: minilab
+  file: apps/monitoring/gatus/values.yaml
+  pattern: 'tag:\s*(v[0-9]+\.[0-9]+\.[0-9]+)'
+
+- id: omnitools
+  root: minilab
+  file: apps/dev/omni-tools/deployment.yaml
+  pattern: 'omni-tools:([^@\s]+)'
+
+- id: drawio
+  root: minilab
+  file: apps/dev/drawio/deployment.yaml
+  pattern: 'drawio:([^@\s]+)'
+
+- id: longhorn
+  root: minilab
+  file: apps/argocd-apps/raw/applicationset-infra.yaml
+  pattern: 'app: longhorn[\s\S]*?helmVersion:\s*(\S+)'
+
+- id: prometheus
+  manual: true
+  note: kube-prometheus-stack Chart-Default, kein Image-Pin
+
+- id: kromgo
+  root: minilab
+  file: apps/monitoring/kromgo/deployment.yaml
+  pattern: 'kromgo:([^@\s]+)'
+
+- id: overlook
+  root: minilab
+  file: apps/monitoring/overlook/values.yaml
+  pattern: 'tag:\s*(\S+)'
+
+- id: alertmanager
+  manual: true
+  note: kube-prometheus-stack Chart-Default, kein Image-Pin
+
+- id: loki
+  manual: true
+  note: Loki-Chart-Default, kein Image-Pin
+
+- id: argocd
+  root: infra_lab
+  file: ansible/playbooks/talos/roles/argo-cd/defaults/main.yaml
+  pattern: 'argo_cd_app_version:\s*"([^"]+)"'
+
+- id: headlamp
+  root: minilab
+  file: apps/ops/headlamp/charts/headlamp-0.45.0/headlamp/Chart.yaml
+  pattern: 'appVersion:\s*([0-9]+\.[0-9]+\.[0-9]+)'
+  prefix: v
+
+- id: ittools
+  root: minilab
+  file: apps/dev/it-tools/deployment.yaml
+  pattern: 'it-tools:([^@\s]+)'
+  stripPattern: '-[0-9a-f]{7,}$'

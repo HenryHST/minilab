@@ -29,7 +29,7 @@ Quelle: [`apps/dev/web/config/services.yaml`](../../../../apps/dev/web/config/se
 - Die Traefik-Manager-Kachel (`traefik.stadthagen.dev`) ist entfernt.
 - Kacheln, die Auth- oder Versions-Badges bekommen sollen, brauchen ein **`id:`** (wird Element-`id` auf der Service-Card). Ohne `id` greift die Badge-Injection in `custom.js` nicht.
 
-Nach jeder Änderung an `config/services.yaml`, `custom.js` oder `custom.css`: eingebettete Blöcke in [`configmap.yaml`](../../../../apps/dev/web/configmap.yaml) synchron halten (Argo-SoT).
+Nach jeder Änderung an `config/services.yaml` oder `custom.js`: `node apps/dev/web/scripts/sync-homepage-versions.mjs` (schreibt die Blöcke in [`configmap.yaml`](../../../../apps/dev/web/configmap.yaml)). `custom.css` weiter von Hand in die ConfigMap übernehmen (Argo-SoT).
 
 ## Auth- & Versions-Badges
 
@@ -40,13 +40,17 @@ DOM-Injection nach dem gethomepage-Render (MutationObserver):
 | `AUTH_BADGES` | `custom.js` | Chip **OIDC** / **SSO** (`.auth-badge--oidc` / `--sso`) |
 | `VERSION_BADGES` | `custom.js` | Chip mit Image-/App-Version (`.auth-badge--version`) |
 
-Styles: [`custom.css`](../../../../apps/dev/web/config/custom.css). Versionen sind **statisch** (manuell aus Image-Tag / Chart `appVersion` pflegen).
+Styles: [`custom.css`](../../../../apps/dev/web/config/custom.css). Versions-Badges kommen aus [`scripts/sync-homepage-versions.mjs`](../../../../apps/dev/web/scripts/sync-homepage-versions.mjs): das Script liest die Pins in [`version-sources.yaml`](../../../../apps/dev/web/scripts/version-sources.yaml) und schreibt `VERSION_BADGES` plus die Blöcke `services.yaml` und `custom.js` in `configmap.yaml`. Prometheus, Alertmanager, Loki und Hubble bleiben manuell (kein Image-Pin im Git).
+
+```bash
+node apps/dev/web/scripts/sync-homepage-versions.mjs
+```
 
 Neue App mit Badges:
 
 1. `id: <slug>` in `services.yaml`
-2. Eintrag in `AUTH_BADGES` (falls Authentik) und/oder `VERSION_BADGES`
-3. `configmap.yaml` aktualisieren → Argo sync / Rollout → Browser hard-reload
+2. Eintrag in `AUTH_BADGES` (falls Authentik) und Quelle in `version-sources.yaml`
+3. Script laufen lassen → Argo sync / Rollout → Browser hard-reload
 
 ## Squircle
 
@@ -101,6 +105,7 @@ Poll alle **10 s**; bei Tab `visibilityState === hidden` pausiert der Poll. To
 |-------|--------|
 | [`apps/dev/web/config/services.yaml`](../../../../apps/dev/web/config/services.yaml) | Kachel-Liste inkl. `id:` für Badges |
 | [`apps/dev/web/config/custom.js`](../../../../apps/dev/web/config/custom.js) | Auth- + Versions-Badges + Robot-Mount (lokales ESM) |
+| [`apps/dev/web/scripts/sync-homepage-versions.mjs`](../../../../apps/dev/web/scripts/sync-homepage-versions.mjs) | Schreibt `VERSION_BADGES` und zieht `services.yaml` / `custom.js` in die ConfigMap |
 | [`apps/dev/web/config/custom.css`](../../../../apps/dev/web/config/custom.css) | Badge-Styles, Squircle, `.nxk3-robot-mascot` |
 | [`apps/dev/web/configmap.yaml`](../../../../apps/dev/web/configmap.yaml) | Argo-SoT — **muss** mit `config/*` synchron bleiben |
 | [`apps/dev/web/vendor/`](../../../../apps/dev/web/vendor/) | npm pins + esbuild → `dist/nxk3-robot.mjs` |

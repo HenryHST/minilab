@@ -226,6 +226,19 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    - name: https-languagetool
+      protocol: HTTPS
+      port: 443
+      hostname: "languagetool.stadthagen.dev"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: languagetool-tls
+            namespace: languagetool
+      allowedRoutes:
+        namespaces:
+          from: All
     - name: https-loki
       protocol: HTTPS
       port: 443

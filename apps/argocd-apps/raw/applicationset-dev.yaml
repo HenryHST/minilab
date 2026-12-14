@@ -23,6 +23,10 @@ spec:
             path: apps/dev/it-tools
             namespace: it-tools
             syncWave: "3"
+          - app: languagetool
+            path: apps/dev/languagetool
+            namespace: languagetool
+            syncWave: "3"
           - app: termix
             path: apps/dev/termix
             namespace: termix

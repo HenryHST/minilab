@@ -18,6 +18,8 @@ spec:
     - server: "*"
       namespace: it-tools
     - server: "*"
+      namespace: languagetool
+    - server: "*"
       namespace: termix
     - server: "*"
       namespace: pgweb

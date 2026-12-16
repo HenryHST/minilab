@@ -27,7 +27,7 @@ spec:
         fsGroup: 1001
       containers:
         - name: backend
-          image: zimengxiong/excalidash-backend:0.6.5
+          image: zimengxiong/excalidash-backend:0.6.10
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

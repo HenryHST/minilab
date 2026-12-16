@@ -1,14 +1,14 @@
-# Longhorn v1.13.0 — https://longhorn.io/docs/1.13.0/deploy/install/install-with-argocd/
+# Longhorn v1.13.1 — https://longhorn.io/docs/1.13.1/deploy/install/install-with-argocd/
 
-# CSI sidecar pins (match chart v1.13.0 defaults)
+# CSI sidecar pins (match chart v1.13.1 defaults, including the dated build suffix)
 image:
   csi:
     attacher:
       repository: longhornio/csi-attacher
-      tag: v4.13.0
+      tag: v4.13.1-20261210
     provisioner:
       repository: longhornio/csi-provisioner
-      tag: v6.3.0
+      tag: v6.4.1-20261210
 
 preUpgradeChecker:
   jobEnabled: false

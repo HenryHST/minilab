@@ -116,7 +116,7 @@ grafana:
   replicas: 1
   image:
     repository: grafana/grafana
-    tag: "13.2.8"
+    tag: "13.4.0"
   ingress:
     enabled: false
   deploymentStrategy:
@@ -390,7 +390,8 @@ prometheusOperator:
   image:
     registry: quay.io
     repository: prometheus-operator/prometheus-operator
-    tag: v0.94.1
+    # Chart 96.3.0 appVersion. v0.96.0 exists on quay but is not the chart's CRD set.
+    tag: v0.95.2
   resources:
     requests:
       cpu: 50m

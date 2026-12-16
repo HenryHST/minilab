@@ -8,7 +8,7 @@ metadata:
     helm.sh/chart: meilisearch-0.12.0
     app.kubernetes.io/name: meilisearch
     app.kubernetes.io/instance: karakeep
-    app.kubernetes.io/version: "v1.54.3"
+    app.kubernetes.io/version: "v1.60.1"
     app.kubernetes.io/component: search-engine
     app.kubernetes.io/part-of: meilisearch
     app.kubernetes.io/managed-by: Helm
@@ -23,7 +23,7 @@ metadata:
     helm.sh/chart: meilisearch-0.12.0
     app.kubernetes.io/name: meilisearch
     app.kubernetes.io/instance: karakeep
-    app.kubernetes.io/version: "v1.54.3"
+    app.kubernetes.io/version: "v1.60.1"
     app.kubernetes.io/component: search-engine
     app.kubernetes.io/part-of: meilisearch
     app.kubernetes.io/managed-by: Helm
@@ -41,7 +41,7 @@ metadata:
     helm.sh/chart: meilisearch-0.12.0
     app.kubernetes.io/name: meilisearch
     app.kubernetes.io/instance: karakeep
-    app.kubernetes.io/version: "v1.54.3"
+    app.kubernetes.io/version: "v1.60.1"
     app.kubernetes.io/component: search-engine
     app.kubernetes.io/part-of: meilisearch
     app.kubernetes.io/managed-by: Helm
@@ -62,7 +62,7 @@ metadata:
     helm.sh/chart: meilisearch-0.12.0
     app.kubernetes.io/name: meilisearch
     app.kubernetes.io/instance: karakeep
-    app.kubernetes.io/version: "v1.54.3"
+    app.kubernetes.io/version: "v1.60.1"
     app.kubernetes.io/component: search-engine
     app.kubernetes.io/part-of: meilisearch
     app.kubernetes.io/managed-by: Helm
@@ -234,7 +234,7 @@ metadata:
     helm.sh/chart: meilisearch-0.12.0
     app.kubernetes.io/name: meilisearch
     app.kubernetes.io/instance: karakeep
-    app.kubernetes.io/version: "v1.54.3"
+    app.kubernetes.io/version: "v1.60.1"
     app.kubernetes.io/component: search-engine
     app.kubernetes.io/part-of: meilisearch
     app.kubernetes.io/managed-by: Helm
@@ -251,7 +251,7 @@ spec:
         helm.sh/chart: meilisearch-0.12.0
         app.kubernetes.io/name: meilisearch
         app.kubernetes.io/instance: karakeep
-        app.kubernetes.io/version: "v1.54.3"
+        app.kubernetes.io/version: "v1.60.1"
         app.kubernetes.io/component: search-engine
         app.kubernetes.io/part-of: meilisearch
         app.kubernetes.io/managed-by: Helm
@@ -276,7 +276,7 @@ spec:
             
       containers:
         - name: meilisearch
-          image: "getmeili/meilisearch:v1.54.3"
+          image: "getmeili/meilisearch:v1.60.1"
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false

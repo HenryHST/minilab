@@ -4,6 +4,8 @@ minio:
   enabled: false
 
 loki:
+  image:
+    tag: "3.7.11"
   auth_enabled: false
   commonConfig:
     replication_factor: 1
@@ -50,6 +52,8 @@ singleBinary:
   sidecar: true
 
 sidecar:
+  image:
+    tag: "2.14.3"
   rules:
     enabled: true
     label: loki_rule
@@ -64,6 +68,9 @@ gateway:
   enabled: true
   nodeSelector:
     worker: "true"
+  metrics:
+    image:
+      tag: "0.5.2"
 
 lokiCanary:
   enabled: false
@@ -99,3 +106,11 @@ bloomGateway:
 # Chart default is 8192MB and a 9.6Gi request. No node has that much allocatable memory.
 chunksCache:
   allocatedMemory: 4096
+
+memcached:
+  image:
+    tag: 1.6.47-alpine
+
+memcachedExporter:
+  image:
+    tag: v0.18.0

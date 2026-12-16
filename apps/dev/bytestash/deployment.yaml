@@ -21,7 +21,7 @@ spec:
         worker: "true"
       containers:
         - name: bytestash
-          image: ghcr.io/jordan-dalby/bytestash:1.5.12
+          image: ghcr.io/jordan-dalby/bytestash:1.5.14
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

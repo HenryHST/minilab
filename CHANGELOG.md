@@ -4,12 +4,22 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-16
+
+WUD-Welle vom 16.12. Patches bleiben auf der bisherigen Linie. Wo WUD einen Minor und einen Patch nennt, ist der Patch gepinnt. Begleit-Release Plattform: [Infra_LAB v2.3.0](https://github.com/HenryHST/Infra_LAB/releases/tag/v2.3.0). Fun-Apps: [minilab_b v0.1.0](https://github.com/HenryHST/minilab_b/releases/tag/v0.1.0).
+
 ### Changed
 
-- **Overlook** — Image **0.8.1 → 0.9.0**. `link` fällt bei Forgejo, Paperless und Audiobookshelf weg. Diese Adapter kennen das Feld nicht und beenden den Prozess.
-- **CloudNativePG** — Helm-Chart **0.29.2 → 0.30.0** (Operator **1.30.2 → 1.31.0**). `image.tag` bleibt leer. Postgres-Images und `plugin-barman-cloud` (Chart **0.9.0**) bleiben. BookStack CloudNativePG **1.7.0**. Der Argo-Sync rollt `authentik-pg`, `paperless-pg`, `termix` und `gatus` einmal neu.
-- **Trivy Operator** — Helm-Chart **0.38.1 → 0.39.0** (Operator **0.36.1 → 0.37.0**). Trivy-Server bleibt **0.77.0**. BookStack Trivy Operator **1.4.0**. Rollout ist der Argo-Sync der Application `trivy-operator`.
-- **Termix 26.12.0** — Image `ghcr.io/lukegus/termix:26.12.0` (vorher `release-2.9.2`). Liveness `/health/live`, Readiness `/health/ready`. Chart bleibt vendored; Tag ohne `release-`-Präfix. Homepage-Badge und BookStack Termix **1.2.0**. `OIDC_SILENT_LOGIN_DEFAULT` startet den SSO-Login direkt, statt ihn hinter dem Tab External zu lassen.
+- **Longhorn** — Chart **v1.13.0 → v1.13.1**. CSI-Attacher `v4.13.1-20261210`, Provisioner `v6.4.1-20261210` (Chart-Defaults).
+- **kube-prometheus-stack** — Chart **92.22.0 → 96.3.0**. Grafana **13.4.0**, Prometheus **v3.17.0-distroless**, Alertmanager **v0.35.1-distroless**. Operator-Pin **v0.95.2** (CRDs dieses Charts). `v0.96.0` ist nicht das Chart-`appVersion`.
+- **Loki** — Image **3.7.11**, Memcached **1.6.47-alpine**, Rules-Sidecar **2.14.3**, memcached-exporter **v0.18.0**, Gateway-Exporter **0.5.2**.
+- **Alloy** **v1.23.0**. **OpenTelemetry Collector** **0.167.0**.
+- **Apps** — Forgejo **17.0.3**, SearXNG **2026.12.12-782b59810**, Termix **26.12.1** (der Pin **26.12.0** aus diesem Zyklus ist damit überholt), Valkey **9.1.5-alpine**, ByteStash **1.5.14**, Excalidash **0.6.10**, Gotenberg **9.11.1**, draw.io **32.8.8**, Tika **4.3.0**, Stirling-PDF **3.6.1-fat**, Headlamp **v0.46.0**, system-upgrade-controller **v0.20.2**, curl **8.24.0**, Docker-in-Docker **29.10.2**, Forgejo Runner **6.4.0**, MariaDB **11.8.10**, Meilisearch **v1.60.1**.
+- **Overlook 0.9.0**, **CloudNativePG Chart 0.30.0** (Operator **1.31.0**), **Trivy Operator Chart 0.39.0** (Operator **0.37.0**) sind in diesem Release mit enthalten.
+
+### Added
+
+- Release-Notes [`docs/releases/v1.3.0.md`](docs/releases/v1.3.0.md)
 
 ## [1.2.0] - 2026-12-10
 

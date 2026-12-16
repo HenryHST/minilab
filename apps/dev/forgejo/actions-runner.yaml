@@ -81,7 +81,7 @@ spec:
             limits:
               memory: 64Mi
         - name: runner-register
-          image: code.forgejo.org/forgejo/runner:6.3.1
+          image: code.forgejo.org/forgejo/runner:6.4.0
           imagePullPolicy: IfNotPresent
           command: ["/bin/bash", "-c"]
           args:
@@ -137,7 +137,7 @@ spec:
               memory: 128Mi
       containers:
         - name: runner
-          image: code.forgejo.org/forgejo/runner:6.3.1
+          image: code.forgejo.org/forgejo/runner:6.4.0
           imagePullPolicy: IfNotPresent
           command: ["/bin/bash", "-c"]
           args:
@@ -168,7 +168,7 @@ spec:
             limits:
               memory: 2Gi
         - name: dind
-          image: docker:29.9.3-dind
+          image: docker:29.10.2-dind
           imagePullPolicy: IfNotPresent
           env:
             - name: DOCKER_TLS_CERTDIR

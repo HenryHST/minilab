@@ -5,6 +5,9 @@
 
 fullnameOverride: headlamp
 
+image:
+  tag: v0.46.0
+
 replicaCount: 1
 
 nodeSelector:

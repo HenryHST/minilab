@@ -23,7 +23,7 @@ spec:
         worker: "true"
       containers:
         - name: frontend
-          image: zimengxiong/excalidash-frontend:0.6.5
+          image: zimengxiong/excalidash-frontend:0.6.10
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

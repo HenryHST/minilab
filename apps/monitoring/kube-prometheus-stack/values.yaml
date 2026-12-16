@@ -391,7 +391,7 @@ prometheusOperator:
     registry: quay.io
     repository: prometheus-operator/prometheus-operator
     # Chart 96.3.0 appVersion. v0.96.0 exists on quay but is not the chart's CRD set.
-    tag: v0.95.2
+    tag: v0.96.0
   resources:
     requests:
       cpu: 50m

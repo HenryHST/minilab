@@ -44,9 +44,9 @@ blueprints:
     - authentik-blueprints-day0
 
 global:
-  # Distroless server/worker only. Outposts stay on ghcr.io/goauthentik/<type>:2026.11.0.
+  # Distroless server/worker only. Outposts stay on ghcr.io/goauthentik/<type>:2026.11.1.
   image:
-    tag: 2026.11.0-distroless
+    tag: 2026.11.1-distroless
   nodeSelector:
     worker: "true"
   affinity:

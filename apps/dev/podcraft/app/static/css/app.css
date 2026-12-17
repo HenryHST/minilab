@@ -1306,22 +1306,27 @@ html[data-theme="light"] .sms-shore .sand { fill: #d6b98c; } html[data-theme="li
 .sms-phone-foot.bad { background: color-mix(in srgb, var(--danger) 22%, #0f172a); color: #fca5a5; }
 .sms-scene[data-phase="sending"] .sms-phone { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tm-brand) 45%, transparent), 0 14px 34px rgba(0,0,0,.4); }
 
-.sms-meta { display: flex; flex-wrap: wrap; gap: 0.6rem 1.75rem; align-items: center; padding: 0.55rem 0.7rem 0.1rem; }
-.sms-meta.facts { padding-top: 0.15rem; }
-.modem-chip {
-  display: inline-flex; align-items: center; gap: 0.5rem;
-  padding: 0; border: 0; background: transparent;
-  font-size: 0.9rem; flex: 0 0 auto; white-space: nowrap;
+.sms-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem 1.25rem;
+  align-items: start;
+  padding: 0.55rem 0.7rem 0.1rem;
 }
-.modem-chip.fact { white-space: normal; align-items: flex-start; min-width: 0; max-width: 100%; }
-.modem-chip .chip-ico { display: grid; place-items: center; color: var(--muted); }
+.modem-chip {
+  display: inline-flex; align-items: flex-start; gap: 0.5rem;
+  padding: 0; border: 0; background: transparent;
+  font-size: 0.9rem; min-width: 0;
+}
+.modem-chip.empty { min-height: 0; }
+.modem-chip > div { min-width: 0; }
+.modem-chip .chip-ico { display: grid; place-items: center; flex: 0 0 auto; color: var(--muted); }
 .modem-chip .chip-ico svg {
   width: 26px; height: 26px; stroke: currentColor; fill: none;
   stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
 }
 .modem-chip .chip-k { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; }
-.modem-chip .chip-v { font-weight: 600; font-size: 0.98rem; }
-.modem-chip.fact .chip-v { overflow-wrap: anywhere; }
+.modem-chip .chip-v { font-weight: 600; font-size: 0.98rem; overflow-wrap: anywhere; }
 .sms-form { display: grid; gap: 0.75rem; }
 .sms-form .row {
   display: grid;
@@ -1466,9 +1471,10 @@ textarea.lbi-field { padding-top: 0.85rem; line-height: 1.35; }
 
 @media (max-width: 900px) {
   .sms-form .row { grid-template-columns: 1fr; }
-  .sms-meta { gap: 0.5rem 1.25rem; }
+  .sms-meta { gap: 0.45rem 0.85rem; }
 }
 @media (max-width: 640px) {
+  .sms-meta { grid-template-columns: 1fr; }
   .sms-phone { position: static; width: auto; margin: 0.4rem; }
   .sms-gauge .cap { display: none; }
   .sms-status-pill { font-size: 0.74rem; }

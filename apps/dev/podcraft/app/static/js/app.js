@@ -1310,11 +1310,11 @@ function smsSceneLabels() {
   };
 }
 
-function smsFactChip(labelKey, value, icon) {
+function smsChip(labelKey, value, icon) {
   const text = String(value ?? "").trim();
-  if (!text) return "";
+  if (!text) return `<div class="modem-chip empty"></div>`;
   return `
-        <div class="modem-chip fact">
+        <div class="modem-chip">
           <div class="chip-ico" aria-hidden="true">${icon}</div>
           <div>
             <div class="chip-k">${escapeHtml(t(state.locale, labelKey))}</div>
@@ -1328,49 +1328,17 @@ function smsMetaHtml(st) {
   const host = st?.host || "—";
   const rate = st?.rate_per_minute != null ? `${st.rate_per_minute}/min` : "—";
   const prefixes = st?.allow_prefixes || "+49";
-  const facts = [
-    smsFactChip(
-      "smsNetwork",
-      st?.operator,
-      `<svg viewBox="0 0 24 24"><path d="M5 18v-3M9 18v-6M13 18V9M17 18V6"/></svg>`,
-    ),
-    smsFactChip(
-      "smsModel",
-      st?.model,
-      `<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>`,
-    ),
-    smsFactChip(
-      "smsFirmware",
-      st?.firmware,
-      `<svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 4.5-3.2 7.4-8 8-4.8-.6-8-3.5-8-8V7z"/></svg>`,
-    ),
+  const cells = [
+    smsChip("smsHost", host, `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h10"/></svg>`),
+    smsChip("smsSentToday", sent, `<svg viewBox="0 0 24 24"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg>`),
+    smsChip("smsRate", rate, `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg>`),
+    smsChip("smsNetwork", st?.operator, `<svg viewBox="0 0 24 24"><path d="M5 18v-3M9 18v-6M13 18V9M17 18V6"/></svg>`),
+    smsChip("smsModel", st?.model, `<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>`),
+    smsChip("smsFirmware", st?.firmware, `<svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 4.5-3.2 7.4-8 8-4.8-.6-8-3.5-8-8V7z"/></svg>`),
   ].join("");
   return `
     <div id="smsMeta">
-      <div class="sms-meta">
-        <div class="modem-chip">
-          <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h10"/></svg></div>
-          <div>
-            <div class="chip-k">${escapeHtml(t(state.locale, "smsHost"))}</div>
-            <div class="chip-v">${escapeHtml(host)}</div>
-          </div>
-        </div>
-        <div class="modem-chip">
-          <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg></div>
-          <div>
-            <div class="chip-k">${escapeHtml(t(state.locale, "smsSentToday"))}</div>
-            <div class="chip-v">${escapeHtml(sent)}</div>
-          </div>
-        </div>
-        <div class="modem-chip">
-          <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg></div>
-          <div>
-            <div class="chip-k">${escapeHtml(t(state.locale, "smsRate"))}</div>
-            <div class="chip-v">${escapeHtml(rate)}</div>
-          </div>
-        </div>
-      </div>
-      ${facts ? `<div class="sms-meta facts">${facts}</div>` : ""}
+      <div class="sms-meta">${cells}</div>
       ${
         st?.last_error
           ? `<p class="hint" style="margin:0.35rem 0 0;color:var(--danger);padding:0 0.7rem">${escapeHtml(st.last_error)}</p>`

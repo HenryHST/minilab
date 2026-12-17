@@ -24,6 +24,9 @@ class StatusOut(BaseModel):
     ui_enabled: bool
     firmware: str = ""
     model: str = ""
+    operator: str = ""
+    sim_slot: str = ""
+    iccid: str = ""
     sim: str = ""
 
 
@@ -45,5 +48,8 @@ async def get_status(_: Principal | str = Depends(require_reader_or_machine)) ->
         ui_enabled=s.ui_enabled,
         firmware=firmware,
         model=model,
-        sim=sim,
+        operator=modem.status.operator,
+        sim_slot=modem.status.sim_slot,
+        iccid=modem.status.iccid,
+        sim="",
     )

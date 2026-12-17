@@ -129,41 +129,29 @@ def parse_system_info(stdout: str) -> tuple[str, str]:
     return version, model
 
 
-def summarize_sim(result: dict | None) -> str:
-    """Compact get-sim-state for the status API (slot, ICCID, operator, PIN)."""
-    if not isinstance(result, dict) or not result:
-        return ""
-    preferred = (
-        "active_slot",
-        "slot",
-        "iccid",
-        "spn",
-        "operator",
-        "carrier",
-        "pin_state",
-        "pin",
-        "state",
-        "status",
-        "registered",
-    )
-    bits: list[str] = []
+def _secret_sim_key(key: str) -> bool:
+    """PIN and PUK stay on the modem. They are not shown and not returned."""
+    name = key.lower().replace("-", "_")
+    return name in {"pin", "puk", "password"} or name.startswith(("pin", "puk"))
 
-    def take(obj: dict) -> None:
-        for key in preferred:
-            val = obj.get(key)
-            if isinstance(val, (str, int, float, bool)) and val != "":
-                bits.append(f"{key}={val}")
-        for val in obj.values():
+
+def sim_fields(result: dict | None) -> dict[str, str]:
+    """Slot, ICCID and operator (SPN). PIN/PUK are dropped."""
+    flat: dict[str, str] = {}
+
+    def walk(obj: dict) -> None:
+        for key, val in obj.items():
+            if _secret_sim_key(str(key)):
+                continue
             if isinstance(val, dict):
-                take(val)
+                walk(val)
+            elif isinstance(val, (str, int, float, bool)) and val != "":
+                flat.setdefault(str(key).lower(), str(val))
 
-    take(result)
-    if not bits:
-        for key, val in result.items():
-            if isinstance(val, (str, int, float, bool)) and val != "":
-                bits.append(f"{key}={val}")
-    seen: list[str] = []
-    for bit in bits:
-        if bit not in seen:
-            seen.append(bit)
-    return ", ".join(seen)[:180]
+    if isinstance(result, dict):
+        walk(result)
+    return {
+        "slot": flat.get("active_slot") or flat.get("slot") or "",
+        "iccid": flat.get("iccid") or "",
+        "operator": flat.get("spn") or flat.get("operator") or flat.get("carrier") or "",
+    }

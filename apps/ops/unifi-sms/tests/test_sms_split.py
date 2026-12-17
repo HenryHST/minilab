@@ -14,7 +14,7 @@ from app.util import (
     parse_system_info,
     parse_ubus_output,
     split_sms_parts,
-    summarize_sim,
+    sim_fields,
     ubus_command,
     UbusError,
 )
@@ -74,11 +74,16 @@ class SystemInfoTests(unittest.TestCase):
         self.assertEqual(version, "5G-Link.ipq53xx_8.0.4+19980")
         self.assertEqual(model, "U5G-Max-Outdoor")
 
-    def test_sim_summary_prefers_identity_fields(self) -> None:
-        text = summarize_sim({"active_slot": 1, "iccid": "8949", "spn": "o2", "noise": {"x": 1}})
-        self.assertIn("active_slot=1", text)
-        self.assertIn("iccid=8949", text)
-        self.assertIn("spn=o2", text)
+    def test_sim_fields_split_operator_and_drop_pin(self) -> None:
+        fields = sim_fields(
+            {"slot": 1, "iccid": "894921003998222919", "spn": "O2", "pin": "6695", "puk": "12345678"}
+        )
+        self.assertEqual(fields["operator"], "O2")
+        self.assertEqual(fields["slot"], "1")
+        self.assertEqual(fields["iccid"], "894921003998222919")
+        blob = " ".join(fields.values())
+        self.assertNotIn("6695", blob)
+        self.assertNotIn("12345678", blob)
 
 
 class _ScriptedConn:

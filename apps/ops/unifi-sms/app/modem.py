@@ -14,7 +14,7 @@ from app.util import (
     parse_system_info,
     parse_ubus_output,
     split_sms_parts,
-    summarize_sim,
+    sim_fields,
     ubus_command,
 )
 
@@ -35,6 +35,9 @@ class ModemStatus:
     firmware: str = ""
     model: str = ""
     sim: str = ""
+    operator: str = ""
+    sim_slot: str = ""
+    iccid: str = ""
     facts_at: float = 0.0
 
 
@@ -203,9 +206,13 @@ class ModemClient:
                 )
             firmware, model = parse_system_info(info.stdout or "")
             sim_body = parse_ubus_output(sim_raw.stdout or "", sim_raw.exit_status, "get-sim-state")
+            fields = sim_fields(sim_body)
             self.status.firmware = firmware
             self.status.model = model
-            self.status.sim = summarize_sim(sim_body)
+            self.status.operator = fields["operator"]
+            self.status.sim_slot = fields["slot"]
+            self.status.iccid = fields["iccid"]
+            self.status.sim = ""
         except Exception as exc:
             if not self.status.last_error:
                 self._remember_error(str(exc))

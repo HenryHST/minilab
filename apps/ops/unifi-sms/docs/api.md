@@ -46,7 +46,7 @@ Antwort: `{ "ok": true, "parts": N }`.
 
 ### Status
 
-`configured`, `connected`, `dry_run`, `host`, `last_error`, `sent_today`, `daily_cap`, `rate_per_minute`, `allow_prefixes`, `ui_enabled` (kein `bridge_configured`). Zusätzlich `firmware`, `model` und `sim` (leer im Dry-Run). `last_error` enthält bei einem ubus-`error` die letzte `uiwwand`-Zeile aus `logread`.
+`configured`, `connected`, `dry_run`, `host`, `last_error`, `sent_today`, `daily_cap`, `rate_per_minute`, `allow_prefixes`, `ui_enabled` (kein `bridge_configured`). Zusätzlich `firmware`, `model`, `operator` (SPN), `sim_slot` und `iccid` (leer im Dry-Run). `sim` bleibt leer. PIN und PUK werden nicht ausgeliefert. `last_error` enthält bei einem ubus-`error` die letzte `uiwwand`-Zeile aus `logread`.
 
 ### OTP `POST /v1/otp`
 

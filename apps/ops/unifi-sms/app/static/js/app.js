@@ -72,28 +72,9 @@ function smsUtf8Parts(text, max = 64) {
   return splitSmsParts(text, max).length;
 }
 
-function smsFactChip(label, value) {
-  if (!value) return "";
-  return `
-    <div class="modem-chip modem-fact">
-      <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg></div>
-      <div class="chip-body">
-        <div class="chip-k">${escapeHtml(label)}</div>
-        <div class="chip-v">${escapeHtml(value)}</div>
-      </div>
-    </div>`;
-}
-
-function measureModemLayout() {
-  const values = [...document.querySelectorAll(".modem-fact .chip-v")].map((el) => ({
-    text: (el.textContent || "").slice(0, 80),
-    clientWidth: el.clientWidth,
-    scrollWidth: el.scrollWidth,
-    clipped: el.scrollWidth > el.clientWidth + 1,
-  }));
-  // #region agent log
-  fetch("http://127.0.0.1:7458/ingest/617307a5-b9d4-4557-ad01-d7ba8d199fa8",{method:"POST",headers:{"Content-Type":"application/json","X-Debug-Session-Id":"98fb6e"},body:JSON.stringify({sessionId:"98fb6e",runId:"layout",hypothesisId:"A",location:"app.js:measureModemLayout",message:"modem fact overflow",data:{facts:!!document.querySelector(".modem-a-facts"),insideMeta:!!document.querySelector(".modem-a-meta .modem-fact"),values},timestamp:Date.now()})}).catch(()=>{});
-  // #endregion
+function modemTile(label, value, extra = "") {
+  if (value == null || value === "") return "";
+  return `<div class="modem-tile ${extra}"><span class="chip-k">${escapeHtml(label)}</span><span class="chip-v">${escapeHtml(value)}</span></div>`;
 }
 
 function smsStatusLabel(st) {
@@ -251,54 +232,36 @@ function pageDashboardHtml() {
   const prefixes = st?.allow_prefixes || "+49";
   const statusCls = healthy ? "ok" : "err";
   const downCls = healthy ? "" : "is-down";
-  const facts = [
-    smsFactChip(t(state.locale, "smsFirmware"), st?.firmware || ""),
-    smsFactChip(t(state.locale, "smsModel"), st?.model || ""),
-    smsFactChip(t(state.locale, "smsSim"), st?.sim || ""),
+  const tiles = [
+    modemTile(t(state.locale, "smsHost"), host),
+    modemTile(t(state.locale, "smsSentToday"), sent),
+    modemTile(t(state.locale, "smsRate"), rate),
+    modemTile(t(state.locale, "smsFirmware"), st?.firmware || ""),
+    modemTile(t(state.locale, "smsModel"), st?.model || ""),
+    modemTile(t(state.locale, "smsOperator"), st?.operator || ""),
+    modemTile(t(state.locale, "smsSlot"), st?.sim_slot || ""),
+    modemTile(t(state.locale, "smsIccid"), st?.iccid || "", "span-2"),
   ].join("");
   return `
     <section id="page-sms" aria-label="${escapeHtml(t(state.locale, "navDashboard"))}">
       <article class="card" id="statusCard">
         <div class="card-head"><h2>${escapeHtml(t(state.locale, "smsModem"))}</h2></div>
         <div class="sms-card-body">
-          <div class="modem-a-hero">
-            <div class="modem-a-status ${downCls}">
+          <div class="modem-board">
+            <div class="modem-status-tile ${downCls}">
               <div class="signal-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><path d="M7 17a5 5 0 0 1 10 0"/><path d="M5 14a8 8 0 0 1 14 0"/><path d="M3 11a11 11 0 0 1 18 0"/><circle cx="12" cy="20" r="1.2" fill="currentColor" stroke="none"/></svg>
               </div>
               <span class="badge-pill"><span class="sms-dot ${statusCls}"></span><span>${escapeHtml(smsStatusLabel(st))}</span></span>
             </div>
-            <div class="modem-a-meta">
-              <div class="modem-chip">
-                <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h10"/></svg></div>
-                <div>
-                  <div class="chip-k">${escapeHtml(t(state.locale, "smsHost"))}</div>
-                  <div class="chip-v">${escapeHtml(host)}</div>
-                </div>
-              </div>
-              <div class="modem-chip">
-                <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg></div>
-                <div>
-                  <div class="chip-k">${escapeHtml(t(state.locale, "smsSentToday"))}</div>
-                  <div class="chip-v">${escapeHtml(sent)}</div>
-                </div>
-              </div>
-              <div class="modem-chip">
-                <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg></div>
-                <div>
-                  <div class="chip-k">${escapeHtml(t(state.locale, "smsRate"))}</div>
-                  <div class="chip-v">${escapeHtml(rate)}</div>
-                </div>
-              </div>
-            </div>
+            ${tiles}
           </div>
-          ${facts ? `<div class="modem-a-facts">${facts}</div>` : ""}
           ${
             st?.last_error
-              ? `<p class="hint" style="margin:0.55rem 0 0;color:var(--danger);padding:0">${escapeHtml(st.last_error)}</p>`
+              ? `<p class="hint" style="margin:0.85rem 0 0;color:var(--danger);padding:0">${escapeHtml(st.last_error)}</p>`
               : ""
           }
-          <p class="hint" style="margin:0.55rem 0 0;padding:0">${escapeHtml(t(state.locale, "smsAllowHint", { prefixes }))}</p>
+          <p class="hint" style="margin:0.85rem 0 0;padding:0">${escapeHtml(t(state.locale, "smsAllowHint", { prefixes }))}</p>
         </div>
       </article>
       ${
@@ -389,7 +352,6 @@ function paintStatusCard() {
   tmp.innerHTML = pageDashboardHtml();
   const next = tmp.querySelector("#statusCard");
   if (next) card.replaceWith(next);
-  requestAnimationFrame(measureModemLayout);
 }
 
 async function refreshStatus() {
@@ -408,7 +370,6 @@ async function refreshStatus() {
 async function pageDashboard() {
   await refreshStatus();
   shell("dashboard", pageDashboardHtml());
-  requestAnimationFrame(measureModemLayout);
   bindSmsForm();
   clearInterval(state.statusTimer);
   state.statusTimer = setInterval(async () => {

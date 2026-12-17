@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - **unifi-sms 0.1.7** — ubus-Payload wird gequotet, `{"error": -1}` plus `logread` landen in `last_error`, `send-sms` wird nicht wiederholt. SSH-Timeout und Keepalive. Status zeigt Firmware, Board und SIM. SMS-Teile brechen an Wortgrenzen. Pin `@sha256:3f1063ca…`.
+- **unifi-sms 0.1.8** — Firmware, Modell und SIM stehen unter der Statuszeile und brechen um, statt am Kartenrand abgeschnitten zu werden. Pin `@sha256:bef4c5e7…`.
 
 ## [1.3.0] - 2026-12-16
 

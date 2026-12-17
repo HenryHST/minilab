@@ -294,6 +294,24 @@ html[data-theme="light"] .login-shell {
 }
 .modem-chip .chip-k { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; }
 .modem-chip .chip-v { font-weight: 600; font-size: 0.98rem; }
+.modem-a-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.85rem 1.5rem;
+  margin-top: 0.85rem;
+  padding: 0.15rem 0.7rem 0.15rem;
+}
+.modem-a-facts .modem-fact:first-child { grid-column: 1 / -1; }
+.modem-a-facts .modem-chip {
+  min-width: 0;
+  white-space: normal;
+  align-items: flex-start;
+}
+.modem-a-facts .chip-body { min-width: 0; }
+.modem-a-facts .chip-v {
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
 .sms-dot {
   width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0;
 }
@@ -404,7 +422,8 @@ textarea.lbi-field { padding-top: 0.85rem; line-height: 1.35; }
 
 @media (max-width: 900px) {
   .sms-form .row { grid-template-columns: 1fr; }
-  .modem-a-hero, .modem-a-meta { gap: 1.25rem; }
+  .modem-a-hero, .modem-a-meta { gap: 1.25rem; flex-wrap: wrap; }
+  .modem-a-facts { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 800px) {

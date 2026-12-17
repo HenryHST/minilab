@@ -75,13 +75,25 @@ function smsUtf8Parts(text, max = 64) {
 function smsFactChip(label, value) {
   if (!value) return "";
   return `
-    <div class="modem-chip">
+    <div class="modem-chip modem-fact">
       <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg></div>
-      <div>
+      <div class="chip-body">
         <div class="chip-k">${escapeHtml(label)}</div>
         <div class="chip-v">${escapeHtml(value)}</div>
       </div>
     </div>`;
+}
+
+function measureModemLayout() {
+  const values = [...document.querySelectorAll(".modem-fact .chip-v")].map((el) => ({
+    text: (el.textContent || "").slice(0, 80),
+    clientWidth: el.clientWidth,
+    scrollWidth: el.scrollWidth,
+    clipped: el.scrollWidth > el.clientWidth + 1,
+  }));
+  // #region agent log
+  fetch("http://127.0.0.1:7458/ingest/617307a5-b9d4-4557-ad01-d7ba8d199fa8",{method:"POST",headers:{"Content-Type":"application/json","X-Debug-Session-Id":"98fb6e"},body:JSON.stringify({sessionId:"98fb6e",runId:"layout",hypothesisId:"A",location:"app.js:measureModemLayout",message:"modem fact overflow",data:{facts:!!document.querySelector(".modem-a-facts"),insideMeta:!!document.querySelector(".modem-a-meta .modem-fact"),values},timestamp:Date.now()})}).catch(()=>{});
+  // #endregion
 }
 
 function smsStatusLabel(st) {
@@ -239,6 +251,11 @@ function pageDashboardHtml() {
   const prefixes = st?.allow_prefixes || "+49";
   const statusCls = healthy ? "ok" : "err";
   const downCls = healthy ? "" : "is-down";
+  const facts = [
+    smsFactChip(t(state.locale, "smsFirmware"), st?.firmware || ""),
+    smsFactChip(t(state.locale, "smsModel"), st?.model || ""),
+    smsFactChip(t(state.locale, "smsSim"), st?.sim || ""),
+  ].join("");
   return `
     <section id="page-sms" aria-label="${escapeHtml(t(state.locale, "navDashboard"))}">
       <article class="card" id="statusCard">
@@ -273,11 +290,9 @@ function pageDashboardHtml() {
                   <div class="chip-v">${escapeHtml(rate)}</div>
                 </div>
               </div>
-              ${smsFactChip(t(state.locale, "smsFirmware"), st?.firmware || "")}
-              ${smsFactChip(t(state.locale, "smsModel"), st?.model || "")}
-              ${smsFactChip(t(state.locale, "smsSim"), st?.sim || "")}
             </div>
           </div>
+          ${facts ? `<div class="modem-a-facts">${facts}</div>` : ""}
           ${
             st?.last_error
               ? `<p class="hint" style="margin:0.55rem 0 0;color:var(--danger);padding:0">${escapeHtml(st.last_error)}</p>`
@@ -374,6 +389,7 @@ function paintStatusCard() {
   tmp.innerHTML = pageDashboardHtml();
   const next = tmp.querySelector("#statusCard");
   if (next) card.replaceWith(next);
+  requestAnimationFrame(measureModemLayout);
 }
 
 async function refreshStatus() {
@@ -392,6 +408,7 @@ async function refreshStatus() {
 async function pageDashboard() {
   await refreshStatus();
   shell("dashboard", pageDashboardHtml());
+  requestAnimationFrame(measureModemLayout);
   bindSmsForm();
   clearInterval(state.statusTimer);
   state.statusTimer = setInterval(async () => {

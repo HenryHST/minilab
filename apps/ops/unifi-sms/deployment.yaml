@@ -35,8 +35,8 @@ spec:
       containers:
         - name: unifi-sms
           # Pin digest after Forgejo image.yml — see README.md
-          # semver: 0.1.6
-          image: git.stadthagen.dev/ops/unifi-sms:0.1.6@sha256:87501d5eba351eac11148797fc6b0828b841a26e82f314a2554832eda9d37948
+          # semver: 0.1.7
+          image: git.stadthagen.dev/ops/unifi-sms:0.1.7@sha256:3f1063ca8c62527682784cdc0b850ce64632ec18ca46cbf46224d0a4d743ef31
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -49,7 +49,7 @@ spec:
             - name: HOME
               value: /tmp
             - name: APP_VERSION
-              value: "0.1.6"
+              value: "0.1.7"
             - name: UNIFI_SMS_UI_ENABLED
               value: "true"
             - name: UNIFI_SMS_UI_PUBLIC_URL

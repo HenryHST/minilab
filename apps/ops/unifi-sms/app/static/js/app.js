@@ -1,4 +1,5 @@
 import { normalizeLocale, t } from "./i18n.js";
+import { splitSmsParts } from "./sms-split.js";
 import { bindLbiFields, lbiFieldHtml } from "./ui-lbi.js";
 
 const PREF = {
@@ -68,8 +69,19 @@ function fmtTs(ts) {
 }
 
 function smsUtf8Parts(text, max = 64) {
-  const enc = new TextEncoder().encode(text || "");
-  return Math.max(1, Math.ceil(enc.length / max));
+  return splitSmsParts(text, max).length;
+}
+
+function smsFactChip(label, value) {
+  if (!value) return "";
+  return `
+    <div class="modem-chip">
+      <div class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg></div>
+      <div>
+        <div class="chip-k">${escapeHtml(label)}</div>
+        <div class="chip-v">${escapeHtml(value)}</div>
+      </div>
+    </div>`;
 }
 
 function smsStatusLabel(st) {
@@ -261,6 +273,9 @@ function pageDashboardHtml() {
                   <div class="chip-v">${escapeHtml(rate)}</div>
                 </div>
               </div>
+              ${smsFactChip(t(state.locale, "smsFirmware"), st?.firmware || "")}
+              ${smsFactChip(t(state.locale, "smsModel"), st?.model || "")}
+              ${smsFactChip(t(state.locale, "smsSim"), st?.sim || "")}
             </div>
           </div>
           ${

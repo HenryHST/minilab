@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- **unifi-sms 0.1.7** — ubus-Payload wird gequotet, `{"error": -1}` plus `logread` landen in `last_error`, `send-sms` wird nicht wiederholt. SSH-Timeout und Keepalive. Status zeigt Firmware, Board und SIM. SMS-Teile brechen an Wortgrenzen. Pin `@sha256:3f1063ca…`.
+
 ## [1.3.0] - 2026-12-16
 
 WUD-Welle vom 16.12. Patches bleiben auf der bisherigen Linie. Wo WUD einen Minor und einen Patch nennt, ist der Patch gepinnt. Begleit-Release Plattform: [Infra_LAB v2.3.0](https://github.com/HenryHST/Infra_LAB/releases/tag/v2.3.0). Fun-Apps: [minilab_b v0.1.0](https://github.com/HenryHST/minilab_b/releases/tag/v0.1.0).

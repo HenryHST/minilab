@@ -22,12 +22,16 @@ class StatusOut(BaseModel):
     rate_per_minute: int
     allow_prefixes: str
     ui_enabled: bool
+    firmware: str = ""
+    model: str = ""
+    sim: str = ""
 
 
 @router.get("/status", response_model=StatusOut)
-def get_status(_: Principal | str = Depends(require_reader_or_machine)) -> StatusOut:
+async def get_status(_: Principal | str = Depends(require_reader_or_machine)) -> StatusOut:
     modem.refresh_config()
     s = state.settings
+    firmware, model, sim = await modem.modem_facts()
     return StatusOut(
         configured=modem.status.configured,
         connected=modem.status.connected,
@@ -39,4 +43,7 @@ def get_status(_: Principal | str = Depends(require_reader_or_machine)) -> Statu
         rate_per_minute=s.sms_rate_per_minute,
         allow_prefixes=s.sms_allow_prefixes,
         ui_enabled=s.ui_enabled,
+        firmware=firmware,
+        model=model,
+        sim=sim,
     )

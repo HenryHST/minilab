@@ -40,13 +40,13 @@ Webhooks **nicht** auf der öffentlichen HTTPRoute exposen.
 | Feld | Constraints |
 |------|-------------|
 | `to` | 8–20 Zeichen, E.164 + Allowlist-Prefix |
-| `message` | 1–480 Zeichen → Split in ≤64 UTF-8-Byte-Teile |
+| `message` | 1–480 Zeichen → Split in ≤64 UTF-8-Byte-Teile an Wortgrenzen |
 
 Antwort: `{ "ok": true, "parts": N }`.
 
 ### Status
 
-`configured`, `connected`, `dry_run`, `host`, `last_error`, `sent_today`, `daily_cap`, `rate_per_minute`, `allow_prefixes`, `ui_enabled` (kein `bridge_configured`).
+`configured`, `connected`, `dry_run`, `host`, `last_error`, `sent_today`, `daily_cap`, `rate_per_minute`, `allow_prefixes`, `ui_enabled` (kein `bridge_configured`). Zusätzlich `firmware`, `model` und `sim` (leer im Dry-Run). `last_error` enthält bei einem ubus-`error` die letzte `uiwwand`-Zeile aus `logread`.
 
 ### OTP `POST /v1/otp`
 

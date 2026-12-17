@@ -1,15 +1,15 @@
 ---
 title: Architektur
-book_version: "1.5.0"
-updated: "2026-12-04"
+book_version: "1.6.0"
+updated: "2026-12-17"
 ---
 
 # Architektur
 
 ## Laufzeit
 
-- GitOps-App `apps/ops/authentik`. Chart **2026.11.0** von `https://charts.goauthentik.io`, gerendert nach `helm-manifest.yaml`.
-- Server und Worker: `ghcr.io/goauthentik/server:2026.11.0-distroless`. Outposts `proxy`/`ldap:2026.11.0` ohne Distroless-Suffix. DB-IP Lite liegt im Image unter `/geoip`. Der MaxMind-Sidecar bleibt aus.
+- GitOps-App `apps/ops/authentik`. Chart **2026.11.1** von `https://charts.goauthentik.io`, gerendert nach `helm-manifest.yaml`.
+- Server und Worker: `ghcr.io/goauthentik/server:2026.11.1-distroless`. Outposts `proxy`/`ldap:2026.11.1` ohne Distroless-Suffix. DB-IP Lite liegt im Image unter `/geoip`. Der MaxMind-Sidecar bleibt aus.
 - Das Image hat keine Shell. `kubectl logs` und `ak` per Exec gehen. `sh`, `ls` und `tar` nicht. Ein Tag-Rollback ist nach den Migrationen kein Rückweg.
 - ApplicationSet `ops`, Wave 2, Namespace `authentik`.
 - Ingress `idp.stadthagen.dev` im Cluster. Von außen erreicht Pangolin denselben Host über Newt und `pangolin-publish` (Kapitel **Externe Ressourcen mit Pangolin**, [ADR-0011](../../../adr/0011-pangolin-public-exposure.md)).

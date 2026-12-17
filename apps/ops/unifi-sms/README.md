@@ -55,6 +55,18 @@ export UNIFI_SMS_SESSION_SECRET=dev WEBHOOK_TOKEN=dev
 uvicorn app.main:app --reload --port 8080
 ```
 
+## Docker Compose
+
+Same image as the cluster, bound to `127.0.0.1:8080`. No secrets in `compose.yaml`. `.env` is gitignored.
+
+```bash
+cd apps/ops/unifi-sms
+cp .env.example .env
+docker compose up --build
+```
+
+UI: `http://127.0.0.1:8080`. The example env is dry-run, so Send does not open SSH. For a real modem set `UNIFI_SMS_DRY_RUN=false` and fill `U5G_HOST`, `U5G_USER`, `U5G_SSH_PRIVATE_KEY`, and `U5G_HOST_KEY` in `.env`.
+
 ## API (Podcraft Phase 2)
 
 ```http

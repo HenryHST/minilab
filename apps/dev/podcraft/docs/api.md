@@ -54,6 +54,9 @@ Upstream zum Bridge-Service: Podcraft setzt `Authorization: Bearer $PODCRAFT_UNI
 | `allow_prefixes` | string | z. B. `+49` |
 | `ui_enabled` | bool | Bridge-UI |
 | `bridge_configured` | bool | **Podcraft-only:** Base-URL + Token gesetzt |
+| `operator` | string | Netz (SPN), leer wenn die Bridge noch nichts gelesen hat |
+| `model` | string | Board-Name |
+| `firmware` | string | `/etc/version` |
 
 Ohne Bridge-Env: **200** mit `configured: false`, `bridge_configured: false` (kein Upstream-Call).
 
@@ -64,6 +67,7 @@ Ohne Bridge-Env: **200** mit `configured: false`, `bridge_configured: false` (ke
 | `bridge_configured` / `last_error` / `dry_run` | Leuchtfeuer am Steg: grau (nicht konfiguriert), rot blinkend (`last_error`), gelb (`dry_run`), sonst grün |
 | `sent_today` / `daily_cap` | Pegelstab am Steg (Ton ok &lt; 70 %, warn &lt; 90 %, bad ≥ 90 %) und Chip „Heute gesendet“ |
 | `host` / `rate_per_minute` / `allow_prefixes` | Chips und Prefix-Hinweis unter der Szene |
+| `operator` / `model` / `firmware` | Zweite Chip-Zeile: Netz, Modell, Firmware. Leere Werte erzeugen keinen Chip. Slot, ICCID und PIN kommen nicht an. |
 | `SendOut.parts` | Anzahl Flaschen in der Drift-Animation und „Zugestellt · n×“ |
 
 Die SPA pollt `GET /status` alle 15 s und aktualisiert Beacon/Pegel/Chips in-place (ohne Neuaufbau der Szene).
@@ -95,7 +99,10 @@ Beispiel-Status:
   "rate_per_minute": 10,
   "allow_prefixes": "+49",
   "ui_enabled": true,
-  "bridge_configured": true
+  "bridge_configured": true,
+  "operator": "O2",
+  "model": "U5G-EU",
+  "firmware": "U5G-Antenna.1.5.7"
 }
 ```
 

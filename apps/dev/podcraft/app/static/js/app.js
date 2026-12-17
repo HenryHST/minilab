@@ -1310,11 +1310,41 @@ function smsSceneLabels() {
   };
 }
 
+function smsFactChip(labelKey, value, icon) {
+  const text = String(value ?? "").trim();
+  if (!text) return "";
+  return `
+        <div class="modem-chip fact">
+          <div class="chip-ico" aria-hidden="true">${icon}</div>
+          <div>
+            <div class="chip-k">${escapeHtml(t(state.locale, labelKey))}</div>
+            <div class="chip-v">${escapeHtml(text)}</div>
+          </div>
+        </div>`;
+}
+
 function smsMetaHtml(st) {
   const sent = st ? `${st.sent_today ?? 0} / ${st.daily_cap ?? 0}` : "—";
   const host = st?.host || "—";
   const rate = st?.rate_per_minute != null ? `${st.rate_per_minute}/min` : "—";
   const prefixes = st?.allow_prefixes || "+49";
+  const facts = [
+    smsFactChip(
+      "smsNetwork",
+      st?.operator,
+      `<svg viewBox="0 0 24 24"><path d="M5 18v-3M9 18v-6M13 18V9M17 18V6"/></svg>`,
+    ),
+    smsFactChip(
+      "smsModel",
+      st?.model,
+      `<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>`,
+    ),
+    smsFactChip(
+      "smsFirmware",
+      st?.firmware,
+      `<svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 4.5-3.2 7.4-8 8-4.8-.6-8-3.5-8-8V7z"/></svg>`,
+    ),
+  ].join("");
   return `
     <div id="smsMeta">
       <div class="sms-meta">
@@ -1340,6 +1370,7 @@ function smsMetaHtml(st) {
           </div>
         </div>
       </div>
+      ${facts ? `<div class="sms-meta facts">${facts}</div>` : ""}
       ${
         st?.last_error
           ? `<p class="hint" style="margin:0.35rem 0 0;color:var(--danger);padding:0 0.7rem">${escapeHtml(st.last_error)}</p>`

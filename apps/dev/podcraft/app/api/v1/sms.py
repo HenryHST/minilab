@@ -31,6 +31,9 @@ class StatusOut(BaseModel):
     allow_prefixes: str = ""
     ui_enabled: bool = False
     bridge_configured: bool = False
+    firmware: str = ""
+    model: str = ""
+    operator: str = ""
 
 
 @router.get("/status", response_model=StatusOut)
@@ -53,6 +56,9 @@ async def sms_status(_: Principal = Depends(require_sms)) -> StatusOut:
         allow_prefixes=str(raw.get("allow_prefixes") or ""),
         ui_enabled=bool(raw.get("ui_enabled")),
         bridge_configured=True,
+        firmware=str(raw.get("firmware") or ""),
+        model=str(raw.get("model") or ""),
+        operator=str(raw.get("operator") or ""),
     )
 
 

@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- **podcraft 0.5.9** — SMS-Status reicht Netz, Modell und Firmware an die zweite Chip-Zeile durch. Slot, ICCID und PIN bleiben aus. Pin `@sha256:6ab43b3b…`.
 - **unifi-sms 0.1.7** — ubus-Payload wird gequotet, `{"error": -1}` plus `logread` landen in `last_error`, `send-sms` wird nicht wiederholt. SSH-Timeout und Keepalive. Status zeigt Firmware, Board und SIM. SMS-Teile brechen an Wortgrenzen. Pin `@sha256:3f1063ca…`.
 - **unifi-sms 0.1.8** — Firmware, Modell und SIM stehen unter der Statuszeile und brechen um, statt am Kartenrand abgeschnitten zu werden. Pin `@sha256:bef4c5e7…`.
 - **unifi-sms 0.1.9** — Modem-Karte als Kacheln. Netz (SPN) eigene Kachel. PIN und PUK verlassen die API nicht. Pin `@sha256:7aaf2d95…`.

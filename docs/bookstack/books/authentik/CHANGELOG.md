@@ -1,5 +1,12 @@
 # Changelog — Buch Authentik
 
+## [1.6.0] - 2026-12-17
+
+### Changed
+
+- Chart-Pin **2026.11.1**. Server und Worker `2026.11.1-distroless`, Outposts ohne Suffix
+- Quelle verweist auf Infra_LAB `09-upgrade-2026.11.1.md`
+
 ## [1.5.0] - 2026-12-04
 
 ### Changed

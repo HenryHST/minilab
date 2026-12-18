@@ -99,6 +99,11 @@ data:
             href: https://excalidash.stadthagen.dev
             icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/excalidraw.png
             description: Excalidraw workspaces
+        - Excalidraw MCP:
+            id: excalidrawmcp
+            href: https://excalidraw-mcp.stadthagen.dev/mcp
+            icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/excalidraw.png
+            description: MCP App Server (LAN)
         - Termix:
             id: termix
             href: https://termix.stadthagen.dev
@@ -514,6 +519,7 @@ data:
         forgejo: "17.0.3",
         wupd: "9.10.1",
         excalidash: "0.6.10",
+        excalidrawmcp: "0.3.2",
         termix: "26.12.1",
         vaultwarden: "1.37.5",
         podcraft: "0.5.8",

@@ -24,6 +24,11 @@
   file: apps/dev/excalidash/deployment-frontend.yaml
   pattern: 'excalidash-frontend:([^@\s]+)'
 
+- id: excalidrawmcp
+  root: minilab
+  file: apps/dev/excalidraw-mcp/deployment.yaml
+  pattern: 'excalidraw-mcp:([^@\s]+)'
+
 - id: termix
   root: minilab
   file: apps/dev/termix/values.yaml

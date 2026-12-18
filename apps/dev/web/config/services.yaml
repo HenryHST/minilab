@@ -64,6 +64,11 @@
         href: https://excalidash.stadthagen.dev
         icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/excalidraw.png
         description: Excalidraw workspaces
+    - Excalidraw MCP:
+        id: excalidrawmcp
+        href: https://excalidraw-mcp.stadthagen.dev/mcp
+        icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/excalidraw.png
+        description: MCP App Server (LAN)
     - Termix:
         id: termix
         href: https://termix.stadthagen.dev

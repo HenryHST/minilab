@@ -71,6 +71,10 @@ spec:
             path: apps/dev/excalidash
             namespace: excalidash
             syncWave: "3"
+          - app: excalidraw-mcp
+            path: apps/dev/excalidraw-mcp
+            namespace: excalidraw-mcp
+            syncWave: "3"
           - app: podcraft
             path: apps/dev/podcraft
             namespace: podcraft
@@ -170,6 +174,15 @@ spec:
         directory:
           # npm package.json / tests / examples / Forgejo workflows are not K8s manifests
           exclude: '{package.json,tests/**,examples/**,.forgejo/**}'
+    {{- else if eq .app "excalidraw-mcp" }}
+    spec:
+      source:
+        repoURL: https://github.com/HenryHST/minilab
+        targetRevision: main
+        path: {{ .path }}
+        directory:
+          # Dockerfile and Forgejo workflows are not Kubernetes manifests.
+          exclude: '{.forgejo/**}'
     {{- else if dig "helmRepo" "" . }}
     spec:
       sources:

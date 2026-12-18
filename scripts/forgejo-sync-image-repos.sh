@@ -24,10 +24,13 @@ FORGEJO_GIT="${FORGEJO_GIT:-https://git.stadthagen.dev}"
 DRY_RUN="${DRY_RUN:-0}"
 ONLY="${1:-all}"
 
-# name|src_rel|forgejo_org/repo
+# name|src_rel|forgejo_org/repo|mode
+# mode "app" (default) copies Dockerfile, VERSION, requirements.txt, app/, .forgejo
+# mode "image" copies Dockerfile, VERSION, README, .dockerignore, .forgejo only
 declare -a MAP=(
-  "podcraft|apps/dev/podcraft|dev/podcraft"
-  "unifi-sms|apps/ops/unifi-sms|ops/unifi-sms"
+  "podcraft|apps/dev/podcraft|dev/podcraft|app"
+  "unifi-sms|apps/ops/unifi-sms|ops/unifi-sms|app"
+  "excalidraw-mcp|apps/dev/excalidraw-mcp|dev/excalidraw-mcp|image"
 )
 
 clone_url() {
@@ -44,8 +47,27 @@ clone_url() {
 sync_tree() {
   local src="$1"
   local dest="$2"
+  local mode="${3:-app}"
 
   [[ -d "$src" ]] || { echo "missing source $src" >&2; return 1; }
+
+  if [[ "$mode" == "image" ]]; then
+    [[ -f "$src/Dockerfile" && -f "$src/VERSION" ]] || {
+      echo "missing Dockerfile/VERSION under $src" >&2
+      return 1
+    }
+    for f in Dockerfile VERSION README.md .dockerignore .gitignore; do
+      if [[ -e "$src/$f" ]]; then
+        cp "$src/$f" "$dest/$f"
+      fi
+    done
+    if [[ -d "$src/.forgejo" ]]; then
+      mkdir -p "$dest/.forgejo"
+      rsync -a --delete "$src/.forgejo/" "$dest/.forgejo/"
+    fi
+    return 0
+  fi
+
   [[ -f "$src/Dockerfile" && -f "$src/VERSION" && -f "$src/requirements.txt" ]] || {
     echo "missing Dockerfile/VERSION/requirements.txt under $src" >&2
     return 1
@@ -83,7 +105,7 @@ sync_tree() {
 mkdir -p "$WORKDIR"
 
 for entry in "${MAP[@]}"; do
-  IFS='|' read -r name src_rel repo <<<"${entry}"
+  IFS='|' read -r name src_rel repo mode <<<"${entry}"
   if [[ "$ONLY" != "all" && "$ONLY" != "$name" ]]; then
     continue
   fi
@@ -105,7 +127,7 @@ for entry in "${MAP[@]}"; do
   # Avoid leaking token in later `git remote -v` / status tooling.
   git -C "$dest" remote set-url origin "${FORGEJO_GIT}/${repo}.git"
 
-  sync_tree "$src" "$dest"
+  sync_tree "$src" "$dest" "${mode:-app}"
 
   git -C "$dest" add -A
   if git -C "$dest" diff --cached --quiet; then

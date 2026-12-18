@@ -50,6 +50,8 @@ spec:
     - server: "*"
       namespace: excalidash
     - server: "*"
+      namespace: excalidraw-mcp
+    - server: "*"
       namespace: podcraft
     - server: "*"
       namespace: forgejo

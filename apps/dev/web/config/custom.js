@@ -83,6 +83,7 @@
     forgejo: "17.0.2",
     wupd: "9.10.1",
     excalidash: "0.6.5",
+    excalidrawmcp: "0.3.2",
     termix: "26.12.0",
     vaultwarden: "1.37.5",
     podcraft: "0.5.8",

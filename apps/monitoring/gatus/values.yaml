@@ -217,6 +217,15 @@ config:
       conditions:
         - "[STATUS] == 200"
       alerts: *pushover
+    - name: excalidraw-mcp
+      group: apps
+      url: tcp://excalidraw-mcp.excalidraw-mcp.svc.cluster.local:3001
+      interval: 2m
+      client:
+        timeout: 10s
+      conditions:
+        - "[CONNECTED] == true"
+      alerts: *pushover
     - name: termix
       group: apps
       url: https://termix.stadthagen.dev

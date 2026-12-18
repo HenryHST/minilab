@@ -122,6 +122,19 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    - name: https-excalidraw-mcp
+      protocol: HTTPS
+      port: 443
+      hostname: "excalidraw-mcp.stadthagen.dev"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: excalidraw-mcp-tls
+            namespace: excalidraw-mcp
+      allowedRoutes:
+        namespaces:
+          from: All
     - name: https-git
       protocol: HTTPS
       port: 443

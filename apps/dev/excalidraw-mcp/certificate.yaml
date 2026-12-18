@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: excalidraw-mcp-stadthagen-dev
+  namespace: excalidraw-mcp
+spec:
+  secretName: excalidraw-mcp-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - excalidraw-mcp.stadthagen.dev

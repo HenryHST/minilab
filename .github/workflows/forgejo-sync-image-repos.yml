@@ -28,5 +28,6 @@ jobs:
             1) Forgejo Actions → repo sync-from-minilab (hourly + manual)
                https://git.stadthagen.dev/dev/podcraft/actions
                https://git.stadthagen.dev/ops/unifi-sms/actions
+               https://git.stadthagen.dev/dev/excalidraw-mcp/actions
             2) LAN machine: ./scripts/forgejo-sync-image-repos.sh
           EOF

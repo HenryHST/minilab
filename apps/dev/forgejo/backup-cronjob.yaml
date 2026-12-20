@@ -59,11 +59,15 @@ spec:
               envFrom:
                 - secretRef:
                     name: forgejo-backup-s3
+              env:
+                - name: KEEP
+                  value: "14"
               command:
                 - /bin/bash
                 - -c
                 - |
                   set -euo pipefail
+                  KEEP="${KEEP:-14}"
                   # Ensure bucket exists (docs: manual on pi7cl; mb is idempotent-ish)
                   aws s3 mb "s3://${S3_BUCKET}" --endpoint-url "${AWS_ENDPOINT_URL}" 2>/dev/null || true
                   TS="$(date -u +%Y%m%dT%H%M%SZ)"
@@ -77,3 +81,22 @@ spec:
                     "s3://${S3_BUCKET}/forgejo-${TS}.tar.gz" \
                     --endpoint-url "${AWS_ENDPOINT_URL}"
                   echo "uploaded s3://${S3_BUCKET}/forgejo-${TS}.tar.gz"
+                  # Keep the newest KEEP archives. Quota belongs to the RustFS role.
+                  # An empty listing must not fail the job after a good upload.
+                  mapfile -t keys < <(
+                    aws --endpoint-url "${AWS_ENDPOINT_URL}" s3 ls "s3://${S3_BUCKET}/" \
+                      | awk '{print $NF}' \
+                      | grep -E '^forgejo-[0-9]{8}T[0-9]{6}Z\.tar\.gz$' \
+                      | sort || true
+                  )
+                  if (( ${#keys[@]} == 1 && -z "${keys[0]}" )); then
+                    keys=()
+                  fi
+                  if (( ${#keys[@]} > KEEP )); then
+                    drop=$(( ${#keys[@]} - KEEP ))
+                    for ((i = 0; i < drop; i++)); do
+                      echo "Deleting s3://${S3_BUCKET}/${keys[$i]}"
+                      aws --endpoint-url "${AWS_ENDPOINT_URL}" s3 rm "s3://${S3_BUCKET}/${keys[$i]}"
+                    done
+                  fi
+                  echo "kept newest ${KEEP} forgejo backups"

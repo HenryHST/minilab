@@ -12,7 +12,7 @@ Self-hosted Git + **Lab container registry** (replaces Distribution `registry.st
 | HTTPS | `https://git.stadthagen.dev` (Traefik) |
 | SSH | `git@git-ssh.stadthagen.dev:org/repo.git` — LB `192.168.0.218:22` → container `2222` (shared VIP with Mosquitto) |
 | Ext | `git-ext.stadthagen.dev` via pangolin-publish **`enabled: false`** |
-| Backup | CronJob → RustFS bucket `forgejo-backups` |
+| Backup | CronJob → RustFS bucket `forgejo-backups` (hard quota 200 GiB, keep 14 archives) |
 | Metrics | `/metrics` on Service `forgejo-http` (ServiceMonitor); Ingress excludes PathPrefix `/metrics` |
 | Grafana | `https://grafana.stadthagen.dev/d/forgejo-overview` (folder Forgejo) |
 | Actions | `DEFAULT_ACTIONS_URL: https://data.forgejo.org` (Forgejo action mirror; not github.com) |
@@ -65,4 +65,4 @@ ssh -T git@git-ssh.stadthagen.dev
 
 ## Restore
 
-See Infra_LAB BookStack book **forgejo** → Backup/Restore. Download archive from `s3://forgejo-backups`, scale Forgejo to 0, extract into PVC `/data`, scale up.
+See Infra_LAB BookStack book **forgejo** → Backup/Restore. Download archive from `s3://forgejo-backups`, scale Forgejo to 0, extract into PVC `/data`, scale up. The CronJob keeps the 14 newest `forgejo-*.tar.gz` objects. Hard quota 200 GiB is set by the Infra_LAB RustFS role (`--tags rustfs --limit pi7cl`).

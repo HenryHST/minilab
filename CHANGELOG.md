@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- **Forgejo Backup** — CronJob `forgejo-backup` behält nach dem Upload die 14 neuesten Archive `forgejo-*.tar.gz` in `s3://forgejo-backups/`. Quota 200 GiB setzt die RustFS-Rolle in Infra_LAB.
 - **podcraft 0.5.10** — Host, Tageszähler und Rate stehen mit Netz, Modell und Firmware in einem 3-Spalten-Raster. Pin `@sha256:d905cc19…`. — SMS-Status reicht Netz, Modell und Firmware an die zweite Chip-Zeile durch. Slot, ICCID und PIN bleiben aus. Pin `@sha256:6ab43b3b…`.
 - **unifi-sms 0.1.7** — ubus-Payload wird gequotet, `{"error": -1}` plus `logread` landen in `last_error`, `send-sms` wird nicht wiederholt. SSH-Timeout und Keepalive. Status zeigt Firmware, Board und SIM. SMS-Teile brechen an Wortgrenzen. Pin `@sha256:3f1063ca…`.
 - **unifi-sms 0.1.8** — Firmware, Modell und SIM stehen unter der Statuszeile und brechen um, statt am Kartenrand abgeschnitten zu werden. Pin `@sha256:bef4c5e7…`.

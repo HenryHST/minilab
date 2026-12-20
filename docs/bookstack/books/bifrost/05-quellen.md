@@ -1,11 +1,12 @@
 ---
 title: Quellen
-book_version: "1.0.1"
+book_version: "1.1.0"
 ---
 
 # Quellen
 
 - App: `apps/dev/bifrost/README.md`
+- MCP-Client: `apps/dev/excalidraw-mcp/README.md`
 - ADR-0043, ADR-0014, ADR-0015, ADR-0011
 - Upstream: https://docs.getbifrost.ai/
 - Helm: https://docs.getbifrost.ai/deployment-guides/helm

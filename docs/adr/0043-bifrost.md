@@ -18,6 +18,7 @@ Das Lab braucht einen zentralen OpenAI-kompatiblen Einstieg für SDKs und späte
 - CORS nur die zwei Bifrost-Hosts. Direct Keys aus. `/metrics` mit Basic Auth, nicht anonym.
 - Prometheus ServiceMonitor plus Grafana-Ordner Bifrost. OTel-Plugin an den vorhandenen Collector; Traces v1 nach `nop`.
 - Keine Cloud-Keys, kein Ollama/vLLM, kein Tempo in v1. Nach dem Start einmal ein OpenAI-Provider ohne Keys per API, damit anonyme Inference `401` liefert. Helm-Schema verlangt mindestens einen Key.
+- MCP-Client `excalidraw`: HTTP auf `http://excalidraw-mcp.excalidraw-mcp.svc.cluster.local:3001/mcp`, `allowByDefault: true`. Gateway `/mcp` und `/mcp/excalidraw` verlangen weiter einen Virtual Key. Deklaration in Helm/`config.json`, nicht nur im Dashboard.
 
 ## Konsequenzen
 
@@ -25,3 +26,4 @@ Das Lab braucht einen zentralen OpenAI-kompatiblen Einstieg für SDKs und späte
 - `BIFROST_ENCRYPTION_KEY` ist Restore-kritisch.
 - Pangolin spricht ClusterIP; LAN-HTTPRoute-Header gelten nicht automatisch für `-ext`.
 - Ohne Provider bleiben LLM-Metriken leer; Health und HTTP-Metriken gelten trotzdem.
+- Ein Dashboard-Delete des File-Clients `excalidraw` ist temporär; der nächste Restart legt ihn aus `config.json` wieder an.

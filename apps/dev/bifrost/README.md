@@ -70,6 +70,15 @@ Pangolin publish (`enabled: true`) is a second Git commit after that check. `PAN
 - Base URL ext: `https://bifrost-ext.stadthagen.dev/v1`
 - Header: `Authorization: Bearer sk-bf-*` (or `x-bf-vk`)
 
+## MCP
+
+Bifrost is the MCP gateway. Excalidraw MCP is declared in `values.yaml` as HTTP client `excalidraw` and rendered into `config.json` (`sourceOfTruth: split` merges the file entry on startup). Chart 2.1.53 needs `httpConfig.url` for `connectionType: http`.
+
+- Upstream: `http://excalidraw-mcp.excalidraw-mcp.svc.cluster.local:3001/mcp`
+- Gateway LAN: `https://bifrost.stadthagen.dev/mcp` and `https://bifrost.stadthagen.dev/mcp/excalidraw`
+- Virtual Key required (`x-bf-vk` or `Authorization: Bearer sk-bf-*`). `allowByDefault: true` so every Virtual Key may use the Excalidraw tools.
+- Direct LAN access `https://excalidraw-mcp.stadthagen.dev/mcp` stays available.
+
 ## Observability
 
 - ServiceMonitor scrapes `/metrics` with Basic Auth from `bifrost-auth`. `/metrics` is not on `whitelistedRoutes`.
@@ -92,6 +101,8 @@ curl -sk --resolve bifrost.stadthagen.dev:443:192.168.0.215 https://bifrost.stad
 curl -sk https://bifrost.stadthagen.dev/api/session/is-auth-enabled
 # /metrics without Basic Auth → 401
 # POST /v1/chat/completions without virtual key → 401 virtual_key_required
+# POST /mcp without virtual key → 401
+# After admin login: GET /api/mcp/clients shows excalidraw connected
 ```
 
 ADR: [`docs/adr/0043-bifrost.md`](../../docs/adr/0043-bifrost.md), [`docs/adr/0015-backup-restore-cronjobs.md`](../../docs/adr/0015-backup-restore-cronjobs.md).

@@ -58,6 +58,18 @@ bifrost:
         metrics_enabled: false
         disable_content_logging: true
         export_raw_payloads: false
+  mcp:
+    enabled: true
+    clientConfigs:
+      - name: excalidraw
+        connectionType: http
+        httpConfig:
+          url: http://excalidraw-mcp.excalidraw-mcp.svc.cluster.local:3001/mcp
+        authType: none
+        toolsToExecute: ["*"]
+        allowByDefault: true
+        requirePublicTarget: false
+        endpointSlug: excalidraw
   providers: {}
 env:
   - name: BIFROST_SETUP_TOKEN

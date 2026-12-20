@@ -29,6 +29,8 @@ Auto-sync of the image tree runs on Forgejo (`sync-from-minilab`). LAN fallback:
 
 The drawing surface shows up only in a client that supports MCP Apps.
 
+Bifrost also connects as MCP client `excalidraw` to `http://excalidraw-mcp.excalidraw-mcp.svc.cluster.local:3001/mcp`. Callers then use `https://bifrost.stadthagen.dev/mcp` or `/mcp/excalidraw` with a Bifrost Virtual Key. Direct LAN access above stays unchanged.
+
 ## Verify
 
 ```bash

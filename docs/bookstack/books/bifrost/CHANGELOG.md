@@ -1,5 +1,11 @@
 # Changelog — Buch Bifrost
 
+## [1.1.0] - 2026-12-20
+
+### Added
+
+- MCP-Client `excalidraw` über Cluster-Service; `/mcp` weiter Virtual-Key-pflichtig.
+
 ## [1.0.1] - 2026-12-19
 
 ### Fixed

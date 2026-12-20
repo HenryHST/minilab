@@ -1,0 +1,155 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: backup-runner
+  namespace: bifrost
+  labels:
+    app.kubernetes.io/name: bifrost
+    app.kubernetes.io/part-of: bifrost
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: backup-runner-role
+  namespace: bifrost
+  labels:
+    app.kubernetes.io/name: bifrost
+    app.kubernetes.io/part-of: bifrost
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  - apiGroups: [""]
+    resources: ["pods/exec"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: backup-runner-rolebinding
+  namespace: bifrost
+  labels:
+    app.kubernetes.io/name: bifrost
+    app.kubernetes.io/part-of: bifrost
+subjects:
+  - kind: ServiceAccount
+    name: backup-runner
+    namespace: bifrost
+roleRef:
+  kind: Role
+  name: backup-runner-role
+  apiGroup: rbac.authorization.k8s.io
+---
+# PV carries mountOptions (core Pod nfs volumes cannot); UniFi NAS NFSv4.1: vers=4.1; path relative to export root (/var/nfs/shared → /infra01/...).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: bifrost-backups-nfs
+  labels:
+    app.kubernetes.io/name: bifrost
+    app.kubernetes.io/part-of: bifrost
+spec:
+  capacity:
+    storage: 20Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions:
+    - vers=4.1
+  nfs:
+    server: 192.168.0.25
+    path: /infra01/bifrost-backups
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bifrost-backups
+  namespace: bifrost
+  labels:
+    app.kubernetes.io/name: bifrost
+    app.kubernetes.io/part-of: bifrost
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: bifrost-backups-nfs
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bifrost-backup-cron
+  namespace: bifrost
+  labels:
+    app.kubernetes.io/name: bifrost
+    app.kubernetes.io/part-of: bifrost
+spec:
+  schedule: "0 8 * * *" # 08:00 UTC after Karakeep 07:00
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          serviceAccountName: backup-runner
+          imagePullSecrets:
+            - name: registry-pull
+          restartPolicy: Never
+          containers:
+            - name: trigger-backup
+              image: git.stadthagen.dev/ops/k8s-toolbox:1.0.2
+              command:
+                - /bin/bash
+                - -c
+                - |
+                  set -euo pipefail
+                  POD="$(kubectl -n bifrost get pod \
+                    -l app=bifrost \
+                    --field-selector=status.phase=Running \
+                    -o jsonpath='{.items[0].metadata.name}')"
+                  if [[ -z "${POD}" ]]; then
+                    echo "No Running bifrost pod found in namespace bifrost" >&2
+                    exit 1
+                  fi
+                  OUT="/backup/bifrost-$(date -u +%Y%m%d-%H%M%S).tar.gz"
+                  PART="${OUT}.partial"
+                  echo "Backing up pod/${POD} /app/data -> ${OUT}"
+                  ok=0
+                  for attempt in 1 2 3; do
+                    rm -f "${PART}"
+                    if kubectl -n bifrost exec "${POD}" -c bifrost -- tar czf - -C /app/data . > "${PART}"; then
+                      sz="$(wc -c < "${PART}" | tr -d ' ')"
+                      if [[ "${sz}" -gt 1024 ]]; then
+                        mv -f "${PART}" "${OUT}"
+                        ok=1
+                        break
+                      fi
+                      echo "attempt ${attempt}: archive too small (${sz} bytes), retrying..." >&2
+                    else
+                      echo "attempt ${attempt}: tar/exec failed, retrying in $((attempt * 20))s..." >&2
+                    fi
+                    rm -f "${PART}"
+                    sleep $((attempt * 20))
+                  done
+                  if [[ "${ok}" != "1" ]]; then
+                    echo "Backup failed after retries" >&2
+                    exit 1
+                  fi
+                  ls -lh "${OUT}"
+                  find /backup -maxdepth 1 -name 'bifrost-*.tar.gz' -type f -size -1k -delete 2>/dev/null || true
+                  ls -1t /backup/bifrost-*.tar.gz 2>/dev/null | tail -n +8 | xargs -r rm -f
+                  echo "Done. Archives:"
+                  ls -1t /backup/bifrost-*.tar.gz 2>/dev/null || true
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+          volumes:
+            - name: backup
+              persistentVolumeClaim:
+                claimName: bifrost-backups

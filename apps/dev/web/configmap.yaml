@@ -109,6 +109,11 @@ data:
             href: https://termix.stadthagen.dev
             icon: si-gnubash-#4EAA25
             description: SSH terminal
+        - Bifrost:
+            id: bifrost
+            href: https://bifrost.stadthagen.dev
+            icon: si-openai-#412991
+            description: LLM gateway (LAN)
         - Vaultwarden:
             id: vaultwarden
             href: https://vw-ext.stadthagen.dev

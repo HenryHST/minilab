@@ -25,6 +25,7 @@ Do **not** put GitOps publish hostnames in Terraform `dns_records` or `resources
 | `vaultwarden` | `vw-ext.stadthagen.dev` | `vaultwarden.vaultwarden.svc.cluster.local:80` | upsert A → Pangolin public IP |
 | `paperless` | `paperless-ext.stadthagen.dev` | `paperless-web.paperless.svc.cluster.local:8000` | **disabled** (`enabled: false`) until flipped |
 | `forgejo` | `git-ext.stadthagen.dev` | `forgejo-http.forgejo.svc.cluster.local:3000` | **disabled** (`enabled: false`) until flipped |
+| `bifrost` | `bifrost-ext.stadthagen.dev` | `bifrost.bifrost.svc.cluster.local:8080` | upsert A → Pangolin public IP |
 | `idp` | `idp.stadthagen.dev` | `authentik-server.authentik.svc.cluster.local:80` | same |
 
 Auth: **app + Authentik only** (Pangolin `sso: false`). TLS terminates at Pangolin; Newt uses HTTP to the ClusterIP.

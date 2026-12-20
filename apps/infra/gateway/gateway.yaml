@@ -512,6 +512,19 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    - name: https-bifrost
+      protocol: HTTPS
+      port: 443
+      hostname: "bifrost.stadthagen.dev"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: bifrost-tls
+            namespace: bifrost
+      allowedRoutes:
+        namespaces:
+          from: All
     - name: https-vaultwarden
       protocol: HTTPS
       port: 443

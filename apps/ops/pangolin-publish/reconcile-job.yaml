@@ -115,6 +115,20 @@ data:
           "port": 80,
           "method": "http"
         }
+      },
+      "bifrost": {
+        "enabled": true,
+        "name": "bifrost-ext.stadthagen.dev",
+        "niceId": "bifrost-ext",
+        "subdomain": "bifrost-ext",
+        "ssl": true,
+        "sso": false,
+        "dns": true,
+        "target": {
+          "ip": "bifrost.bifrost.svc.cluster.local",
+          "port": 8080,
+          "method": "http"
+        }
       }
     }
 ---

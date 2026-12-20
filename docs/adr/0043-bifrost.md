@@ -1,0 +1,27 @@
+# ADR-0043: Bifrost LLM-Gateway
+
+- **Status:** Accepted
+- **Datum:** 2026-12-19
+- **Kontext:** `apps/dev/bifrost/`, Pangolin `bifrost-ext`
+
+## Kontext
+
+Das Lab braucht einen zentralen OpenAI-kompatiblen Einstieg für SDKs und später lokale Modelle (Ollama/vLLM). Cloud-Provider-Keys gehören nicht in die erste Version. Bifrost OSS liefert Dashboard, Virtual Keys und `/v1`. Authentik davor würde SDK-Pfade brechen. Bifrost-OIDC ist Enterprise.
+
+## Entscheidung
+
+- User-App in `apps/dev/bifrost`, Namespace `bifrost`, ApplicationSet `dev`, Wave 3.
+- Offizielles Helm-Chart **2.1.53** / Image `maximhq/bifrost:v2.4.0`, vendored und per `helm template` committed ([ADR-0014](0014-helm-strategie.md)). Kein Chart-Ingress.
+- LAN: Cilium Gateway `https://bifrost.stadthagen.dev`. Internet: Pangolin `bifrost-ext`, `sso: false`. Publish erst nach Dashboard-Auth.
+- Auth: OSS-Dashboard-Passwort aus Secret `bifrost-auth`. Inference nur mit Virtual Key (`enforce_auth_on_inference`). Setup-Token vor dem ersten Start.
+- SQLite auf Longhorn-PVC. Tägliches tar nach NFS ([ADR-0015](0015-backup-restore-cronjobs.md)), 08:00 UTC.
+- CORS nur die zwei Bifrost-Hosts. Direct Keys aus. `/metrics` mit Basic Auth, nicht anonym.
+- Prometheus ServiceMonitor plus Grafana-Ordner Bifrost. OTel-Plugin an den vorhandenen Collector; Traces v1 nach `nop`.
+- Keine Cloud-Keys, kein Ollama/vLLM, kein Tempo in v1. Nach dem Start einmal ein OpenAI-Provider ohne Keys per API, damit anonyme Inference `401` liefert. Helm-Schema verlangt mindestens einen Key.
+
+## Konsequenzen
+
+- Secrets `bifrost-auth` und `registry-pull` müssen vor dem ersten Sync existieren (Talos `--tags secrets`). k3s-Playbooks bleiben Standby.
+- `BIFROST_ENCRYPTION_KEY` ist Restore-kritisch.
+- Pangolin spricht ClusterIP; LAN-HTTPRoute-Header gelten nicht automatisch für `-ext`.
+- Ohne Provider bleiben LLM-Metriken leer; Health und HTTP-Metriken gelten trotzdem.

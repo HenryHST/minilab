@@ -12,6 +12,7 @@ Minimal OpenTelemetry Collector — **OTLP edge / gateway** for workloads that s
 ## Current producers
 
 - **RustFS** (pi7cl): `RUSTFS_OBS_ENDPOINT=http://192.168.0.219:4318` (Ansible `henryhst.k3s.rustfs`). No native RustFS `/metrics` — see [RustFS Observability](https://docs.rustfs.com/en/operations/observability).
+- **Bifrost** (`apps/dev/bifrost`): OTLP HTTP `http://otel-collector.otel-collector.svc.cluster.local:4318/v1/traces`. Plugin `metrics_enabled: false` (Prometheus scrapes `/metrics`). Traces land on `nop` until a trace backend exists. Content logging off.
 
 ## Pipeline
 

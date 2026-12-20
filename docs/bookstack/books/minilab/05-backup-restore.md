@@ -16,6 +16,7 @@
 | **authentik** | **05:00** | `pg_dump` + `/media` |
 | **bytestash** | **06:00** | tar `/data/snippets` |
 | **karakeep** | **07:00** | tar `/data` |
+| **bifrost** | **08:00** | tar `/app/data` |
 
 ```mermaid
 flowchart LR
@@ -35,5 +36,6 @@ ConfigMap `<app>-restore` → `enabled=true` (bei vorhandenen Daten `force=true`
 | Authentik | `authentik-backups` | `apps/ops/authentik/README.md` |
 | ByteStash | `bytestash-backups` | `apps/dev/bytestash/Readme.md` |
 | Karakeep | `karakeep-backups` | `apps/dev/karakeep/Readme.md` |
+| Bifrost | `bifrost-backups` | `apps/dev/bifrost/README.md` |
 
 ADR: 0015, 0009.

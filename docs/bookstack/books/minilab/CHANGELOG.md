@@ -2,6 +2,13 @@
 
 - 2026-11-28: UniFi NFS `192.168.0.25` Cluster-weit → **NFSv4.1** (relative `/infra01/...`-Pfade)
 
+## [1.6.2] - 2026-12-19
+
+### Added
+
+- Apps & Hosts: Bifrost (`bifrost.stadthagen.dev`, `bifrost-ext` zuerst disabled)
+- Backup-Zeitplan: Bifrost 08:00 UTC tar `/app/data`
+
 ## [1.6.1] - 2026-12-08
 
 ### Changed

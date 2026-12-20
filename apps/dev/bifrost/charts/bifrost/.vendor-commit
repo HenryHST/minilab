@@ -1,0 +1,5 @@
+chart: bifrost
+version: 2.1.53
+appVersion: 2.4.0
+repo: https://maximhq.github.io/bifrost/helm-charts
+sha256: 4746bb23bfa0021f32b37de6fb23082dd7a65d612a98bd1633896176c1d40cd9

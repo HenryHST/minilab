@@ -1,12 +1,12 @@
 ---
 title: Apps & Hosts
-book_version: "1.6.1"
-updated: "2026-12-08"
+book_version: "1.6.2"
+updated: "2026-12-19"
 ---
 
 # Apps & Hosts
 
-> **Buch** v1.6.1 · Stand: 2026-12-08
+> **Buch** v1.6.2 · Stand: 2026-12-19
 
 Kurzübersicht der User-Apps (Details und Sync Waves: Root-README im Git-Repo).
 
@@ -17,6 +17,7 @@ Kurzübersicht der User-Apps (Details und Sync Waves: Root-README im Git-Repo).
 | Registry | registry.stadthagen.dev | Distribution `registry:3`; htpasswd User `registry` — Buch **registry** |
 | Registry UI | registry-ui.stadthagen.dev | Joxit; Authentik ForwardAuth + Registry-Basic (`REGISTRY_SECURED`) |
 | Termix | termix.stadthagen.dev | SSH-Terminal, OIDC |
+| Bifrost | bifrost.stadthagen.dev (+ bifrost-ext disabled) | LLM-Gateway, Dashboard-Passwort, Virtual Keys |
 | Vaultwarden | vw-ext.stadthagen.dev (LAN `vaultwarden.` → Redirect) | Passwort-Safe, SSO |
 | Web (Homepage) | web.stadthagen.dev | Startseite / Widgets; OIDC-/Versions-Badges + Robot-Heads → [Homepage](09-homepage-robot-heads.md) |
 | Silo | silo.stadthagen.dev | Media streaming, Authentik OIDC |

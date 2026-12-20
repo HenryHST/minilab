@@ -1,0 +1,59 @@
+# Cilium Gateway API HTTPRoute. LAN only. Pangolin -ext bypasses this route.
+# Streaming timeouts analog Stirling (2100s). Security headers analog BookStack plus CSP/Referrer-Policy.
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: gateway-tls-bifrost-tls
+  namespace: bifrost
+  labels:
+    app.kubernetes.io/name: bifrost
+    app.kubernetes.io/part-of: bifrost
+spec:
+  from:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    namespace: gateway-system
+  to:
+  - group: ''
+    kind: Secret
+    name: bifrost-tls
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: bifrost
+  namespace: bifrost
+  labels:
+    app.kubernetes.io/name: bifrost
+    app.kubernetes.io/part-of: bifrost
+spec:
+  parentRefs:
+  - name: nxk3
+    namespace: gateway-system
+    sectionName: https-bifrost
+  hostnames:
+  - bifrost.stadthagen.dev
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+    filters:
+    - type: ResponseHeaderModifier
+      responseHeaderModifier:
+        set:
+        - name: Strict-Transport-Security
+          value: max-age=31536000; includeSubDomains
+        - name: X-Frame-Options
+          value: DENY
+        - name: X-Content-Type-Options
+          value: nosniff
+        - name: Content-Security-Policy
+          value: frame-ancestors 'none'
+        - name: Referrer-Policy
+          value: strict-origin-when-cross-origin
+    timeouts:
+      request: 2100s
+    backendRefs:
+    - name: bifrost
+      port: 8080

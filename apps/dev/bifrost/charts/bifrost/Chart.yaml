@@ -1,0 +1,20 @@
+apiVersion: v2
+appVersion: 2.4.0
+description: A Helm chart for deploying Bifrost - AI Gateway with unified interface
+  for multiple providers
+home: https://www.getmaxim.ai/bifrost
+icon: https://www.getbifrost.ai/favicon.png
+keywords:
+- ai
+- gateway
+- llm
+- openai
+- anthropic
+maintainers:
+- email: support@getbifrost.ai
+  name: Bifrost Team
+name: bifrost
+sources:
+- https://github.com/maximhq/bifrost
+type: application
+version: 2.1.53

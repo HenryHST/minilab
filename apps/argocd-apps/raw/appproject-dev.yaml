@@ -22,6 +22,8 @@ spec:
     - server: "*"
       namespace: termix
     - server: "*"
+      namespace: bifrost
+    - server: "*"
       namespace: pgweb
     - server: "*"
       namespace: vaultwarden

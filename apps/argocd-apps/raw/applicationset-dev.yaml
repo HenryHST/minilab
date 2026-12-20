@@ -31,6 +31,10 @@ spec:
             path: apps/dev/termix
             namespace: termix
             syncWave: "2"
+          - app: bifrost
+            path: apps/dev/bifrost
+            namespace: bifrost
+            syncWave: "3"
           - app: pgweb
             path: apps/dev/pgweb
             namespace: pgweb
@@ -183,6 +187,15 @@ spec:
         directory:
           # Dockerfile and Forgejo workflows are not Kubernetes manifests.
           exclude: '{.forgejo/**}'
+    {{- else if eq .app "bifrost" }}
+    spec:
+      source:
+        repoURL: https://github.com/HenryHST/minilab
+        targetRevision: main
+        path: {{ .path }}
+        directory:
+          # Vendored Helm chart, values and docs are not applied; helm-manifest.yaml is the SoT.
+          exclude: '{charts/**,values.yaml,README.md,secret.example.yaml.txt}'
     {{- else if dig "helmRepo" "" . }}
     spec:
       sources:

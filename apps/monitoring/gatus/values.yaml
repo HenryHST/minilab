@@ -226,6 +226,19 @@ config:
       conditions:
         - "[CONNECTED] == true"
       alerts: *pushover
+    - name: bifrost
+      group: apps
+      url: https://bifrost.stadthagen.dev/health
+      interval: 2m
+      client:
+        timeout: 10s
+      maintenance:
+        start: "08:00"
+        duration: 30m
+        timezone: UTC
+      conditions:
+        - "[STATUS] == 200"
+      alerts: *pushover
     - name: termix
       group: apps
       url: https://termix.stadthagen.dev

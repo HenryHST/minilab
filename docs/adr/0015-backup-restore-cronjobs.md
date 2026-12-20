@@ -26,6 +26,8 @@ Longhorn-Volume-Backups decken nicht alle App-Semantiken ab (SQLite-Dateien, `pg
 | **authentik** | **02:30 + 11:50 Europe/Berlin** (scale-to-0) | `pg_dump` + `/media` → NFS **and** RustFS S3 `authentik-backups` (retention 30d) |
 | **bytestash** | **06:00** | tar `/data/snippets` |
 | **paperless** | **05:00** | `document_exporter -z` → NFS ZIP (+ `.meta`) jede Nacht; dieselben Dateien alle 48 h nach RustFS `paperless-backups` ([ADR-0042](0042-paperless-rustfs-backup.md)); parallel CNPG `ScheduledBackup` alle 6h (kein Full-DR) |
+| **karakeep** | **07:00** | tar `/data` |
+| **bifrost** | **08:00** | tar `/app/data` (SQLite) |
 
 ```mermaid
 flowchart LR

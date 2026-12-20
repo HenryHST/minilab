@@ -5,6 +5,7 @@ User-facing tooling and apps.
 | App | Sync wave | Namespace |
 |-----|-----------|-----------|
 | termix | 2 | termix |
+| bifrost | 3 | bifrost |
 | stirling-pdf | 3 | stirling-pdf |
 | bookstack | 3 | bookstack |
 | it-tools | 3 | it-tools |

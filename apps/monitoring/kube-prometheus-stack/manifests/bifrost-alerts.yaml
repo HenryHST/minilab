@@ -1,0 +1,38 @@
+# Bifrost scrape health. LLM error-ratio alerts wait until a provider exists.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: bifrost-alerts
+  labels:
+    release: kube-prometheus-stack
+    app.kubernetes.io/name: bifrost
+    app.kubernetes.io/part-of: bifrost
+spec:
+  groups:
+    - name: bifrost
+      rules:
+        - alert: BifrostScrapeDown
+          expr: up{namespace="bifrost", job="bifrost"} == 0
+          for: 10m
+          labels:
+            severity: warning
+            source: prometheus
+          annotations:
+            summary: 'Prometheus cannot scrape Bifrost /metrics for 10m'
+            description: |
+              ServiceMonitor scrape for Bifrost is failing (target down or HTTP 401).
+              Check: kubectl -n bifrost get pods,svc,servicemonitor; Secret bifrost-auth keys admin-username/admin-password.
+        - alert: BifrostStatefulSetUnavailable
+          expr: |
+            (kube_statefulset_status_replicas_ready{namespace="bifrost", statefulset="bifrost"} == 0)
+              and on(namespace, statefulset)
+            (kube_statefulset_replicas{namespace="bifrost", statefulset="bifrost"} > 0)
+          for: 5m
+          labels:
+            severity: critical
+            source: prometheus
+          annotations:
+            summary: 'Bifrost StatefulSet has 0 ready replicas'
+            description: |
+              StatefulSet `bifrost/bifrost` has been unavailable for over 5 minutes.
+              Check: kubectl -n bifrost get sts,pods,pvc

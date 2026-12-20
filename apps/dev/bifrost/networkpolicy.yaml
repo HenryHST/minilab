@@ -1,0 +1,43 @@
+# Ingress-only: Cilium Gateway (open port) + Newt (Pangolin) + in-namespace + monitoring (Prometheus scrape).
+# Dual-write: pods carry app: bifrost and app.kubernetes.io/name: bifrost. Selector stays on app:.
+# Egress unrestricted in v1 (OTel collector, later RFC-1918 providers).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: bifrost-ingress
+  namespace: bifrost
+  labels:
+    app.kubernetes.io/name: bifrost
+    app.kubernetes.io/part-of: bifrost
+spec:
+  podSelector:
+    matchLabels:
+      app: bifrost
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: bifrost
+      ports:
+        - protocol: TCP
+          port: 8080
+    # Cilium Gateway edge (Envoy uses reserved:ingress/host — not kube-system pods)
+    - ports:
+        - protocol: TCP
+          port: 8080
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: newt
+      ports:
+        - protocol: TCP
+          port: 8080
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: 8080

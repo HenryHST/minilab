@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- **Bifrost** — LLM/MCP-Gateway `bifrost.stadthagen.dev`, Chart **2.1.53** / Image `maximhq/bifrost:v2.4.0`. Dashboard-Passwort, Inference nur mit Virtual Key, Pangolin `bifrost-ext`. SQLite-Backup 08:00 UTC. ADR-0043.
+
 ### Changed
 
 - **podcraft 0.5.10** — Host, Tageszähler und Rate stehen mit Netz, Modell und Firmware in einem 3-Spalten-Raster. Pin `@sha256:d905cc19…`. — SMS-Status reicht Netz, Modell und Firmware an die zweite Chip-Zeile durch. Slot, ICCID und PIN bleiben aus. Pin `@sha256:6ab43b3b…`.

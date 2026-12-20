@@ -50,6 +50,7 @@ Format angelehnt an [Michael Nygard](https://cognitect.com/blog/2011/11/15/docum
 | [0040](0040-prometheus-operator-perun.md) | Prometheus Operator — Perun-Gates (Lab) | Accepted |
 | [0041](0041-podcraft-unifi-sms-bff.md) | Podcraft BFF für UniFi-SMS neben unifi-sms Bridge | Accepted |
 | [0042](0042-paperless-rustfs-backup.md) | Paperless-ZIP alle zwei Tage nach RustFS | Accepted |
+| [0043](0043-bifrost.md) | Bifrost LLM-Gateway (LAN + Pangolin, Virtual Keys) | Accepted |
 
 ## Neues ADR anlegen
 

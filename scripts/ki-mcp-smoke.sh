@@ -176,59 +176,60 @@ for ns in grafana-mcp searxng-mcp bookstack-mcp kubernetes-mcp; do
   wait_ready "$ns"
 done
 
-port_forward grafana-mcp grafana-mcp 8000 18000
-port_forward searxng-mcp searxng-mcp 8811 18001
-port_forward bookstack-mcp bookstack-mcp 3000 18002
-port_forward kubernetes-mcp kubernetes-mcp 8080 18003
-port_forward excalidraw-mcp excalidraw-mcp 3001 18004
-port_forward playwright-mcp playwright-mcp 8931 18005
+# Local ports match Service ports so Grafana MCP Host checks accept 127.0.0.1:<port>.
+port_forward grafana-mcp grafana-mcp 8000 8000
+port_forward searxng-mcp searxng-mcp 8811 8811
+port_forward bookstack-mcp bookstack-mcp 3000 3000
+port_forward kubernetes-mcp kubernetes-mcp 8080 8080
+port_forward excalidraw-mcp excalidraw-mcp 3001 3001
+port_forward playwright-mcp playwright-mcp 8931 8931
 
 echo "== tools/list =="
-grafana_tools="$(mcp_session http://127.0.0.1:18000/mcp | tool_names)"
+grafana_tools="$(mcp_session http://127.0.0.1:8000/mcp | tool_names)"
 echo "$grafana_tools" | grep -qx list_datasources || fail "grafana list_datasources missing"
 echo "$grafana_tools" | grep -Eqx 'update_dashboard|create_dashboard|delete_dashboard' && fail "grafana write tools present"
 pass "grafana tools/list"
 
-searx_tools="$(mcp_session http://127.0.0.1:18001/mcp | tool_names)"
+searx_tools="$(mcp_session http://127.0.0.1:8811/mcp | tool_names)"
 echo "$searx_tools" | grep -qx search || fail "searxng search missing"
 pass "searxng tools/list"
 
 book_token="$(kubectl -n bookstack-mcp get secret bookstack-mcp-auth -o jsonpath='{.data.mcp-auth-header}' | base64 -d)"
-book_tools="$(mcp_session http://127.0.0.1:18002/message "$book_token" | tool_names)"
+book_tools="$(mcp_session http://127.0.0.1:3000/message "$book_token" | tool_names)"
 echo "$book_tools" | grep -qx bookstack_search || fail "bookstack_search missing"
 pass "bookstack tools/list"
 unset book_token
 
-k8s_tools="$(mcp_session http://127.0.0.1:18003/mcp | tool_names)"
+k8s_tools="$(mcp_session http://127.0.0.1:8080/mcp | tool_names)"
 echo "$k8s_tools" | grep -Eq 'pods_list' || fail "kubernetes pods_list missing"
 echo "$k8s_tools" | grep -Eqx 'pods_delete|resources_create_or_update|resources_delete' && fail "kubernetes write tools present"
 pass "kubernetes tools/list"
 
-mcp_session http://127.0.0.1:18004/mcp >/dev/null
+mcp_session http://127.0.0.1:3001/mcp >/dev/null
 pass "excalidraw initialize"
-mcp_session http://127.0.0.1:18005/mcp >/dev/null
+mcp_session http://127.0.0.1:8931/mcp >/dev/null
 pass "playwright initialize"
 
 echo "== tool calls =="
-grafana_ds="$(call_tool http://127.0.0.1:18000/mcp list_datasources '{}')"
+grafana_ds="$(call_tool http://127.0.0.1:8000/mcp list_datasources '{}')"
 echo "$grafana_ds" | grep -qi prometheus || fail "grafana list_datasources missing Prometheus"
 pass "grafana list_datasources"
 
-searx_hit="$(call_tool http://127.0.0.1:18001/mcp search '{"query":"kubernetes"}')"
+searx_hit="$(call_tool http://127.0.0.1:8811/mcp search '{"query":"kubernetes"}')"
 echo "$searx_hit" | grep -qiE 'result|title|url' || fail "searxng search returned no hits"
 pass "searxng search"
 
 book_token="$(kubectl -n bookstack-mcp get secret bookstack-mcp-auth -o jsonpath='{.data.mcp-auth-header}' | base64 -d)"
-book_hit="$(call_tool http://127.0.0.1:18002/message bookstack_search '{"query":"Bifrost"}' "$book_token")"
+book_hit="$(call_tool http://127.0.0.1:3000/message bookstack_search '{"query":"Bifrost"}' "$book_token")"
 echo "$book_hit" | grep -qi bifrost || fail "bookstack_search did not find Bifrost"
 unset book_token
 pass "bookstack_search"
 
-k8s_pods="$(call_tool http://127.0.0.1:18003/mcp pods_list_in_namespace '{"namespace":"bifrost"}')"
+k8s_pods="$(call_tool http://127.0.0.1:8080/mcp pods_list_in_namespace '{"namespace":"bifrost"}')"
 echo "$k8s_pods" | grep -qi bifrost || fail "kubernetes pods_list_in_namespace bifrost failed"
 pass "kubernetes pods_list_in_namespace"
 
-secret_out="$(call_tool http://127.0.0.1:18003/mcp resources_get '{"apiVersion":"v1","kind":"Secret","name":"bifrost-auth","namespace":"bifrost"}' || true)"
+secret_out="$(call_tool http://127.0.0.1:8080/mcp resources_get '{"apiVersion":"v1","kind":"Secret","name":"bifrost-auth","namespace":"bifrost"}' || true)"
 echo "$secret_out" | grep -qiE 'forbidden|cannot|denied|not allowed|error' || fail "kubernetes Secret read was not denied"
 pass "kubernetes Secret read denied"
 

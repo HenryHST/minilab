@@ -31,6 +31,7 @@ RUN apt-get update \
     && git clone --depth 1 --branch "${UPSTREAM_REF}" https://github.com/88plug/searxng-mcp.git /src \
     && python -m pip install --no-cache-dir --upgrade pip \
     && python -m pip install --no-cache-dir /src \
+    && python -m pip install --no-cache-dir 'mcp>=1.27.0,<2' \
     && rm -rf /src \
     && groupadd --gid 10001 app \
     && useradd --create-home --uid 10001 --gid 10001 --shell /usr/sbin/nologin app \

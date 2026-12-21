@@ -4,7 +4,7 @@
 
 ## Deploy
 
-- Image: `git.stadthagen.dev/dev/searxng-mcp:0.2.0` (mirror `registry.stadthagen.dev/dev/searxng-mcp`)
+- Image: `git.stadthagen.dev/dev/searxng-mcp:0.2.1` (mirror `registry.stadthagen.dev/dev/searxng-mcp`); upstream `88plug/searxng-mcp` v0.2.0, `mcp` pinned `<2`
 - Forgejo repo: https://git.stadthagen.dev/dev/searxng-mcp
 - Transport streamable-http on port 8811, path `/mcp`
 - `SEARXNG_MCP_BASE_URL=http://searxng.searxng.svc.cluster.local:8080`

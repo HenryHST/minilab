@@ -163,6 +163,21 @@ def test_bookstack_client_has_read_allowlist() -> None:
     assert clients["bookstack"]["authType"] == "headers"
 
 
+def test_searxng_mcp_avoids_service_link_port_collision() -> None:
+    deploy = load_yaml("apps/ki/searxng-mcp/deployment.yaml")
+    spec = deploy["spec"]["template"]["spec"]
+    assert spec.get("enableServiceLinks") is False
+    env = {item["name"]: item.get("value") for item in spec["containers"][0]["env"]}
+    assert env["SEARXNG_MCP_PORT"] == "8811"
+
+
+def test_bookstack_health_probes_allow_api_roundtrip() -> None:
+    deploy = load_yaml("apps/ki/bookstack-mcp/deployment.yaml")
+    container = deploy["spec"]["template"]["spec"]["containers"][0]
+    for probe in ("startupProbe", "readinessProbe", "livenessProbe"):
+        assert container[probe]["timeoutSeconds"] >= 5, probe
+
+
 def test_grafana_deployment_disables_write() -> None:
     deploy = load_yaml("apps/ki/grafana-mcp/deployment.yaml")
     args = deploy["spec"]["template"]["spec"]["containers"][0]["args"]

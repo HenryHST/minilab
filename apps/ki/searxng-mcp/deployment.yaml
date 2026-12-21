@@ -25,6 +25,8 @@ spec:
     spec:
       imagePullSecrets:
         - name: registry-pull
+      # Service searxng-mcp would inject SEARXNG_MCP_PORT=tcp://… and crash the process.
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -42,6 +44,8 @@ spec:
           env:
             - name: SEARXNG_MCP_BASE_URL
               value: http://searxng.searxng.svc.cluster.local:8080
+            - name: SEARXNG_MCP_PORT
+              value: "8811"
             - name: SEARXNG_MCP_TRANSPORT
               value: streamable-http
             - name: SEARXNG_MCP_CACHE_DIR

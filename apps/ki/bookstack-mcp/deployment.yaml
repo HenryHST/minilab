@@ -74,17 +74,20 @@ spec:
               path: /health
               port: http
             periodSeconds: 5
+            timeoutSeconds: 8
             failureThreshold: 12
           readinessProbe:
             httpGet:
               path: /health
               port: http
             periodSeconds: 10
+            timeoutSeconds: 8
           livenessProbe:
             httpGet:
               path: /health
               port: http
             periodSeconds: 20
+            timeoutSeconds: 8
           resources:
             requests:
               cpu: 20m

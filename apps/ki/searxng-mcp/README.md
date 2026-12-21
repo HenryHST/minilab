@@ -8,6 +8,7 @@
 - Forgejo repo: https://git.stadthagen.dev/dev/searxng-mcp
 - Transport streamable-http on port 8811, path `/mcp`
 - `SEARXNG_MCP_BASE_URL=http://searxng.searxng.svc.cluster.local:8080`
+- `SEARXNG_MCP_PORT=8811` and `enableServiceLinks: false`, otherwise the Service injects `SEARXNG_MCP_PORT=tcp://…`
 - Existing SearXNG must allow `search.formats` `json` as well as `html`
 - `fetch_*` stays enabled. Egress is open for SearXNG and the Internet. No LAN HTTPRoute.
 - One replica, `Recreate`

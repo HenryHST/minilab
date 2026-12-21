@@ -8,7 +8,7 @@
 - Forgejo repo: https://git.stadthagen.dev/dev/bookstack-mcp
 - Endpoint `POST /message`, health `GET /health`, port 3000
 - `BOOKSTACK_BASE_URL=http://bookstack.bookstack.svc.cluster.local/api`
-- Dedicated API token for a view-only BookStack user. Not the import token `docs-import`.
+- Dedicated API token for BookStack user `mcp-read@localhost` in role `MCP Read` (Viewer plus `access-api`, no page-create). Not the import token `docs-import`. `/health` calls BookStack `/api/system`, so probes use `timeoutSeconds: 8`.
 - Secret `bookstack-mcp/bookstack-mcp-auth`: `token-id`, `token-secret`, `mcp-auth-token`, `mcp-auth-header`
 - Inbound `MCP_AUTH_TOKEN` is required. Bifrost sends `Authorization: Bearer …`
 - One replica, `Recreate`

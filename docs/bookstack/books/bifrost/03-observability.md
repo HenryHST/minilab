@@ -1,6 +1,6 @@
 ---
 title: Observability
-book_version: "1.3.0"
+book_version: "1.4.0"
 ---
 
 # Observability

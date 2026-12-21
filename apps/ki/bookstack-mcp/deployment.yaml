@@ -1,0 +1,93 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookstack-mcp
+  namespace: bookstack-mcp
+  labels:
+    app: bookstack-mcp
+    app.kubernetes.io/name: bookstack-mcp
+    app.kubernetes.io/part-of: bookstack-mcp
+    app.kubernetes.io/managed-by: argocd
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: bookstack-mcp
+  template:
+    metadata:
+      labels:
+        app: bookstack-mcp
+        app.kubernetes.io/name: bookstack-mcp
+        app.kubernetes.io/part-of: bookstack-mcp
+        app.kubernetes.io/managed-by: argocd
+    spec:
+      imagePullSecrets:
+        - name: registry-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: bookstack-mcp
+          image: git.stadthagen.dev/dev/bookstack-mcp:2.1.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+            - export BOOKSTACK_API_TOKEN="${BOOKSTACK_MCP_TOKEN_ID}:${BOOKSTACK_MCP_TOKEN_SECRET}"; exec bun run src/server.ts
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: MCP_TRANSPORT
+              value: http
+            - name: SERVER_PORT
+              value: "3000"
+            - name: BOOKSTACK_BASE_URL
+              value: http://bookstack.bookstack.svc.cluster.local/api
+            - name: BOOKSTACK_MCP_TOKEN_ID
+              valueFrom:
+                secretKeyRef:
+                  name: bookstack-mcp-auth
+                  key: token-id
+            - name: BOOKSTACK_MCP_TOKEN_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bookstack-mcp-auth
+                  key: token-secret
+            - name: MCP_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bookstack-mcp-auth
+                  key: mcp-auth-token
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 12
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 20m
+              memory: 128Mi
+            limits:
+              memory: 512Mi

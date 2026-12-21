@@ -27,10 +27,14 @@ ONLY="${1:-all}"
 # name|src_rel|forgejo_org/repo|mode
 # mode "app" (default) copies Dockerfile, VERSION, requirements.txt, app/, .forgejo
 # mode "image" copies Dockerfile, VERSION, README, .dockerignore, .forgejo only
+# mode "skills" copies README.md, skills/, .forgejo only
 declare -a MAP=(
   "podcraft|apps/dev/podcraft|dev/podcraft|app"
   "unifi-sms|apps/ops/unifi-sms|ops/unifi-sms|app"
-  "excalidraw-mcp|apps/dev/excalidraw-mcp|dev/excalidraw-mcp|image"
+  "excalidraw-mcp|apps/ki/excalidraw-mcp|dev/excalidraw-mcp|image"
+  "searxng-mcp|apps/ki/searxng-mcp|dev/searxng-mcp|image"
+  "bookstack-mcp|apps/ki/bookstack-mcp|dev/bookstack-mcp|image"
+  "bifrost-skills|apps/ki/bifrost-skills|dev/bifrost-skills|skills"
 )
 
 clone_url() {
@@ -50,6 +54,22 @@ sync_tree() {
   local mode="${3:-app}"
 
   [[ -d "$src" ]] || { echo "missing source $src" >&2; return 1; }
+
+  if [[ "$mode" == "skills" ]]; then
+    [[ -f "$src/README.md" && -d "$src/skills" ]] || {
+      echo "missing README.md/skills under $src" >&2
+      return 1
+    }
+    cp "$src/README.md" "$dest/README.md"
+    rm -rf "$dest/skills"
+    mkdir -p "$dest/skills"
+    rsync -a --delete "$src/skills/" "$dest/skills/"
+    if [[ -d "$src/.forgejo" ]]; then
+      mkdir -p "$dest/.forgejo"
+      rsync -a --delete "$src/.forgejo/" "$dest/.forgejo/"
+    fi
+    return 0
+  fi
 
   if [[ "$mode" == "image" ]]; then
     [[ -f "$src/Dockerfile" && -f "$src/VERSION" ]] || {

@@ -36,6 +36,6 @@ ConfigMap `<app>-restore` → `enabled=true` (bei vorhandenen Daten `force=true`
 | Authentik | `authentik-backups` | `apps/ops/authentik/README.md` |
 | ByteStash | `bytestash-backups` | `apps/dev/bytestash/Readme.md` |
 | Karakeep | `karakeep-backups` | `apps/dev/karakeep/Readme.md` |
-| Bifrost | `bifrost-backups` | `apps/dev/bifrost/README.md` |
+| Bifrost | `bifrost-backups` | `apps/ki/bifrost/README.md` |
 
 ADR: 0015, 0009.

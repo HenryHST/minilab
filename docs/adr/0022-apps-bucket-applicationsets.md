@@ -1,4 +1,4 @@
-# ADR-0022: Apps-Buckets und vier ApplicationSets
+# ADR-0022: Apps-Buckets und ApplicationSets
 
 - **Status:** Accepted
 - **Datum:** 2026-09-27
@@ -13,7 +13,7 @@ Workloads lagen flach unter `infra/*` und `apps/<name>/`, verdrahtet über ein A
 
 ### Git-Layout
 
-Vier Buckets unter `apps/`:
+Fünf Buckets unter `apps/`:
 
 | Bucket | Inhalt (Beispiele) |
 |--------|-------------------|
@@ -21,6 +21,7 @@ Vier Buckets unter `apps/`:
 | `apps/monitoring/` | metrics-server, kube-prometheus-stack, loki, alloy, status, unpoller, kromgo |
 | `apps/ops/` | cert-manager, registry, newt, authentik, headlamp, hubble-ui, pangolin-publish, … |
 | `apps/dev/` | bookstack, termix, vaultwarden, searxng, bytestash, … |
+| `apps/ki/` | bifrost, excalidraw-mcp, playwright-mcp, grafana-mcp, searxng-mcp, bookstack-mcp, kubernetes-mcp |
 
 Root-`infra/` entfällt. Stubs (`kargo`) liegen im Bucket, sind aber **nicht** in ApplicationSet-Listen, bis deployfertig.
 
@@ -29,21 +30,23 @@ Root-`infra/` entfällt. Stubs (`kargo`) liegen im Bucket, sind aber **nicht** i
 ```mermaid
 flowchart TB
   Parent["Application homelab"] --> Bootstrap["apps/argocd-apps/"]
-  Bootstrap --> Raw["raw/: AppProjects + 4 ApplicationSets"]
+  Bootstrap --> Raw["raw/: AppProjects + 5 ApplicationSets"]
   Raw --> ASInfra["ApplicationSet infra"]
   Raw --> ASMon["ApplicationSet monitoring"]
   Raw --> ASOps["ApplicationSet ops"]
   Raw --> ASDev["ApplicationSet dev"]
+  Raw --> ASKi["ApplicationSet ki"]
   ASInfra --> AppsInfra["apps/infra/*"]
   ASMon --> AppsMon["apps/monitoring/*"]
   ASOps --> AppsOps["apps/ops/*"]
   ASDev --> AppsDev["apps/dev/*"]
+  ASKi --> AppsKi["apps/ki/*"]
 ```
 
 - Parent `homelab` synct nur `apps/argocd-apps/` (Bootstrap-Application + `raw/`).
 - Bootstrap-Application **`gitops-bootstrap`** (früher `infra-applicationset`) synct `apps/argocd-apps/raw/`.
-- Vier AppProjects (`infra`, `monitoring`, `ops`, `dev`) mit Destination-Namespace-Allowlists.
-- Vier ApplicationSets mit derselben List-/goTemplate-/`templatePatch`-Mechanik wie zuvor (ADR-0004-Technik bleibt gültig).
+- Fünf AppProjects (`infra`, `monitoring`, `ops`, `dev`, `ki`) mit Destination-Namespace-Allowlists.
+- Fünf ApplicationSets mit derselben List-/goTemplate-/`templatePatch`-Mechanik wie zuvor (ADR-0004-Technik bleibt gültig). Bucket `ki`: [ADR-0044](0044-applicationset-ki.md).
 - Application-**Namen** unverändert (`unifipoller`, `grafana-loki`, …) — nur Git-`path` / `helmValuesFile` ändern → Adoption ohne Workload-Recreate.
 - Sync Waves bleiben in Listeneinträgen (cert-manager `0`, longhorn/k8tz/`kube-prometheus-stack` `1`, User-Apps `2`–`3`).
 

@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: excalidraw-mcp-checkpoints
+  namespace: excalidraw-mcp
+  labels:
+    app: excalidraw-mcp
+    app.kubernetes.io/name: excalidraw-mcp
+    app.kubernetes.io/part-of: excalidraw-mcp
+    app.kubernetes.io/managed-by: argocd
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi

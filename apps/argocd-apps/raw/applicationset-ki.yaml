@@ -1,0 +1,111 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: ki
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - app: bifrost
+            path: apps/ki/bifrost
+            namespace: bifrost
+            syncWave: "3"
+          - app: excalidraw-mcp
+            path: apps/ki/excalidraw-mcp
+            namespace: excalidraw-mcp
+            syncWave: "3"
+          - app: playwright-mcp
+            path: apps/ki/playwright-mcp
+            namespace: playwright-mcp
+            syncWave: "3"
+          - app: grafana-mcp
+            path: apps/ki/grafana-mcp
+            namespace: grafana-mcp
+            syncWave: "3"
+          - app: searxng-mcp
+            path: apps/ki/searxng-mcp
+            namespace: searxng-mcp
+            syncWave: "3"
+          - app: bookstack-mcp
+            path: apps/ki/bookstack-mcp
+            namespace: bookstack-mcp
+            syncWave: "3"
+          - app: kubernetes-mcp
+            path: apps/ki/kubernetes-mcp
+            namespace: kubernetes-mcp
+            syncWave: "3"
+  template:
+    metadata:
+      name: "{{ .app }}"
+      annotations:
+        argocd.argoproj.io/sync-wave: "{{ .syncWave }}"
+        pref.argocd.argoproj.io/default-view: tree
+        pref.argocd.argoproj.io/default-pod-sort: node
+    spec:
+      project: ki
+      info:
+        - name: Source
+          value: 'https://github.com/HenryHST/minilab/tree/main/{{ .path }}'
+        - name: Project
+          value: ki
+        - name: Docs
+          value: 'https://github.com/HenryHST/minilab/tree/main/docs/bookstack/books/bifrost'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ .namespace }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m
+        syncOptions:
+          - CreateNamespace=true
+          - ApplyOutOfSyncOnly=true
+          - PruneLast=true
+          - ServerSideApply=true
+          - RespectIgnoreDifferences=true
+  templatePatch: |
+    {{- if eq .app "bifrost" }}
+    spec:
+      source:
+        repoURL: https://github.com/HenryHST/minilab
+        targetRevision: main
+        path: {{ .path }}
+        directory:
+          # Vendored Helm chart, values and docs are not applied; helm-manifest.yaml is the SoT.
+          exclude: '{charts/**,values.yaml,README.md,secret.example.yaml.txt}'
+    {{- else if eq .app "excalidraw-mcp" }}
+    spec:
+      source:
+        repoURL: https://github.com/HenryHST/minilab
+        targetRevision: main
+        path: {{ .path }}
+        directory:
+          # Dockerfile and Forgejo workflows are not Kubernetes manifests.
+          exclude: '{.forgejo/**}'
+    {{- else if or (eq .app "bookstack-mcp") (eq .app "searxng-mcp") }}
+    spec:
+      source:
+        repoURL: https://github.com/HenryHST/minilab
+        targetRevision: main
+        path: {{ .path }}
+        directory:
+          # Dockerfile and Forgejo workflows are not Kubernetes manifests.
+          exclude: '{.forgejo/**}'
+    {{- else }}
+    spec:
+      source:
+        repoURL: https://github.com/HenryHST/minilab
+        targetRevision: main
+        path: {{ .path }}
+    {{- end }}

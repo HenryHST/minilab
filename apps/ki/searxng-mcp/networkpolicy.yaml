@@ -1,0 +1,40 @@
+# Ingress: same namespace, Bifrost MCP client, Gatus in status.
+# No Gateway, no Pangolin. Egress stays open so search uses SearXNG and fetch_* can reach the Internet.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: searxng-mcp-ingress
+  namespace: searxng-mcp
+  labels:
+    app: searxng-mcp
+    app.kubernetes.io/name: searxng-mcp
+    app.kubernetes.io/part-of: searxng-mcp
+    app.kubernetes.io/managed-by: argocd
+spec:
+  podSelector:
+    matchLabels:
+      app: searxng-mcp
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: searxng-mcp
+      ports:
+        - protocol: TCP
+          port: 8811
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: bifrost
+      ports:
+        - protocol: TCP
+          port: 8811
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: status
+      ports:
+        - protocol: TCP
+          port: 8811

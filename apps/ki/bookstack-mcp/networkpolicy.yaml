@@ -1,0 +1,40 @@
+# Ingress: same namespace, Bifrost MCP client, Gatus in status.
+# No Gateway, no Pangolin. Egress stays open so the pod can reach the BookStack API.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: bookstack-mcp-ingress
+  namespace: bookstack-mcp
+  labels:
+    app: bookstack-mcp
+    app.kubernetes.io/name: bookstack-mcp
+    app.kubernetes.io/part-of: bookstack-mcp
+    app.kubernetes.io/managed-by: argocd
+spec:
+  podSelector:
+    matchLabels:
+      app: bookstack-mcp
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: bookstack-mcp
+      ports:
+        - protocol: TCP
+          port: 3000
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: bifrost
+      ports:
+        - protocol: TCP
+          port: 3000
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: status
+      ports:
+        - protocol: TCP
+          port: 3000

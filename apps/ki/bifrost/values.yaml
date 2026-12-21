@@ -1,0 +1,170 @@
+# helm template bifrost ./charts/bifrost -f values.yaml --namespace bifrost --skip-tests > helm-manifest.yaml
+image:
+  repository: docker.io/maximhq/bifrost
+  tag: v2.9.2
+replicaCount: 1
+nodeSelector:
+  worker: "true"
+podLabels:
+  app: bifrost
+  app.kubernetes.io/part-of: bifrost
+deploymentLabels:
+  app: bifrost
+  app.kubernetes.io/part-of: bifrost
+storage:
+  mode: sqlite
+  persistence:
+    enabled: true
+    size: 10Gi
+    storageClass: longhorn
+postgresql:
+  enabled: false
+ingress:
+  enabled: false
+bifrost:
+  sourceOfTruth: split
+  encryptionKeySecret:
+    name: bifrost-auth
+    key: encryption-key
+  setupToken: env.BIFROST_SETUP_TOKEN
+  authConfig:
+    isEnabled: true
+    existingSecret: bifrost-auth
+    usernameKey: admin-username
+    passwordKey: admin-password
+  client:
+    enableLogging: true
+    disableContentLogging: true
+    enforceAuthOnInference: true
+    allowDirectKeys: false
+    allowedOrigins:
+      - https://bifrost.stadthagen.dev
+      - https://bifrost-ext.stadthagen.dev
+    allowedHeaders:
+      - Authorization
+      - Content-Type
+      - X-Request-Id
+      - x-bf-vk
+    whitelistedRoutes: []
+  plugins:
+    otel:
+      enabled: true
+      config:
+        service_name: bifrost
+        collector_url: http://otel-collector.otel-collector.svc.cluster.local:4318/v1/traces
+        protocol: http
+        trace_type: genai_extension
+        traces_enabled: true
+        metrics_enabled: false
+        disable_content_logging: true
+        export_raw_payloads: false
+  mcp:
+    enabled: true
+    clientConfigs:
+      - name: excalidraw
+        connectionType: http
+        httpConfig:
+          url: http://excalidraw-mcp.excalidraw-mcp.svc.cluster.local:3001/mcp
+        authType: none
+        toolsToExecute: ["*"]
+        allowByDefault: true
+        requirePublicTarget: false
+        endpointSlug: excalidraw
+      - name: playwright
+        connectionType: http
+        httpConfig:
+          url: http://playwright-mcp.playwright-mcp.svc.cluster.local:8931/mcp
+        authType: none
+        toolsToExecute: ["*"]
+        allowByDefault: true
+        requirePublicTarget: false
+        needsSessionStickiness: true
+        endpointSlug: playwright
+      - name: grafana
+        connectionType: http
+        httpConfig:
+          url: http://grafana-mcp.grafana-mcp.svc.cluster.local:8000/mcp
+        authType: none
+        toolsToExecute: ["*"]
+        allowByDefault: true
+        requirePublicTarget: false
+        endpointSlug: grafana
+      - name: searxng
+        connectionType: http
+        httpConfig:
+          url: http://searxng-mcp.searxng-mcp.svc.cluster.local:8811/mcp
+        authType: none
+        toolsToExecute: ["*"]
+        allowByDefault: true
+        requirePublicTarget: false
+        endpointSlug: searxng
+      - name: bookstack
+        connectionType: http
+        httpConfig:
+          url: http://bookstack-mcp.bookstack-mcp.svc.cluster.local:3000/message
+        authType: headers
+        headers:
+          Authorization: env.BOOKSTACK_MCP_AUTH
+        toolsToExecute:
+          - bookstack_books_list
+          - bookstack_books_read
+          - bookstack_books_export
+          - bookstack_pages_list
+          - bookstack_pages_read
+          - bookstack_pages_export
+          - bookstack_pages_outline
+          - bookstack_chapters_list
+          - bookstack_chapters_read
+          - bookstack_chapters_export
+          - bookstack_shelves_list
+          - bookstack_shelves_read
+          - bookstack_search
+          - bookstack_system_info
+        allowByDefault: true
+        requirePublicTarget: false
+        endpointSlug: bookstack
+      - name: kubernetes
+        connectionType: http
+        httpConfig:
+          url: http://kubernetes-mcp.kubernetes-mcp.svc.cluster.local:8080/mcp
+        authType: none
+        toolsToExecute: ["*"]
+        allowByDefault: true
+        requirePublicTarget: false
+        endpointSlug: kubernetes
+  providers: {}
+env:
+  - name: BIFROST_SETUP_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: bifrost-auth
+        key: setup-token
+  - name: BOOKSTACK_MCP_AUTH
+    valueFrom:
+      secretKeyRef:
+        name: bifrost-auth
+        key: bookstack-mcp-auth
+# Chart 2.1.53 StatefulSet omits startupProbe (Deployment has it). First boot
+# downloads the model catalog and can exceed the default 30s liveness delay.
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 90
+  periodSeconds: 30
+  timeoutSeconds: 5
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+serviceMonitor:
+  enabled: true
+  additionalLabels:
+    release: kube-prometheus-stack
+  basicAuth:
+    enabled: true

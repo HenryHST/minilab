@@ -84,6 +84,10 @@ data:
       <img alt="drawio" title="Draw.io — HTTP 200" src="/api/v1/endpoints/apps_drawio/health/badge.svg">
       <img alt="excalidraw-mcp" title="Excalidraw MCP — TCP 3001" src="/api/v1/endpoints/apps_excalidraw-mcp/health/badge.svg">
       <img alt="playwright-mcp" title="Playwright MCP — TCP 8931" src="/api/v1/endpoints/apps_playwright-mcp/health/badge.svg">
+      <img alt="grafana-mcp" title="Grafana MCP — TCP 8000" src="/api/v1/endpoints/apps_grafana-mcp/health/badge.svg">
+      <img alt="searxng-mcp" title="SearXNG MCP — TCP 8811" src="/api/v1/endpoints/apps_searxng-mcp/health/badge.svg">
+      <img alt="bookstack-mcp" title="BookStack MCP — TCP 3000" src="/api/v1/endpoints/apps_bookstack-mcp/health/badge.svg">
+      <img alt="kubernetes-mcp" title="Kubernetes MCP — TCP 8080" src="/api/v1/endpoints/apps_kubernetes-mcp/health/badge.svg">
       <img alt="termix" title="Termix — HTTP 200" src="/api/v1/endpoints/apps_termix/health/badge.svg">
       <img alt="bytestash" title="ByteStash — HTTP 200" src="/api/v1/endpoints/apps_bytestash/health/badge.svg">
       <img alt="audiobookshelf" title="Audiobookshelf — HTTP 200" src="/api/v1/endpoints/apps_audiobookshelf/health/badge.svg">

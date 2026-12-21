@@ -1,5 +1,12 @@
 # Changelog — Buch Bifrost
 
+## [1.4.0] - 2026-12-21
+
+### Added
+
+- ApplicationSet `ki`, Pfade `apps/ki/…`
+- MCP-Clients Grafana, SearXNG, BookStack, Kubernetes
+
 ## [1.3.0] - 2026-12-21
 
 ### Added

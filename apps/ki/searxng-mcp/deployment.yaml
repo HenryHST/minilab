@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: searxng-mcp
+  namespace: searxng-mcp
+  labels:
+    app: searxng-mcp
+    app.kubernetes.io/name: searxng-mcp
+    app.kubernetes.io/part-of: searxng-mcp
+    app.kubernetes.io/managed-by: argocd
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: searxng-mcp
+  template:
+    metadata:
+      labels:
+        app: searxng-mcp
+        app.kubernetes.io/name: searxng-mcp
+        app.kubernetes.io/part-of: searxng-mcp
+        app.kubernetes.io/managed-by: argocd
+    spec:
+      imagePullSecrets:
+        - name: registry-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: searxng-mcp
+          image: git.stadthagen.dev/dev/searxng-mcp:0.2.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8811
+          env:
+            - name: SEARXNG_MCP_BASE_URL
+              value: http://searxng.searxng.svc.cluster.local:8080
+            - name: SEARXNG_MCP_TRANSPORT
+              value: streamable-http
+            - name: SEARXNG_MCP_CACHE_DIR
+              value: /tmp/searxng-mcp
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: dshm
+              mountPath: /dev/shm
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 256Mi

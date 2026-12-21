@@ -13,7 +13,7 @@ Sync Waves (Auszug, siehe Root-README):
 
 | Wave | Inhalt |
 |------|--------|
-| -2 | AppProjects `infra` / `monitoring` / `ops` / `dev` |
+| -2 | AppProjects `infra` / `monitoring` / `ops` / `dev` / `ki` |
 | 0 | Application `gitops-bootstrap` → ApplicationSets; frühe Ops (cert-manager, metrics-server, registry, newt, …) |
 | 1 | Longhorn, k8tz, system-upgrade-controller, kube-prometheus-stack |
 | 2 | unifipoller, authentik, termix, headlamp, hubble-ui |

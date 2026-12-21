@@ -4,7 +4,7 @@ GitOps-Manifeste für [Argo CD](https://argo-cd.readthedocs.io/) auf dem **nXk3*
 
 **Architekturentscheidungen:** [`docs/adr/`](docs/adr/) (ADRs zu GitOps, Plain YAML, ApplicationSet, TLS, Storage, IdP, Pangolin, Alerting, …).
 
-Ansible legt nur die Parent-Application `homelab` an (`argocd_applications` in Infra_LAB). Bootstrap, AppProjects und ApplicationSets liegen hier unter [`apps/argocd-apps/`](apps/argocd-apps/). Workloads unter [`apps/{infra,monitoring,ops,dev}/`](apps/) — siehe [ADR-0022](docs/adr/0022-apps-bucket-applicationsets.md).
+Ansible legt nur die Parent-Application `homelab` an (`argocd_applications` in Infra_LAB). Bootstrap, AppProjects und ApplicationSets liegen hier unter [`apps/argocd-apps/`](apps/argocd-apps/). Workloads unter [`apps/{infra,monitoring,ops,dev,ki}/`](apps/) — siehe [ADR-0022](docs/adr/0022-apps-bucket-applicationsets.md) und [ADR-0044](docs/adr/0044-applicationset-ki.md).
 
 **Wichtig:** Die Parent-App `homelab` muss `targetRevision: main` nutzen (nicht `HEAD`) — sonst schlägt das Laden/Syncen u. a. bei Multi-Source-Apps und ApplicationSets mit `revision HEAD must be resolved` fehl.
 
@@ -12,20 +12,21 @@ Ansible legt nur die Parent-Application `homelab` an (`argocd_applications` in I
 
 ```
 apps/argocd-apps/           # Bootstrap Application gitops-bootstrap (Plain YAML)
-apps/argocd-apps/raw/       # AppProjects + 4 ApplicationSets (goTemplate — nicht via kustomize build)
+apps/argocd-apps/raw/       # AppProjects + 5 ApplicationSets (goTemplate — nicht via kustomize build)
 apps/infra/<name>/          # Storage / Timezone (ApplicationSet infra)
 apps/monitoring/<name>/     # Metrics / Logs / Status (ApplicationSet monitoring)
 apps/ops/<name>/            # Platform / IdP / Edge (ApplicationSet ops)
 apps/dev/<name>/            # User tooling (ApplicationSet dev)
+apps/ki/<name>/             # Bifrost und MCP-Server (ApplicationSet ki)
 ```
 
-Vier ApplicationSets (`infra`, `monitoring`, `ops`, `dev`) registrieren Workloads über List-Generatoren (Pfad, Namespace, Sync-Wave, optional Helm). Bootstrap-Application **`gitops-bootstrap`** (project `default`) synct `raw/`. Application-Namen bleiben stabil (`unifipoller`, `grafana-loki`, …).
+Fünf ApplicationSets (`infra`, `monitoring`, `ops`, `dev`, `ki`) registrieren Workloads über List-Generatoren (Pfad, Namespace, Sync-Wave, optional Helm). Bootstrap-Application **`gitops-bootstrap`** (project `default`) synct `raw/`. Application-Namen bleiben stabil (`unifipoller`, `grafana-loki`, …).
 
 ### Sync waves
 
 | Wave | Apps |
 |------|------|
-| -2 | AppProjects `infra` / `monitoring` / `ops` / `dev` (via `gitops-bootstrap` → `raw/`) |
+| -2 | AppProjects `infra` / `monitoring` / `ops` / `dev` / `ki` (via `gitops-bootstrap` → `raw/`) |
 | 0 | `gitops-bootstrap` → ApplicationSets; cert-manager, metrics-server, registry, newt, … |
 | 1 | longhorn, k8tz, kube-prometheus-stack, system-upgrade-controller, cert-manager-webhook |
 | 2 | unifipoller, authentik, termix, headlamp, hubble-ui |
@@ -33,7 +34,7 @@ Vier ApplicationSets (`infra`, `monitoring`, `ops`, `dev`) registrieren Workload
 
 ### AppProjects
 
-Je Bucket ein AppProject mit Destination-Namespace-Allowlist (`infra`, `monitoring`, `ops`, `dev`). Kein monolithisches `infrastruktur` mehr.
+Je Bucket ein AppProject mit Destination-Namespace-Allowlist (`infra`, `monitoring`, `ops`, `dev`, `ki`). Kein monolithisches `infrastruktur` mehr.
 
 ## Apps
 
@@ -53,7 +54,7 @@ Je Bucket ein AppProject mit Destination-Namespace-Allowlist (`infra`, `monitori
 | pangolin-publish | `apps/ops/pangolin-publish/` | `pangolin-publish` | PostSync Job: Pangolin Integration API upsert — `termix-ext` → Termix ClusterIP; `idp` → Authentik ClusterIP (site k3s) |
 | wud | `apps/ops/wud/` | `wud` | `wupd.stadthagen.dev` ([WUD](https://getwud.app) 9.3.0, notify-only: Kubernetes watcher + `registry.stadthagen.dev` → Pushover + MQTT/HA; OIDC Authentik — Secret `wud-env`) |
 | termix | `apps/dev/termix/` | `termix` | `termix.stadthagen.dev` (internal Traefik) + public `termix-ext.stadthagen.dev` via Pangolin; OIDC Authentik — Secrets `termix-oauth` / `termix-ha` / `termix-db`; NetworkPolicy allows traefik + newt |
-| bifrost | `apps/dev/bifrost/` | `bifrost` | `bifrost.stadthagen.dev` (Cilium Gateway) + public `bifrost-ext` via Pangolin after auth; Helm chart 2.1.53 / `maximhq/bifrost:v2.4.0`; Secret `bifrost-auth`; SQLite PVC; Cron 08:00 UTC NFS → `192.168.0.25:/infra01/bifrost-backups` |
+| bifrost | `apps/ki/bifrost/` | `bifrost` | `bifrost.stadthagen.dev` (Cilium Gateway) + public `bifrost-ext` via Pangolin after auth; Helm chart 2.1.53 / `maximhq/bifrost:v2.9.2`; Secret `bifrost-auth`; SQLite PVC; Cron 08:00 UTC NFS → `192.168.0.25:/infra01/bifrost-backups`; MCP-Clients siehe [`apps/ki/README.md`](apps/ki/README.md) |
 | headlamp | `apps/ops/headlamp/` | `kube-system` | `headlamp.stadthagen.dev` ([Headlamp](https://kubernetes-sigs.github.io/headlamp/) Helm 0.45.0; Plugin Manager: [cert-manager](https://github.com/headlamp-k8s/plugins/tree/main/cert-manager) 0.1.1, [gatekeeper](https://github.com/open-policy-agent/gatekeeper-headlamp-plugin) 0.2.0) |
 | gatus | `apps/monitoring/gatus/` | `status` | `status.stadthagen.dev` (Gatus Helm 1.5.0 / v5.34.0, CloudNativePG PG 16, Authentik OIDC, Pushover; `pg_dump` 01:00 UTC → `192.168.0.25:/infra01/gatus-backups`) |
 | vaultwarden | `apps/dev/vaultwarden/` | `vaultwarden` | `vw-ext` + LAN redirect; Restore-UI `vw-restore.stadthagen.dev`; Cron 02:00+14:00 UTC NFS backup (Retention 14) → `192.168.0.25:/infra01/vaultwarden-backups` |
@@ -113,7 +114,7 @@ kubectl create token headlamp-admin -n kube-system
 
 ## Neue App hinzufügen
 
-1. Passenden Bucket wählen (`apps/infra|monitoring|ops|dev/<name>/`) und Plain YAML anlegen (kein `kustomization.yaml`) — **`metadata.namespace` in jeder namespaced Resource setzen**.
+1. Passenden Bucket wählen (`apps/infra|monitoring|ops|dev|ki/<name>/`) und Plain YAML anlegen (kein `kustomization.yaml`) — **`metadata.namespace` in jeder namespaced Resource setzen**.
 2. Helm: Native Argo-Helm im ApplicationSet (values unter dem Bucket) **oder** Chart → `helm-manifest.yaml` committen (Regenerations-Befehl im Dateikopf).
 3. Listeneintrag in `apps/argocd-apps/raw/applicationset-<bucket>.yaml` (`app`, `namespace`, `syncWave`, optional Helm-Felder / `path` + `extras`).
 4. Nach `main` pushen; Parent `homelab` → `gitops-bootstrap` → ApplicationSet erzeugt die Application.
@@ -139,7 +140,7 @@ Altes manuelles Kopieren von `stadthagen-tls` aus `traefik` ist nicht mehr nöti
 
 ## Troubleshooting (Argo CD)
 
-**`dial tcp …:8081: connect: no route to host` (CMP):** Der repo-server leitet **Kustomize**-Builds an den CMP-Sidecar `:8081` — der ist im Cluster nicht erreichbar. **Lösung:** Plain Directory (kein `kustomization.yaml`); Helm-Charts als `helm template` in `helm-manifest.yaml` committen oder Native Helm via ApplicationSet. Alle minilab-Apps sind migriert. Nach Fix: `kubectl -n argocd annotate applicationset infra monitoring ops dev argocd.argoproj.io/refresh=hard --overwrite && argocd app sync homelab`
+**`dial tcp …:8081: connect: no route to host` (CMP):** Der repo-server leitet **Kustomize**-Builds an den CMP-Sidecar `:8081` — der ist im Cluster nicht erreichbar. **Lösung:** Plain Directory (kein `kustomization.yaml`); Helm-Charts als `helm template` in `helm-manifest.yaml` committen oder Native Helm via ApplicationSet. Alle minilab-Apps sind migriert. Nach Fix: `kubectl -n argocd annotate applicationset infra monitoring ops dev ki argocd.argoproj.io/refresh=hard --overwrite && argocd app sync homelab`
 
 **`app is not allowed in project` / `AppProject not found`:** AppProjects liegen in `apps/argocd-apps/raw/appproject-*.yaml` und werden von Application `gitops-bootstrap` (project `default`, sync-wave -2) bereitgestellt:
 
@@ -154,7 +155,7 @@ Altes AppProject `infrastruktur` / Application `infra-applicationset` orphan lö
 
 **`MalformedYAMLError` in `applicationset-*.yaml`:** goTemplate-Conditionals nur in `templatePatch` (mehrzeiliger String), nicht inline im `template`-Block.
 
-**ApplicationSet erzeugt kaputte Specs / leerer Namespace:** Templates nutzen `dig "helmChart" "" .`. Nach Fix: `kubectl -n argocd annotate applicationset infra monitoring ops dev argocd.argoproj.io/refresh=hard --overwrite && argocd app sync homelab`
+**ApplicationSet erzeugt kaputte Specs / leerer Namespace:** Templates nutzen `dig "helmChart" "" .`. Nach Fix: `kubectl -n argocd annotate applicationset infra monitoring ops dev ki argocd.argoproj.io/refresh=hard --overwrite && argocd app sync homelab`
 
 **`Unable to create .../.git/index.lock': File exists`:** Hängender Git-Checkout im repo-server Cache — repo-server neu starten:
 

@@ -235,6 +235,42 @@ config:
       conditions:
         - "[CONNECTED] == true"
       alerts: *pushover
+    - name: grafana-mcp
+      group: apps
+      url: tcp://grafana-mcp.grafana-mcp.svc.cluster.local:8000
+      interval: 2m
+      client:
+        timeout: 10s
+      conditions:
+        - "[CONNECTED] == true"
+      alerts: *pushover
+    - name: searxng-mcp
+      group: apps
+      url: tcp://searxng-mcp.searxng-mcp.svc.cluster.local:8811
+      interval: 2m
+      client:
+        timeout: 10s
+      conditions:
+        - "[CONNECTED] == true"
+      alerts: *pushover
+    - name: bookstack-mcp
+      group: apps
+      url: tcp://bookstack-mcp.bookstack-mcp.svc.cluster.local:3000
+      interval: 2m
+      client:
+        timeout: 10s
+      conditions:
+        - "[CONNECTED] == true"
+      alerts: *pushover
+    - name: kubernetes-mcp
+      group: apps
+      url: tcp://kubernetes-mcp.kubernetes-mcp.svc.cluster.local:8080
+      interval: 2m
+      client:
+        timeout: 10s
+      conditions:
+        - "[CONNECTED] == true"
+      alerts: *pushover
     - name: bifrost
       group: apps
       url: https://bifrost.stadthagen.dev/health

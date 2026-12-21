@@ -1,12 +1,12 @@
 ---
 title: Apps & Hosts
-book_version: "1.6.2"
-updated: "2026-12-19"
+book_version: "1.7.0"
+updated: "2026-12-21"
 ---
 
 # Apps & Hosts
 
-> **Buch** v1.6.2 · Stand: 2026-12-19
+> **Buch** v1.7.0 · Stand: 2026-12-21
 
 Kurzübersicht der User-Apps (Details und Sync Waves: Root-README im Git-Repo).
 
@@ -17,7 +17,13 @@ Kurzübersicht der User-Apps (Details und Sync Waves: Root-README im Git-Repo).
 | Registry | registry.stadthagen.dev | Distribution `registry:3`; htpasswd User `registry` — Buch **registry** |
 | Registry UI | registry-ui.stadthagen.dev | Joxit; Authentik ForwardAuth + Registry-Basic (`REGISTRY_SECURED`) |
 | Termix | termix.stadthagen.dev | SSH-Terminal, OIDC |
-| Bifrost | bifrost.stadthagen.dev (+ bifrost-ext disabled) | LLM-Gateway, Dashboard-Passwort, Virtual Keys |
+| Bifrost | bifrost.stadthagen.dev (+ bifrost-ext) | LLM-Gateway, Dashboard-Passwort, Virtual Keys; Bucket `ki` |
+| Excalidraw MCP | excalidraw-mcp.stadthagen.dev | MCP App Server; Bucket `ki` |
+| Playwright MCP | (kein eigener Host) | Cluster-HTTP über Bifrost; Bucket `ki` |
+| Grafana MCP | (kein eigener Host) | Cluster-HTTP, read-only; Bucket `ki` |
+| SearXNG MCP | (kein eigener Host) | Cluster-HTTP gegen SearXNG; Bucket `ki` |
+| BookStack MCP | (kein eigener Host) | Cluster-HTTP, Lese-Allowlist; Bucket `ki` |
+| Kubernetes MCP | (kein eigener Host) | Cluster-HTTP, ClusterRole `view`; Bucket `ki` |
 | Vaultwarden | vw-ext.stadthagen.dev (LAN `vaultwarden.` → Redirect) | Passwort-Safe, SSO |
 | Web (Homepage) | web.stadthagen.dev | Startseite / Widgets; OIDC-/Versions-Badges + Robot-Heads → [Homepage](09-homepage-robot-heads.md) |
 | Silo | silo.stadthagen.dev | Media streaming, Authentik OIDC |
@@ -35,7 +41,7 @@ Kurzübersicht der User-Apps (Details und Sync Waves: Root-README im Git-Repo).
 | Paperless | paperless.stadthagen.dev (+ paperless-ext disabled) | Dokumente OCR, Authentik OIDC; HPScan consume |
 | Error-Pages | (kein eigener Host) | Traefik 500–504 + Catch-all; ADR-0024 |
 
-Workloads liegen unter `apps/{infra,monitoring,ops,dev}/` und werden von vier ApplicationSets verwaltet (ADR-0022). Ops-Notiz HA: [`../../../home-assistant/ha02.md`](../../../home-assistant/ha02.md).
+Workloads liegen unter `apps/{infra,monitoring,ops,dev,ki}/` und werden von fünf ApplicationSets verwaltet (ADR-0022, ADR-0044). Ops-Notiz HA: [`../../../home-assistant/ha02.md`](../../../home-assistant/ha02.md).
 
 ## Ops-Images (Helper)
 

@@ -31,10 +31,6 @@ spec:
             path: apps/dev/termix
             namespace: termix
             syncWave: "2"
-          - app: bifrost
-            path: apps/dev/bifrost
-            namespace: bifrost
-            syncWave: "3"
           - app: pgweb
             path: apps/dev/pgweb
             namespace: pgweb
@@ -74,14 +70,6 @@ spec:
           - app: excalidash
             path: apps/dev/excalidash
             namespace: excalidash
-            syncWave: "3"
-          - app: excalidraw-mcp
-            path: apps/dev/excalidraw-mcp
-            namespace: excalidraw-mcp
-            syncWave: "3"
-          - app: playwright-mcp
-            path: apps/dev/playwright-mcp
-            namespace: playwright-mcp
             syncWave: "3"
           - app: podcraft
             path: apps/dev/podcraft
@@ -182,24 +170,6 @@ spec:
         directory:
           # npm package.json / tests / examples / Forgejo workflows are not K8s manifests
           exclude: '{package.json,tests/**,examples/**,.forgejo/**}'
-    {{- else if eq .app "excalidraw-mcp" }}
-    spec:
-      source:
-        repoURL: https://github.com/HenryHST/minilab
-        targetRevision: main
-        path: {{ .path }}
-        directory:
-          # Dockerfile and Forgejo workflows are not Kubernetes manifests.
-          exclude: '{.forgejo/**}'
-    {{- else if eq .app "bifrost" }}
-    spec:
-      source:
-        repoURL: https://github.com/HenryHST/minilab
-        targetRevision: main
-        path: {{ .path }}
-        directory:
-          # Vendored Helm chart, values and docs are not applied; helm-manifest.yaml is the SoT.
-          exclude: '{charts/**,values.yaml,README.md,secret.example.yaml.txt}'
     {{- else if dig "helmRepo" "" . }}
     spec:
       sources:

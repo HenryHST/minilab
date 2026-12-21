@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: ki
+  namespace: argocd
+  annotations:
+    # Applied by Application gitops-bootstrap (path apps/argocd-apps/raw) before ApplicationSets.
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  description: KI — Bifrost LLM/MCP gateway and cluster MCP servers
+  sourceRepos:
+    - "*"
+  destinations:
+    - server: "*"
+      namespace: bifrost
+    - server: "*"
+      namespace: excalidraw-mcp
+    - server: "*"
+      namespace: playwright-mcp
+    - server: "*"
+      namespace: grafana-mcp
+    - server: "*"
+      namespace: searxng-mcp
+    - server: "*"
+      namespace: bookstack-mcp
+    - server: "*"
+      namespace: kubernetes-mcp
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"

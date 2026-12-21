@@ -22,8 +22,6 @@ spec:
     - server: "*"
       namespace: termix
     - server: "*"
-      namespace: bifrost
-    - server: "*"
       namespace: pgweb
     - server: "*"
       namespace: vaultwarden
@@ -51,10 +49,6 @@ spec:
       namespace: radarr
     - server: "*"
       namespace: excalidash
-    - server: "*"
-      namespace: excalidraw-mcp
-    - server: "*"
-      namespace: playwright-mcp
     - server: "*"
       namespace: podcraft
     - server: "*"

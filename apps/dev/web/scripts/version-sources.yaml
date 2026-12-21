@@ -26,8 +26,13 @@
 
 - id: excalidrawmcp
   root: minilab
-  file: apps/dev/excalidraw-mcp/deployment.yaml
+  file: apps/ki/excalidraw-mcp/deployment.yaml
   pattern: 'excalidraw-mcp:([^@\s]+)'
+
+- id: bifrost
+  root: minilab
+  file: apps/ki/bifrost/values.yaml
+  pattern: 'tag:\s*(\S+)'
 
 - id: termix
   root: minilab

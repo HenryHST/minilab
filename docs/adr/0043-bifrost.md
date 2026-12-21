@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Datum:** 2026-12-19
-- **Kontext:** `apps/dev/bifrost/`, Pangolin `bifrost-ext`
+- **Kontext:** `apps/ki/bifrost/`, Pangolin `bifrost-ext`
 
 ## Kontext
 
@@ -10,7 +10,7 @@ Das Lab braucht einen zentralen OpenAI-kompatiblen Einstieg für SDKs und späte
 
 ## Entscheidung
 
-- User-App in `apps/dev/bifrost`, Namespace `bifrost`, ApplicationSet `dev`, Wave 3.
+- App in `apps/ki/bifrost`, Namespace `bifrost`, ApplicationSet `ki`, Wave 3.
 - Offizielles Helm-Chart **2.1.53** / Image `maximhq/bifrost:v2.4.0`, vendored und per `helm template` committed ([ADR-0014](0014-helm-strategie.md)). Kein Chart-Ingress.
 - LAN: Cilium Gateway `https://bifrost.stadthagen.dev`. Internet: Pangolin `bifrost-ext`, `sso: false`. Publish erst nach Dashboard-Auth.
 - Auth: OSS-Dashboard-Passwort aus Secret `bifrost-auth`. Inference nur mit Virtual Key (`enforce_auth_on_inference`). Setup-Token vor dem ersten Start.
@@ -20,6 +20,7 @@ Das Lab braucht einen zentralen OpenAI-kompatiblen Einstieg für SDKs und späte
 - Keine Cloud-Keys, kein Ollama/vLLM, kein Tempo in v1. Nach dem Start einmal ein OpenAI-Provider ohne Keys per API, damit anonyme Inference `401` liefert. Helm-Schema verlangt mindestens einen Key.
 - MCP-Client `excalidraw`: HTTP auf `http://excalidraw-mcp.excalidraw-mcp.svc.cluster.local:3001/mcp`, `allowByDefault: true`. Gateway `/mcp` und `/mcp/excalidraw` verlangen weiter einen Virtual Key. Deklaration in Helm/`config.json`, nicht nur im Dashboard.
 - MCP-Client `playwright`: HTTP auf `http://playwright-mcp.playwright-mcp.svc.cluster.local:8931/mcp`, `needsSessionStickiness: true`, `allowByDefault: true`. App `playwright-mcp` ohne LAN-HTTPRoute und ohne Pangolin. Gateway `/mcp/playwright` verlangt weiter einen Virtual Key.
+- Weitere MCP-Clients `grafana`, `searxng`, `bookstack`, `kubernetes` siehe [ADR-0044](0044-applicationset-ki.md).
 
 ## Konsequenzen
 

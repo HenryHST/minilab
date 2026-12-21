@@ -41,6 +41,7 @@ data:
       default_lang: "de"
       formats:
         - html
+        - json
     ui:
       default_locale: "de"
     engines:

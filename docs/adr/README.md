@@ -31,7 +31,7 @@ Format angelehnt an [Michael Nygard](https://cognitect.com/blog/2011/11/15/docum
 | [0019](0019-kromgo.md) | Kromgo als LAN-Badge-Proxy | Accepted |
 | [0020](0020-k8tz.md) | k8tz für Cluster-Timezone Europe/Berlin | Accepted |
 | [0021](0021-bytestash.md) | ByteStash mit Authentik-OIDC | Accepted |
-| [0022](0022-apps-bucket-applicationsets.md) | Vier ApplicationSets nach App-Buckets | Accepted |
+| [0022](0022-apps-bucket-applicationsets.md) | Fünf ApplicationSets nach App-Buckets | Accepted |
 | [0023](0023-karakeep.md) | Karakeep mit Authentik-OIDC und Pangolin-Ext | Accepted |
 | [0024](0024-error-pages.md) | Error-Pages (Maintenance; CEC after 0038) | Accepted |
 | [0038](0038-cilium-gateway-api.md) | Cilium Gateway API edge (replaces Traefik) | Accepted |
@@ -51,6 +51,7 @@ Format angelehnt an [Michael Nygard](https://cognitect.com/blog/2011/11/15/docum
 | [0041](0041-podcraft-unifi-sms-bff.md) | Podcraft BFF für UniFi-SMS neben unifi-sms Bridge | Accepted |
 | [0042](0042-paperless-rustfs-backup.md) | Paperless-ZIP alle zwei Tage nach RustFS | Accepted |
 | [0043](0043-bifrost.md) | Bifrost LLM-Gateway (LAN + Pangolin, Virtual Keys) | Accepted |
+| [0044](0044-applicationset-ki.md) | ApplicationSet `ki` für Bifrost und MCP-Server | Accepted |
 
 ## Neues ADR anlegen
 

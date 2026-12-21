@@ -1,12 +1,13 @@
 ---
 title: Quellen
-book_version: "1.3.0"
+book_version: "1.4.0"
 ---
 
 # Quellen
 
-- App: `apps/dev/bifrost/README.md`
-- MCP-Clients: `apps/dev/excalidraw-mcp/README.md`, `apps/dev/playwright-mcp/README.md`
+- App: `apps/ki/bifrost/README.md`
+- MCP-Clients: `apps/ki/excalidraw-mcp/README.md`, `apps/ki/playwright-mcp/README.md`, `apps/ki/grafana-mcp/README.md`, `apps/ki/searxng-mcp/README.md`, `apps/ki/bookstack-mcp/README.md`, `apps/ki/kubernetes-mcp/README.md`
+- ADR-0044 ApplicationSet `ki`
 - Playwright MCP: https://playwright.dev/docs/getting-started-mcp
 - ADR-0043, ADR-0014, ADR-0015, ADR-0011
 - Upstream: https://docs.getbifrost.ai/

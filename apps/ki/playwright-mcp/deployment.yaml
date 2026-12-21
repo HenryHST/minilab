@@ -42,7 +42,7 @@ spec:
             - --host=0.0.0.0
             - --isolated
             - --shared-browser-context
-            - --allowed-hosts=playwright-mcp.playwright-mcp.svc.cluster.local:8931,playwright-mcp.playwright-mcp.svc.cluster.local,playwright-mcp.playwright-mcp.svc:8931,playwright-mcp.playwright-mcp:8931,playwright-mcp:8931,playwright-mcp
+            - --allowed-hosts=playwright-mcp.playwright-mcp.svc.cluster.local:8931,playwright-mcp.playwright-mcp.svc.cluster.local,playwright-mcp.playwright-mcp.svc:8931,playwright-mcp.playwright-mcp:8931,playwright-mcp:8931,playwright-mcp,localhost:8931,127.0.0.1:8931
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

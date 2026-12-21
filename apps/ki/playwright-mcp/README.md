@@ -9,7 +9,7 @@ This is not the laptop stdio setup from [Getting Started MCP](https://playwright
 - Image: `mcr.microsoft.com/playwright/mcp:v0.0.88@sha256:e2b408bd18452f9fcdbdda0d00c8377c430aaa6525cdc647e06557e4ec240fd3`
 - Public pull, no Forgejo build, no `registry-pull`
 - Image entrypoint already runs headless Chromium with `--no-sandbox`
-- Extra args: `--port 8931 --host 0.0.0.0 --isolated --shared-browser-context` and `--allowed-hosts` for the ClusterDNS names
+- Extra args: `--port 8931 --host 0.0.0.0 --isolated --shared-browser-context` and `--allowed-hosts` for the ClusterDNS names plus `localhost:8931` and `127.0.0.1:8931` for smoke port-forward
 - One replica, `Recreate`, memory limit 2Gi, `/dev/shm` Memory emptyDir
 - No HTTPRoute, no Pangolin, no Homepage tile
 - NetworkPolicy: TCP 8931 from `playwright-mcp`, `bifrost`, and `status` (Gatus)

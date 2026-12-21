@@ -178,6 +178,14 @@ def test_bookstack_health_probes_allow_api_roundtrip() -> None:
         assert container[probe]["timeoutSeconds"] >= 5, probe
 
 
+def test_playwright_allows_smoke_port_forward_hosts() -> None:
+    deploy = load_yaml("apps/ki/playwright-mcp/deployment.yaml")
+    args = deploy["spec"]["template"]["spec"]["containers"][0]["args"]
+    hosts = next(arg for arg in args if arg.startswith("--allowed-hosts="))
+    assert "127.0.0.1:8931" in hosts
+    assert "localhost:8931" in hosts
+
+
 def test_grafana_deployment_disables_write() -> None:
     deploy = load_yaml("apps/ki/grafana-mcp/deployment.yaml")
     args = deploy["spec"]["template"]["spec"]["containers"][0]["args"]

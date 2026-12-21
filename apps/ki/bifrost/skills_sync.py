@@ -15,7 +15,14 @@ from http.cookiejar import CookieJar
 from pathlib import Path
 
 SKIP_FILES = {"SKILL.md", "VERSION"}
-MAX_DESCRIPTION = 1024
+MAX_DESCRIPTION_BYTES = 1024
+
+
+def clip_description(text: str) -> str:
+    raw = text.encode("utf-8")
+    if len(raw) <= MAX_DESCRIPTION_BYTES:
+        return text
+    return raw[:MAX_DESCRIPTION_BYTES].decode("utf-8", errors="ignore")
 
 
 def env(name: str) -> str:
@@ -139,7 +146,7 @@ class Client:
         parsed = json.loads(body.decode())
         return parsed if isinstance(parsed, dict) else {"data": parsed}
 
-    def upload(self, path: Path, rel: str) -> str:
+    def upload(self, path: Path, rel: str) -> dict[str, str]:
         boundary = "bifrostskillsync"
         filename = path.name
         mime = mimetypes.guess_type(filename)[0] or "application/octet-stream"
@@ -165,9 +172,16 @@ class Client:
             raise RuntimeError(f"upload {rel} -> HTTP {status}")
         parsed = json.loads(body.decode())
         upload_id = parsed.get("upload_id")
-        if not upload_id:
-            raise RuntimeError(f"upload {rel} missing upload_id")
-        return str(upload_id)
+        storage_key = parsed.get("storage_key")
+        blob_id = parsed.get("blob_id")
+        if not upload_id or not (storage_key or blob_id):
+            raise RuntimeError(f"upload {rel} missing storage reference")
+        uploaded = {"upload_id": str(upload_id)}
+        if storage_key:
+            uploaded["storage_key"] = str(storage_key)
+        if blob_id:
+            uploaded["blob_id"] = str(blob_id)
+        return uploaded
 
 
 def list_skills(client: Client) -> dict[str, dict]:
@@ -200,18 +214,18 @@ def skill_files(folder: Path) -> list[tuple[Path, str]]:
 def payload_for(folder: Path, client: Client) -> dict:
     meta, body = parse_skill_md((folder / "SKILL.md").read_text())
     name = folder.name
-    description = (meta.get("description") or name)[:MAX_DESCRIPTION]
+    description = clip_description(meta.get("description") or name)
     version = (folder / "VERSION").read_text().strip()
     files = []
     for path, rel in skill_files(folder):
-        upload_id = client.upload(path, rel)
+        uploaded = client.upload(path, rel)
         mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
         files.append(
             {
                 "path": rel,
                 "source_type": "upload",
-                "upload_id": upload_id,
                 "mime_type": mime,
+                **uploaded,
             }
         )
     payload = {

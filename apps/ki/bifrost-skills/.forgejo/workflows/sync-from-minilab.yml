@@ -31,6 +31,9 @@ jobs:
           test -d "${SRC}/skills"
 
           cp "${SRC}/README.md" ./README.md
+          for f in LICENSE UPSTREAM; do
+            if [ -f "${SRC}/${f}" ]; then cp "${SRC}/${f}" "./${f}"; fi
+          done
           rm -rf ./skills
           cp -a "${SRC}/skills" ./skills
           if [ -d "${SRC}/.forgejo" ]; then

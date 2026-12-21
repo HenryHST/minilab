@@ -52,6 +52,7 @@ Format angelehnt an [Michael Nygard](https://cognitect.com/blog/2011/11/15/docum
 | [0042](0042-paperless-rustfs-backup.md) | Paperless-ZIP alle zwei Tage nach RustFS | Accepted |
 | [0043](0043-bifrost.md) | Bifrost LLM-Gateway (LAN + Pangolin, Virtual Keys) | Accepted |
 | [0044](0044-applicationset-ki.md) | ApplicationSet `ki` für Bifrost und MCP-Server | Accepted |
+| [0045](0045-bifrost-skill-marketplace.md) | Bifrost Skill-Marketplace auf LAN | Accepted |
 
 ## Neues ADR anlegen
 

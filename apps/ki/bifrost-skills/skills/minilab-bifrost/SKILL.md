@@ -31,4 +31,4 @@ Bifrost is the LLM and MCP gateway on nXk3.
 - Inference `/v1` and MCP `/mcp` both require a Virtual Key.
 - Grafana, Kubernetes, and BookStack through Bifrost are read-oriented.
 - Playwright can open Internet and LAN pages from the cluster. Treat it as untrusted browsing.
-- Skills in this repository are imported into Bifrost later. This file is documentation for that import, not a live marketplace.
+- Skills from this Git source are imported into Bifrost by CronJob `bifrost-skills-sync`. LAN marketplace: `https://bifrost.stadthagen.dev`.

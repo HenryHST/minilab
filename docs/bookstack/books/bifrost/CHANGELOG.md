@@ -1,5 +1,11 @@
 # Changelog — Buch Bifrost
 
+## [1.5.0] - 2026-12-21
+
+### Added
+
+- LAN-Marketplace für Skills, Image `v2.9.2-git`, Sync aus Forgejo `dev/bifrost-skills`
+
 ## [1.4.0] - 2026-12-21
 
 ### Added

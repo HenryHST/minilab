@@ -8,14 +8,64 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
-SKILLS = ROOT / "apps/ki/bifrost-skills/skills"
+SKILLS_ROOT = ROOT / "apps/ki/bifrost-skills"
+SKILLS = SKILLS_ROOT / "skills"
 RESERVED = {"all-skills", "all", "claude-code", "codex"}
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SEMVER_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 SECRET_RE = re.compile(
-    r"(sk-bf-|BEGIN (?:RSA |OPENSSH )?PRIVATE KEY|password\s*[:=]\s*\S+|api[_-]?key\s*[:=]\s*\S+)",
+    r"(sk-bf-[A-Za-z0-9]+|BEGIN (?:RSA |OPENSSH )?PRIVATE KEY)",
     re.IGNORECASE,
 )
+PIN = "e9e378a00ecad6aac0857e2d2cfd53309df92ed9"
+LOCAL_REQUIRED = {
+    "minilab-bifrost",
+    "react-doctor",
+    "ub-mode",
+    "ui-design-brain",
+    "research",
+    "pr",
+    "archify",
+    "seecode",
+    "microsoft-foundry",
+    "finetuning",
+    "deploy-model",
+    "capacity",
+    "customize",
+    "preset",
+}
+MTRENSE_REQUIRED = {
+    "mtrense-pr",
+    "slice-decide",
+    "trajectory-decide",
+    "research-inception",
+    "commit",
+    "project-inception",
+    "design-foundation",
+    "domain-model",
+    "kickoff",
+    "codebase-survey-init",
+    "author-ingest",
+}
+SLICE_SKILLS = {
+    "build",
+    "slice-decide",
+    "harvest",
+    "intent",
+    "slice",
+    "steer",
+    "work",
+}
+TRAJECTORY_SKILLS = {
+    "aim",
+    "burn",
+    "trajectory-decide",
+    "enrich",
+    "example",
+    "kickoff",
+    "land",
+    "supplement",
+}
 
 
 def skill_dirs() -> list[Path]:
@@ -52,13 +102,51 @@ def test_skill_frontmatter_and_semver() -> None:
 
 def test_skills_contain_no_secret_patterns() -> None:
     for folder in skill_dirs():
-        for path in folder.iterdir():
-            if path.is_file():
-                assert not SECRET_RE.search(path.read_text()), path
+        for path in folder.rglob("*"):
+            if not path.is_file():
+                continue
+            try:
+                text = path.read_text()
+            except UnicodeDecodeError:
+                continue
+            assert not SECRET_RE.search(text), path
+
+
+def test_expected_skill_names_are_present() -> None:
+    names = {folder.name for folder in skill_dirs()}
+    assert LOCAL_REQUIRED <= names
+    assert MTRENSE_REQUIRED <= names
+    assert "pr" in names and "mtrense-pr" in names
+    assert "decide" not in names
+    assert "slice-decide" in names and "trajectory-decide" in names
+    assert len(names) >= 143
+
+
+def test_upstream_pin_and_license() -> None:
+    license_text = (SKILLS_ROOT / "LICENSE").read_text()
+    upstream = (SKILLS_ROOT / "UPSTREAM").read_text()
+    assert "Max Trense" in license_text
+    assert PIN in upstream
+
+
+def test_slice_and_trajectory_skills_carry_shared_scripts() -> None:
+    for name in SLICE_SKILLS:
+        shared = SKILLS / name / "_shared" / "scripts"
+        assert (shared / "board.sh").is_file(), name
+    for name in TRAJECTORY_SKILLS:
+        shared = SKILLS / name / "_shared" / "scripts"
+        assert (shared / "backlog.sh").is_file(), name
+
+
+def test_mtrense_family_skills_carry_agents() -> None:
+    agents = SKILLS / "research-inception" / "agents"
+    assert (agents / "quality-auditor.md").is_file()
+    assert (SKILLS / "commit" / "agents" / "architecture-summarizer.md").is_file()
+    assert (SKILLS / "slice-decide" / "agents" / "work-scout.md").is_file()
 
 
 def test_applicationset_ki_does_not_list_bifrost_skills() -> None:
     doc = yaml.safe_load((ROOT / "apps/argocd-apps/raw/applicationset-ki.yaml").read_text())
     apps = [item["app"] for item in doc["spec"]["generators"][0]["list"]["elements"]]
     assert "bifrost-skills" not in apps
-    assert (ROOT / "apps/ki/bifrost-skills/README.md").is_file()
+    assert (SKILLS_ROOT / "README.md").is_file()

@@ -1,7 +1,9 @@
 # helm template bifrost ./charts/bifrost -f values.yaml --namespace bifrost --skip-tests > helm-manifest.yaml
 image:
-  repository: docker.io/maximhq/bifrost
-  tag: v2.9.2
+  repository: git.stadthagen.dev/dev/bifrost
+  tag: v2.9.2-git
+imagePullSecrets:
+  - name: registry-pull
 replicaCount: 1
 nodeSelector:
   worker: "true"
@@ -37,6 +39,7 @@ bifrost:
     disableContentLogging: true
     enforceAuthOnInference: true
     allowDirectKeys: false
+    skillsExternalClientUrl: https://bifrost.stadthagen.dev
     allowedOrigins:
       - https://bifrost.stadthagen.dev
       - https://bifrost-ext.stadthagen.dev

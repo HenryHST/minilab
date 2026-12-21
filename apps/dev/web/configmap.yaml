@@ -547,7 +547,7 @@ data:
         argocd: "v3.6.7",
         headlamp: "v0.46.0",
         ittools: "2024.10.22",
-        bifrost: "v2.9.2",
+        bifrost: "v2.9.2-git",
       };
 
       const ROBOT_POLL_MS = 10000;

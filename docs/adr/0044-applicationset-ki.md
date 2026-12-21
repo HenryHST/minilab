@@ -17,7 +17,7 @@ Die drei bestehenden Applications `bifrost`, `excalidraw-mcp` und `playwright-mc
 - `searxng` und `bookstack` bleiben in `dev`. Die MCP-Server sprechen deren Cluster-Services.
 - Die vier neuen MCP-Apps sind Cluster-HTTP wie Playwright: kein LAN-HTTPRoute, kein Pangolin, kein Homepage-Tile. Bifrost ist der Client.
 - Grafana MCP läuft mit Viewer-Token und `--disable-write`. Kubernetes MCP mit `read_only = true` und ClusterRole `view` (keine Secrets). BookStack MCP nur mit Lese-/Such-/Export-Allowlist in Bifrost.
-- Skill-Repo `apps/ki/bifrost-skills` ist Git-Quelle, kein ApplicationSet-Eintrag. Marketplace-Serving bleibt aus (`git` fehlt in `maximhq/bifrost:v2.9.2`).
+- Skill-Repo `apps/ki/bifrost-skills` ist Git-Quelle, kein ApplicationSet-Eintrag. Marketplace siehe [ADR-0045](0045-bifrost-skill-marketplace.md).
 - Lab-Labels Phase 1 dual-write auf den MCP-Apps. Bifrost behält die Chart-Labels.
 
 ## Migration ohne Finalizer-Kaskade

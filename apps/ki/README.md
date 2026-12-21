@@ -14,6 +14,6 @@ All seven apps are Lab-Apps on the same contract as the other buckets. The four 
 | bookstack-mcp | 3 | bookstack-mcp | kein LAN-Host, Read-Allowlist |
 | kubernetes-mcp | 3 | kubernetes-mcp | kein LAN-Host, ClusterRole `view` |
 
-`bifrost-skills/` is the Git source for Bifrost skills. It is not an ApplicationSet entry and has no workload. Marketplace serving stays off.
+`bifrost-skills/` is the Git source for Bifrost skills. It is not an ApplicationSet entry and has no workload. CronJob `bifrost-skills-sync` imports the Forgejo mirror into Bifrost. Marketplace serving is on for `https://bifrost.stadthagen.dev` ([ADR-0045](../../docs/adr/0045-bifrost-skill-marketplace.md)).
 
 Managed by ApplicationSet `ki` / AppProject `ki`.

@@ -1,6 +1,6 @@
 ---
 title: Übersicht
-book_version: "1.4.0"
+book_version: "1.5.0"
 ---
 
 # Übersicht
@@ -13,7 +13,8 @@ Bifrost ist der LLM-/MCP-Gateway auf nXk3. Clients sprechen eine OpenAI-kompatib
 | Namespace | `bifrost` |
 | LAN | https://bifrost.stadthagen.dev |
 | Internet | https://bifrost-ext.stadthagen.dev (Pangolin `sso: false`) |
-| Chart / Image | Helm `bifrost` 2.1.53 / `maximhq/bifrost:v2.9.2` |
+| Chart / Image | Helm `bifrost` 2.1.53 / `git.stadthagen.dev/dev/bifrost:v2.9.2-git` |
+| Skills | Git `apps/ki/bifrost-skills`, Sync Cron Minute 50, LAN-Marketplace |
 | Store | SQLite PVC `data-bifrost-0` unter `/app/data` |
 | Auth | Dashboard-Passwort (OSS). Kein Authentik. Inference und `/mcp` nur mit Virtual Key |
 | MCP | Cluster-Clients unter `apps/ki/`; siehe Tabelle unten |
@@ -30,5 +31,7 @@ Bifrost ist der LLM-/MCP-Gateway auf nXk3. Clients sprechen eine OpenAI-kompatib
 Pangolin bleibt `sso: false`, damit SDKs Virtual Keys schicken können. ExternalAuth auf derselben HTTPRoute würde `/v1/*` brechen.
 
 MCP-Gateway LAN: `https://bifrost.stadthagen.dev/mcp` plus `/mcp/<client>`. Jeder Virtual Key darf die Tools nutzen (`allowByDefault`). Direkter LAN-Zugang zu Excalidraw MCP bleibt. Die übrigen MCP-Server sind nur über Bifrost erreichbar. Grafana, Kubernetes und BookStack sind read-only bzw. allowlisted.
+
+Skills: private Forgejo-Quelle `dev/bifrost-skills`. CronJob `bifrost-skills-sync` importiert per Admin-API. Marketplace nur LAN: Claude Code `https://bifrost.stadthagen.dev/api/skills/serve/claude-code/.claude-plugin/marketplace.json`. Nach dem Rollout im Dashboard **Register as Marketplace**. `bifrost-ext` hat keine eigene Marketplace-URL.
 
 Später: Ollama oder vLLM als Provider, dann Budgets pro Virtual Key.

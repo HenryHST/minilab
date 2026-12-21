@@ -171,6 +171,16 @@ def test_searxng_mcp_avoids_service_link_port_collision() -> None:
     assert env["SEARXNG_MCP_PORT"] == "8811"
 
 
+def test_bookstack_familie_acl_includes_mcp_read_view_only() -> None:
+    text = (ROOT / "apps/dev/bookstack/docs-import-configmap.yaml").read_text(encoding="utf-8")
+    assert 'FAMILIE_ACL_ROLE_NAMES = ("BookStack Admin", "BookStack Familie", "GitOps Import", "MCP Read")' in text
+    assert 'VIEW_ONLY_ACL_ROLES = {"MCP Read"}' in text
+    assert "$mcpReadRoleName = 'MCP Read';" in text
+    script = (ROOT / "scripts/bookstack-import/import_books.py").read_text(encoding="utf-8")
+    assert 'FAMILIE_ACL_ROLE_NAMES = ("BookStack Admin", "BookStack Familie", "GitOps Import", "MCP Read")' in script
+    assert 'VIEW_ONLY_ACL_ROLES = {"MCP Read"}' in script
+
+
 def test_bookstack_health_probes_allow_api_roundtrip() -> None:
     deploy = load_yaml("apps/ki/bookstack-mcp/deployment.yaml")
     container = deploy["spec"]["template"]["spec"]["containers"][0]
@@ -217,3 +227,47 @@ def test_mcp_apps_carry_lab_labels() -> None:
 
 def test_applicationset_ki_does_not_list_bifrost_skills() -> None:
     assert "bifrost-skills" not in applicationset_apps("ki")
+
+
+def test_bifrost_uses_git_overlay_and_lan_marketplace_url() -> None:
+    values = load_yaml("apps/ki/bifrost/values.yaml")
+    assert values["image"]["repository"] == "git.stadthagen.dev/dev/bifrost"
+    assert values["image"]["tag"] == "v2.9.2-git"
+    assert values["imagePullSecrets"] == [{"name": "registry-pull"}]
+    assert values["bifrost"]["client"]["skillsExternalClientUrl"] == "https://bifrost.stadthagen.dev"
+    manifest = (ROOT / "apps/ki/bifrost/helm-manifest.yaml").read_text()
+    assert 'image: "git.stadthagen.dev/dev/bifrost:v2.9.2-git"' in manifest
+    assert "name: registry-pull" in manifest
+    assert '"skills_external_client_url":"https://bifrost.stadthagen.dev"' in manifest
+
+
+def test_bifrost_skills_sync_cronjob_uses_admin_session_secrets() -> None:
+    docs = load_all("apps/ki/bifrost/skills-sync-cronjob.yaml")
+    cron = next(doc for doc in docs if doc.get("kind") == "CronJob")
+    assert cron["metadata"]["name"] == "bifrost-skills-sync"
+    assert cron["spec"]["schedule"] == "50 * * * *"
+    container = cron["spec"]["jobTemplate"]["spec"]["template"]["spec"]["containers"][0]
+    assert container["image"] == "git.stadthagen.dev/ops/k8s-toolbox:1.0.2"
+    env = {item["name"]: item for item in container["env"]}
+    assert env["BIFROST_ADMIN_USERNAME"]["valueFrom"]["secretKeyRef"]["name"] == "bifrost-auth"
+    assert env["BIFROST_ADMIN_PASSWORD"]["valueFrom"]["secretKeyRef"]["name"] == "bifrost-auth"
+    assert env["FORGEJO_TOKEN"]["valueFrom"]["secretKeyRef"]["name"] == "bifrost-skills-git"
+    text = (ROOT / "apps/ki/bifrost/skills-sync-cronjob.yaml").read_text()
+    assert "sk-bf-" not in text
+    script = (ROOT / "apps/ki/bifrost/skills_sync.py").read_text()
+    assert "sk-bf-" not in script
+    assert "/api/session/login" in script
+
+
+def test_bifrost_lan_httproute_keeps_metrics_off_gateway() -> None:
+    route = next(
+        doc
+        for doc in load_all("apps/ki/bifrost/httproute.yaml")
+        if doc.get("kind") == "HTTPRoute"
+    )
+    assert route["spec"]["hostnames"] == ["bifrost.stadthagen.dev"]
+    metrics, root = route["spec"]["rules"]
+    assert metrics["matches"][0]["path"]["value"] == "/metrics"
+    assert "backendRefs" not in metrics
+    assert root["matches"][0]["path"]["value"] == "/"
+    assert root["backendRefs"][0]["name"] == "bifrost"

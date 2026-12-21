@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- **Bifrost Skills** — Git-Quelle `apps/ki/bifrost-skills` mit lokalen Skills und vendored `mtrense/skills`. Image `git.stadthagen.dev/dev/bifrost:v2.9.2-git`. CronJob `bifrost-skills-sync`. LAN-Marketplace `https://bifrost.stadthagen.dev`. ADR-0045.
 - **ApplicationSet `ki`** — AppProject `ki`, Bucket `apps/ki/` für Bifrost und MCP-Server. Grafana-, SearXNG-, BookStack- und Kubernetes-MCP Cluster-HTTP, read-only wo vorgesehen. Homepage-Chip Bifrost `v2.9.2`. Skill-Repo `apps/ki/bifrost-skills` ohne Marketplace. ADR-0044. SearXNG-MCP-Image `0.2.1` pinnt `mcp<2`. `enableServiceLinks: false` und `SEARXNG_MCP_PORT=8811`, damit der Service-Link den Prozess nicht mit `tcp://…` beendet. BookStack-MCP-Probes `timeoutSeconds: 8`, weil `/health` die BookStack-API prüft. Playwright-MCP `--allowed-hosts` enthält `127.0.0.1:8931` für den Smoke-Port-Forward.
 - **Bifrost** — LLM/MCP-Gateway `bifrost.stadthagen.dev`, Chart **2.1.53** / Image `maximhq/bifrost:v2.4.0`. Dashboard-Passwort, Inference nur mit Virtual Key, Pangolin `bifrost-ext`. SQLite-Backup 08:00 UTC. ADR-0043.
 - **Playwright MCP** — Cluster-App `playwright-mcp` mit Image `mcr.microsoft.com/playwright/mcp:v0.0.88`. Bifrost-Client `playwright`, sticky HTTP, kein LAN-Host.

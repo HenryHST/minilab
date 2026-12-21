@@ -2,7 +2,7 @@
 
 LLM/MCP gateway on `https://bifrost.stadthagen.dev` (LAN) and later `https://bifrost-ext.stadthagen.dev` (Pangolin). Argo app `bifrost`, ApplicationSet `ki`, sync wave 3, namespace `bifrost`.
 
-Upstream: [maximhq/bifrost](https://github.com/maximhq/bifrost) · Chart **2.1.53** · Image `docker.io/maximhq/bifrost:v2.9.2`
+Upstream: [maximhq/bifrost](https://github.com/maximhq/bifrost) · Chart **2.1.53** · Image `git.stadthagen.dev/dev/bifrost:v2.9.2-git` (upstream `maximhq/bifrost:v2.9.2` plus `git`)
 
 v1 has no cloud provider keys. Helm cannot declare a provider without a key (`keys` minItems 1). After first start, add a keyless provider once via API (`POST /api/providers` `{"provider":"openai"}`) so anonymous `/v1` returns 401 `virtual_key_required` instead of 400 provider-not-found. Inference requires a virtual key. Dashboard uses OSS password auth (no Authentik).
 
@@ -37,7 +37,7 @@ cd ..
 ansible-playbook site.yaml --tags secrets
 ```
 
-K8s: `bifrost/bifrost-auth` (`encryption-key`, `setup-token`, `admin-username`, `admin-password`) and `bifrost/registry-pull`. Same key names on k3s standby; do not apply k3s while that cluster is inactive.
+K8s: `bifrost/bifrost-auth` (`encryption-key`, `setup-token`, `admin-username`, `admin-password`), `bifrost/registry-pull`, and `bifrost/bifrost-skills-git` (`token` from `BIFROST_SKILLS_FORGEJO_TOKEN`). Same key names on k3s standby; do not apply k3s while that cluster is inactive.
 
 Losing `BIFROST_ENCRYPTION_KEY` makes the SQLite store unreadable.
 
@@ -84,7 +84,7 @@ Bifrost is the MCP gateway. MCP clients are declared in `values.yaml` and render
 - Gateway LAN: `https://bifrost.stadthagen.dev/mcp` plus `/mcp/excalidraw`, `/mcp/playwright`, `/mcp/grafana`, `/mcp/searxng`, `/mcp/bookstack`, `/mcp/kubernetes`
 - Virtual Key required (`x-bf-vk` or `Authorization: Bearer sk-bf-*`). `allowByDefault: true` so every Virtual Key may use the tools.
 - Direct LAN access `https://excalidraw-mcp.stadthagen.dev/mcp` stays available. The other MCP servers have no LAN route.
-- Skills Git source: [`apps/ki/bifrost-skills`](../bifrost-skills/README.md). Marketplace serving stays off.
+- Skills Git source: [`apps/ki/bifrost-skills`](../bifrost-skills/README.md). CronJob `bifrost-skills-sync` imports them. Marketplace LAN URL `https://bifrost.stadthagen.dev`. After rollout: Dashboard **Register as Marketplace**.
 
 ## Observability
 
@@ -114,6 +114,9 @@ curl -sk https://bifrost.stadthagen.dev/api/session/is-auth-enabled
 # After admin login: GET /api/mcp/clients shows the six MCP clients connected
 # Live MCP smoke: scripts/ki-mcp-smoke.sh
 # Prometheus: up{job="bifrost"} == 1; Grafana folder Bifrost shows MCP panels
+# Skills: kubectl -n bifrost create job --from=cronjob/bifrost-skills-sync bifrost-skills-sync-manual
+# After admin login: GET /api/skills lists imported names
+# Marketplace: GET /api/skills/serve/claude-code/.claude-plugin/marketplace.json
 ```
 
-ADR: [`docs/adr/0043-bifrost.md`](../../docs/adr/0043-bifrost.md), [`docs/adr/0015-backup-restore-cronjobs.md`](../../docs/adr/0015-backup-restore-cronjobs.md).
+ADR: [`docs/adr/0043-bifrost.md`](../../docs/adr/0043-bifrost.md), [`docs/adr/0045-bifrost-skill-marketplace.md`](../../docs/adr/0045-bifrost-skill-marketplace.md), [`docs/adr/0015-backup-restore-cronjobs.md`](../../docs/adr/0015-backup-restore-cronjobs.md).

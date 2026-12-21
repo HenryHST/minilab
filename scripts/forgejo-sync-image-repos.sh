@@ -27,13 +27,14 @@ ONLY="${1:-all}"
 # name|src_rel|forgejo_org/repo|mode
 # mode "app" (default) copies Dockerfile, VERSION, requirements.txt, app/, .forgejo
 # mode "image" copies Dockerfile, VERSION, README, .dockerignore, .forgejo only
-# mode "skills" copies README.md, skills/, .forgejo only
+# mode "skills" copies README.md, LICENSE, UPSTREAM, skills/, .forgejo
 declare -a MAP=(
   "podcraft|apps/dev/podcraft|dev/podcraft|app"
   "unifi-sms|apps/ops/unifi-sms|ops/unifi-sms|app"
   "excalidraw-mcp|apps/ki/excalidraw-mcp|dev/excalidraw-mcp|image"
   "searxng-mcp|apps/ki/searxng-mcp|dev/searxng-mcp|image"
   "bookstack-mcp|apps/ki/bookstack-mcp|dev/bookstack-mcp|image"
+  "bifrost|apps/ki/bifrost-image|dev/bifrost|image"
   "bifrost-skills|apps/ki/bifrost-skills|dev/bifrost-skills|skills"
 )
 
@@ -61,6 +62,11 @@ sync_tree() {
       return 1
     }
     cp "$src/README.md" "$dest/README.md"
+    for f in LICENSE UPSTREAM; do
+      if [[ -f "$src/$f" ]]; then
+        cp "$src/$f" "$dest/$f"
+      fi
+    done
     rm -rf "$dest/skills"
     mkdir -p "$dest/skills"
     rsync -a --delete "$src/skills/" "$dest/skills/"

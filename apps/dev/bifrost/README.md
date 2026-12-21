@@ -72,12 +72,13 @@ Pangolin publish (`enabled: true`) is a second Git commit after that check. `PAN
 
 ## MCP
 
-Bifrost is the MCP gateway. Excalidraw MCP is declared in `values.yaml` as HTTP client `excalidraw` and rendered into `config.json` (`sourceOfTruth: split` merges the file entry on startup). Chart 2.1.53 needs `httpConfig.url` for `connectionType: http`.
+Bifrost is the MCP gateway. MCP clients are declared in `values.yaml` and rendered into `config.json` (`sourceOfTruth: split` merges the file entries on startup). Chart 2.1.53 needs `httpConfig.url` for `connectionType: http`.
 
-- Upstream: `http://excalidraw-mcp.excalidraw-mcp.svc.cluster.local:3001/mcp`
-- Gateway LAN: `https://bifrost.stadthagen.dev/mcp` and `https://bifrost.stadthagen.dev/mcp/excalidraw`
-- Virtual Key required (`x-bf-vk` or `Authorization: Bearer sk-bf-*`). `allowByDefault: true` so every Virtual Key may use the Excalidraw tools.
-- Direct LAN access `https://excalidraw-mcp.stadthagen.dev/mcp` stays available.
+- Excalidraw upstream: `http://excalidraw-mcp.excalidraw-mcp.svc.cluster.local:3001/mcp`
+- Playwright upstream: `http://playwright-mcp.playwright-mcp.svc.cluster.local:8931/mcp` (`needsSessionStickiness: true`)
+- Gateway LAN: `https://bifrost.stadthagen.dev/mcp`, `/mcp/excalidraw`, `/mcp/playwright`
+- Virtual Key required (`x-bf-vk` or `Authorization: Bearer sk-bf-*`). `allowByDefault: true` so every Virtual Key may use the tools.
+- Direct LAN access `https://excalidraw-mcp.stadthagen.dev/mcp` stays available. Playwright MCP has no LAN route.
 
 ## Observability
 
@@ -102,7 +103,7 @@ curl -sk https://bifrost.stadthagen.dev/api/session/is-auth-enabled
 # /metrics without Basic Auth → 401
 # POST /v1/chat/completions without virtual key → 401 virtual_key_required
 # POST /mcp without virtual key → 401
-# After admin login: GET /api/mcp/clients shows excalidraw connected
+# After admin login: GET /api/mcp/clients shows excalidraw and playwright connected
 ```
 
 ADR: [`docs/adr/0043-bifrost.md`](../../docs/adr/0043-bifrost.md), [`docs/adr/0015-backup-restore-cronjobs.md`](../../docs/adr/0015-backup-restore-cronjobs.md).

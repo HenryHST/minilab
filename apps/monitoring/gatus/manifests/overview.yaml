@@ -83,6 +83,7 @@ data:
       <img alt="searxng" title="SearXNG — HTTP 200" src="/api/v1/endpoints/apps_searxng/health/badge.svg">
       <img alt="drawio" title="Draw.io — HTTP 200" src="/api/v1/endpoints/apps_drawio/health/badge.svg">
       <img alt="excalidraw-mcp" title="Excalidraw MCP — TCP 3001" src="/api/v1/endpoints/apps_excalidraw-mcp/health/badge.svg">
+      <img alt="playwright-mcp" title="Playwright MCP — TCP 8931" src="/api/v1/endpoints/apps_playwright-mcp/health/badge.svg">
       <img alt="termix" title="Termix — HTTP 200" src="/api/v1/endpoints/apps_termix/health/badge.svg">
       <img alt="bytestash" title="ByteStash — HTTP 200" src="/api/v1/endpoints/apps_bytestash/health/badge.svg">
       <img alt="audiobookshelf" title="Audiobookshelf — HTTP 200" src="/api/v1/endpoints/apps_audiobookshelf/health/badge.svg">

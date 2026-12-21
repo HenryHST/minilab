@@ -1,6 +1,6 @@
 ---
 title: Backup und Restore
-book_version: "1.1.0"
+book_version: "1.2.0"
 ---
 
 # Backup und Restore

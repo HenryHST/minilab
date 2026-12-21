@@ -70,6 +70,16 @@ bifrost:
         allowByDefault: true
         requirePublicTarget: false
         endpointSlug: excalidraw
+      - name: playwright
+        connectionType: http
+        httpConfig:
+          url: http://playwright-mcp.playwright-mcp.svc.cluster.local:8931/mcp
+        authType: none
+        toolsToExecute: ["*"]
+        allowByDefault: true
+        requirePublicTarget: false
+        needsSessionStickiness: true
+        endpointSlug: playwright
   providers: {}
 env:
   - name: BIFROST_SETUP_TOKEN

@@ -1,5 +1,11 @@
 # Changelog — Buch Bifrost
 
+## [1.2.0] - 2026-12-21
+
+### Added
+
+- MCP-Client `playwright` über Cluster-Service `playwright-mcp:8931`; kein LAN-HTTPRoute.
+
 ## [1.1.0] - 2026-12-20
 
 ### Added

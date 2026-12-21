@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: playwright-mcp
+  namespace: playwright-mcp
+  labels:
+    app: playwright-mcp
+    app.kubernetes.io/name: playwright-mcp
+    app.kubernetes.io/part-of: playwright-mcp
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: playwright-mcp
+  template:
+    metadata:
+      labels:
+        app: playwright-mcp
+        app.kubernetes.io/name: playwright-mcp
+        app.kubernetes.io/part-of: playwright-mcp
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: playwright-mcp
+          image: mcr.microsoft.com/playwright/mcp:v0.0.88@sha256:e2b408bd18452f9fcdbdda0d00c8377c430aaa6525cdc647e06557e4ec240fd3
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8931
+          args:
+            - --port=8931
+            - --host=0.0.0.0
+            - --isolated
+            - --shared-browser-context
+            - --allowed-hosts=playwright-mcp.playwright-mcp.svc.cluster.local:8931,playwright-mcp.playwright-mcp.svc.cluster.local,playwright-mcp.playwright-mcp.svc:8931,playwright-mcp.playwright-mcp:8931,playwright-mcp:8931,playwright-mcp
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: dshm
+              mountPath: /dev/shm
+            - name: tmp
+              mountPath: /tmp
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              memory: 2Gi
+      volumes:
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 512Mi
+        - name: tmp
+          emptyDir: {}

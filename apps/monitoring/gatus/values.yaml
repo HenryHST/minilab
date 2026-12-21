@@ -226,6 +226,15 @@ config:
       conditions:
         - "[CONNECTED] == true"
       alerts: *pushover
+    - name: playwright-mcp
+      group: apps
+      url: tcp://playwright-mcp.playwright-mcp.svc.cluster.local:8931
+      interval: 2m
+      client:
+        timeout: 10s
+      conditions:
+        - "[CONNECTED] == true"
+      alerts: *pushover
     - name: bifrost
       group: apps
       url: https://bifrost.stadthagen.dev/health

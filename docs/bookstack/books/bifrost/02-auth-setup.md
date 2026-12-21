@@ -1,6 +1,6 @@
 ---
 title: Auth und Setup-Token
-book_version: "1.1.0"
+book_version: "1.2.0"
 ---
 
 # Auth und Setup-Token

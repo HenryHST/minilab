@@ -79,6 +79,10 @@ spec:
             path: apps/dev/excalidraw-mcp
             namespace: excalidraw-mcp
             syncWave: "3"
+          - app: playwright-mcp
+            path: apps/dev/playwright-mcp
+            namespace: playwright-mcp
+            syncWave: "3"
           - app: podcraft
             path: apps/dev/podcraft
             namespace: podcraft

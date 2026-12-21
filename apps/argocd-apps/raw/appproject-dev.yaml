@@ -54,6 +54,8 @@ spec:
     - server: "*"
       namespace: excalidraw-mcp
     - server: "*"
+      namespace: playwright-mcp
+    - server: "*"
       namespace: podcraft
     - server: "*"
       namespace: forgejo

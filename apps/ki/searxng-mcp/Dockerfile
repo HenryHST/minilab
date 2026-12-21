@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.29
 # Upstream has no registry image. v0.2.0 serves streamable-http on 8811, path /mcp.
-FROM python:3.13-slim
+FROM python:3.15-slim
 
 ARG UPSTREAM_REF=v0.2.0
 ARG VERSION=0.2.0

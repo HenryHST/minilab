@@ -12,7 +12,7 @@ serviceAccount:
 image:
   repository: ghcr.io/lukegus/termix
   pullPolicy: IfNotPresent
-  tag: "26.12.1"
+  tag: "26.12.2"
 
 strategy:
   type: RollingUpdate

@@ -2,7 +2,7 @@
 
 LLM/MCP gateway on `https://bifrost.stadthagen.dev` (LAN) and later `https://bifrost-ext.stadthagen.dev` (Pangolin). Argo app `bifrost`, sync wave 3, namespace `bifrost`.
 
-Upstream: [maximhq/bifrost](https://github.com/maximhq/bifrost) · Chart **2.1.53** · Image `docker.io/maximhq/bifrost:v2.4.0`
+Upstream: [maximhq/bifrost](https://github.com/maximhq/bifrost) · Chart **2.1.53** · Image `docker.io/maximhq/bifrost:v2.9.2`
 
 v1 has no cloud provider keys. Helm cannot declare a provider without a key (`keys` minItems 1). After first start, add a keyless provider once via API (`POST /api/providers` `{"provider":"openai"}`) so anonymous `/v1` returns 401 `virtual_key_required` instead of 400 provider-not-found. Inference requires a virtual key. Dashboard uses OSS password auth (no Authentik).
 
@@ -20,6 +20,7 @@ helm template bifrost ./charts/bifrost -f values.yaml --namespace bifrost --skip
 - DNS LAN: UniFi A `bifrost` → `192.168.0.215`
 - DNS public: `bifrost-ext` via `apps/ops/pangolin-publish` — **first `enabled: false`** until dashboard auth is verified on LAN/ClusterIP
 - Chart Ingress stays off. Security headers sit on the LAN HTTPRoute. Pangolin talks ClusterIP and does not inherit those headers.
+- LAN HTTPRoute does not forward `/metrics`. Prometheus scrapes ClusterIP from namespace `monitoring`.
 - Chart 2.1.53 StatefulSet rendert kein `startupProbe`. `livenessProbe.initialDelaySeconds` steht deshalb auf 90, damit der erste Katalog-Download den Pod nicht killt.
 
 ## Secrets (Infra_LAB)
@@ -83,7 +84,8 @@ Bifrost is the MCP gateway. MCP clients are declared in `values.yaml` and render
 ## Observability
 
 - ServiceMonitor scrapes `/metrics` with Basic Auth from `bifrost-auth`. `/metrics` is not on `whitelistedRoutes`.
-- Grafana folder **Bifrost**. LLM series stay empty until a provider exists.
+- Grafana folder **Bifrost**. MCP panels use `bifrost_mcp_client_operation_duration_seconds_*`. LLM series stay empty until a provider exists.
+- LAN `https://bifrost.stadthagen.dev/metrics` is not routed. Direct ClusterIP `/metrics` without Basic Auth stays 401.
 - OTel plugin → `http://otel-collector.otel-collector.svc.cluster.local:4318/v1/traces` (HTTP). Bifrost POSTs to `collector_url` as given. Traces currently go to `nop`. Content logging off.
 
 ## Backup / Restore
@@ -100,10 +102,12 @@ Bifrost is the MCP gateway. MCP clients are declared in `values.yaml` and render
 kubectl -n bifrost get pods,certificate,httproute,pvc
 curl -sk --resolve bifrost.stadthagen.dev:443:192.168.0.215 https://bifrost.stadthagen.dev/health
 curl -sk https://bifrost.stadthagen.dev/api/session/is-auth-enabled
-# /metrics without Basic Auth → 401
+# LAN /metrics → 404 at the Gateway
+# ClusterIP /metrics without Basic Auth → 401
 # POST /v1/chat/completions without virtual key → 401 virtual_key_required
 # POST /mcp without virtual key → 401
 # After admin login: GET /api/mcp/clients shows excalidraw and playwright connected
+# Prometheus: up{job="bifrost"} == 1; Grafana folder Bifrost shows MCP panels
 ```
 
 ADR: [`docs/adr/0043-bifrost.md`](../../docs/adr/0043-bifrost.md), [`docs/adr/0015-backup-restore-cronjobs.md`](../../docs/adr/0015-backup-restore-cronjobs.md).

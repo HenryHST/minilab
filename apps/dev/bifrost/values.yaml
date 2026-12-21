@@ -1,7 +1,7 @@
 # helm template bifrost ./charts/bifrost -f values.yaml --namespace bifrost --skip-tests > helm-manifest.yaml
 image:
   repository: docker.io/maximhq/bifrost
-  tag: v2.4.0
+  tag: v2.9.2
 replicaCount: 1
 nodeSelector:
   worker: "true"

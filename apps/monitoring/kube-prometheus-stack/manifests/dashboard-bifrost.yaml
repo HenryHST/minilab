@@ -1,4 +1,4 @@
-# Bifrost overview (ServiceMonitor namespace bifrost). LLM panels stay empty until a provider exists.
+# Bifrost overview (ServiceMonitor namespace bifrost). MCP series are live. LLM panels stay empty until a provider exists.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -29,7 +29,7 @@ data:
           }
         ]
       },
-      "description": "Bifrost LLM gateway. LLM series stay empty until a provider is configured.",
+      "description": "Bifrost LLM/MCP gateway. MCP series are live. LLM series stay empty until a provider is configured.",
       "editable": true,
       "fiscalYearStartMonth": 0,
       "graphTooltip": 1,
@@ -472,6 +472,174 @@ data:
           ],
           "title": "HTTP P95 latency",
           "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 28
+          },
+          "id": 11,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (mcp_client) (rate(bifrost_mcp_client_operation_duration_seconds_count{namespace=\"bifrost\"}[5m]))",
+              "legendFormat": "{{mcp_client}}",
+              "refId": "A"
+            }
+          ],
+          "title": "MCP tool-call rate",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 28
+          },
+          "id": 12,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (mcp_client, error_type) (rate(bifrost_mcp_client_operation_duration_seconds_count{namespace=\"bifrost\", error_type!=\"\"}[5m]))",
+              "legendFormat": "{{mcp_client}} {{error_type}}",
+              "refId": "A"
+            }
+          ],
+          "title": "MCP error rate",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 36
+          },
+          "id": 13,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "targets": [
+            {
+              "expr": "histogram_quantile(0.95, sum by (le, mcp_client) (rate(bifrost_mcp_client_operation_duration_seconds_bucket{namespace=\"bifrost\"}[5m])))",
+              "legendFormat": "{{mcp_client}}",
+              "refId": "A"
+            }
+          ],
+          "title": "MCP P95 latency",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 36
+          },
+          "id": 14,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (path, status) (rate(http_requests_total{namespace=\"bifrost\", path=~\"/mcp.*\"}[5m]))",
+              "legendFormat": "{{path}} {{status}}",
+              "refId": "A"
+            }
+          ],
+          "title": "HTTP /mcp request rate",
+          "type": "timeseries"
         }
       ],
       "refresh": "30s",
@@ -490,5 +658,5 @@ data:
       "timezone": "browser",
       "title": "Bifrost",
       "uid": "bifrost-overview",
-      "version": 1
+      "version": 2
     }

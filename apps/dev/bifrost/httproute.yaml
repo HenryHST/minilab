@@ -1,5 +1,7 @@
 # Cilium Gateway API HTTPRoute. LAN only. Pangolin -ext bypasses this route.
 # Streaming timeouts analog Stirling (2100s). Security headers analog BookStack plus CSP/Referrer-Policy.
+# PathPrefix /metrics has no backend so the LAN Gateway does not serve scrape data.
+# Prometheus scrapes ClusterIP from namespace monitoring.
 apiVersion: gateway.networking.k8s.io/v1beta1
 kind: ReferenceGrant
 metadata:
@@ -34,6 +36,10 @@ spec:
   hostnames:
   - bifrost.stadthagen.dev
   rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /metrics
   - matches:
     - path:
         type: PathPrefix

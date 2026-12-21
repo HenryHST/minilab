@@ -3,6 +3,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   name: bifrost-alerts
+  namespace: monitoring
   labels:
     release: kube-prometheus-stack
     app.kubernetes.io/name: bifrost
@@ -36,3 +37,15 @@ spec:
             description: |
               StatefulSet `bifrost/bifrost` has been unavailable for over 5 minutes.
               Check: kubectl -n bifrost get sts,pods,pvc
+        - alert: BifrostMcpToolErrors
+          expr: |
+            sum(rate(bifrost_mcp_client_operation_duration_seconds_count{namespace="bifrost", error_type!=""}[5m])) > 0
+          for: 10m
+          labels:
+            severity: warning
+            source: prometheus
+          annotations:
+            summary: 'Bifrost MCP tool calls are failing'
+            description: |
+              MCP tool executions through Bifrost have returned errors for 10 minutes.
+              Check: kubectl -n bifrost logs bifrost-0; MCP clients excalidraw and playwright; Grafana folder Bifrost.

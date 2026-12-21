@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file.
 
 - **Bifrost** — LLM/MCP-Gateway `bifrost.stadthagen.dev`, Chart **2.1.53** / Image `maximhq/bifrost:v2.4.0`. Dashboard-Passwort, Inference nur mit Virtual Key, Pangolin `bifrost-ext`. SQLite-Backup 08:00 UTC. ADR-0043.
 - **Playwright MCP** — Cluster-App `playwright-mcp` mit Image `mcr.microsoft.com/playwright/mcp:v0.0.88`. Bifrost-Client `playwright`, sticky HTTP, kein LAN-Host.
+- **Bifrost Prometheus** — Grafana-Dashboard mit MCP-Panels. PrometheusRule `bifrost-alerts` in `monitoring`, plus Warning `BifrostMcpToolErrors`. LAN-HTTPRoute liefert `/metrics` nicht aus.
 
 ### Changed
 

@@ -1,5 +1,11 @@
 # Changelog — Buch Bifrost
 
+## [1.3.0] - 2026-12-21
+
+### Added
+
+- Grafana-MCP-Panels, PrometheusRule in `monitoring`, LAN-HTTPRoute ohne `/metrics`.
+
 ## [1.2.0] - 2026-12-21
 
 ### Added

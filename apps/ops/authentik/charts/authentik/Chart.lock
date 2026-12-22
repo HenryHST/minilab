@@ -1,9 +1,9 @@
 dependencies:
 - name: postgresql
   repository: oci://registry-1.docker.io/bitnamicharts
-  version: 18.8.17
+  version: 18.12.34
 - name: authentik-remote-cluster
   repository: https://charts.goauthentik.io
   version: 2.1.0
-digest: sha256:fedc76840b64c26b0c0f48da1740b18ba93e557c635c19ca19716ebb7357de86
-generated: "2026-12-04T00:07:53.23329103Z"
+digest: sha256:f3929dadb0049a83bb3ff37782c3094ae3c155bbd5736e29c6a47eb6e17aa78e
+generated: "2026-12-12T10:23:30.113021797Z"

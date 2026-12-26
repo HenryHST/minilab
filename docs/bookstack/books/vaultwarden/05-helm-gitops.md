@@ -1,6 +1,6 @@
 ---
 title: Helm und GitOps
-book_version: "1.2.0"
+book_version: "1.3.1"
 ---
 
 # Helm & GitOps

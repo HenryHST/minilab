@@ -1,6 +1,6 @@
 ---
 title: Übersicht
-book_version: "1.3.0"
+book_version: "1.3.1"
 ---
 
 # Übersicht
@@ -17,7 +17,7 @@ Explorer: [vaultwarden-architektur.html](https://github.com/HenryHST/minilab/blo
 | Pfad | `apps/dev/vaultwarden/` |
 | Chart | `charts/vaultwarden` Fork `1.4.2+minilab.1` (Upstream gissilabs 1.4.2) |
 | Manifest | `helm-manifest.yaml` (+ Plain Extras) |
-| Image | `vaultwarden/server:1.37.5` |
+| Image | `vaultwarden/server:1.38.0` |
 | Namespace | `vaultwarden` |
 | Node | `nxk3-w02` |
 | URL (kanonisch) | https://vw-ext.stadthagen.dev |

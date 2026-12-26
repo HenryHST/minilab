@@ -1,6 +1,6 @@
 ---
 title: SMTP und Emergency Access
-book_version: "1.2.0"
+book_version: "1.3.1"
 ---
 
 # SMTP & Emergency Access

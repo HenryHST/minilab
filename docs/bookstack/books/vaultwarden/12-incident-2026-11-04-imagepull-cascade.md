@@ -1,6 +1,6 @@
 ---
 title: Incident 2026-11-04 ImagePull-Kaskade
-book_version: "1.3.0"
+book_version: "1.3.1"
 chapter: incident-2026-11-04-imagepull-cascade
 chapter_version: "1.0.0"
 updated: "2026-11-04"

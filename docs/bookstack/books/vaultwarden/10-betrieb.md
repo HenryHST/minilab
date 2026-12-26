@@ -1,6 +1,6 @@
 ---
 title: Betrieb
-book_version: "1.3.0"
+book_version: "1.3.1"
 ---
 
 # Betrieb

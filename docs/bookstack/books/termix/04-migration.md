@@ -1,6 +1,6 @@
 ---
 title: Migration
-book_version: "1.1.0"
+book_version: "1.2.1"
 ---
 
 # Migration

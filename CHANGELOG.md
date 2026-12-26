@@ -4,21 +4,36 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26
+
+Bifrost und ApplicationSet `ki` sind live. Image-Pins folgen den Commits seit v1.3.0. Begleit-Releases: [Infra_LAB v2.4.0](https://github.com/HenryHST/Infra_LAB/releases/tag/v2.4.0), [minilab_b v0.2.0](https://github.com/HenryHST/minilab_b/releases/tag/v0.2.0). Plattform nxk3 läuft auf Kubernetes **v1.37.4**.
+
 ### Added
 
 - **Bifrost Skills** — Git-Quelle `apps/ki/bifrost-skills` mit lokalen Skills und vendored `mtrense/skills`. Image `git.stadthagen.dev/dev/bifrost:v2.9.2-git`. CronJob `bifrost-skills-sync`. LAN-Marketplace `https://bifrost.stadthagen.dev`. ADR-0045.
 - **ApplicationSet `ki`** — AppProject `ki`, Bucket `apps/ki/` für Bifrost und MCP-Server. Grafana-, SearXNG-, BookStack- und Kubernetes-MCP Cluster-HTTP, read-only wo vorgesehen. Homepage-Chip Bifrost `v2.9.2`. Skill-Repo `apps/ki/bifrost-skills` ohne Marketplace. ADR-0044. SearXNG-MCP-Image `0.2.1` pinnt `mcp<2`. `enableServiceLinks: false` und `SEARXNG_MCP_PORT=8811`, damit der Service-Link den Prozess nicht mit `tcp://…` beendet. BookStack-MCP-Probes `timeoutSeconds: 8`, weil `/health` die BookStack-API prüft. Playwright-MCP `--allowed-hosts` enthält `127.0.0.1:8931` für den Smoke-Port-Forward.
-- **Bifrost** — LLM/MCP-Gateway `bifrost.stadthagen.dev`, Chart **2.1.53** / Image `maximhq/bifrost:v2.4.0`. Dashboard-Passwort, Inference nur mit Virtual Key, Pangolin `bifrost-ext`. SQLite-Backup 08:00 UTC. ADR-0043.
+- **Bifrost** — LLM/MCP-Gateway `bifrost.stadthagen.dev`, Chart **2.1.53** / Image `git.stadthagen.dev/dev/bifrost:v2.9.2-git`. Dashboard-Passwort, Inference nur mit Virtual Key, Pangolin `bifrost-ext`. SQLite-Backup 08:00 UTC. ADR-0043.
 - **Playwright MCP** — Cluster-App `playwright-mcp` mit Image `mcr.microsoft.com/playwright/mcp:v0.0.88`. Bifrost-Client `playwright`, sticky HTTP, kein LAN-Host.
+- **Excalidraw MCP** — Cluster-App `excalidraw-mcp`, Bifrost-Client `excalidraw`.
 - **Bifrost Prometheus** — Grafana-Dashboard mit MCP-Panels. PrometheusRule `bifrost-alerts` in `monitoring`, plus Warning `BifrostMcpToolErrors`. LAN-HTTPRoute liefert `/metrics` nicht aus.
+- Release-Notes [`docs/releases/v1.4.0.md`](docs/releases/v1.4.0.md)
 
 ### Changed
 
+- **Authentik** — Chart / Runtime **2026.11.1**. BookStack Authentik **1.6.0**.
 - **Forgejo Backup** — CronJob `forgejo-backup` behält nach dem Upload die 14 neuesten Archive `forgejo-*.tar.gz` in `s3://forgejo-backups/`. Quota 200 GiB setzt die RustFS-Rolle in Infra_LAB.
+- **Forgejo Helm** — ApplicationSet **17.3.3 → 17.3.5**.
+- **Vaultwarden** — Image **1.37.5 → 1.38.0**. BookStack Vaultwarden **1.3.1**.
+- **Termix** — Image **26.12.1 → 26.12.2**. BookStack Termix **1.2.1**.
+- **draw.io** — **32.8.8 → 33.0.6**. **Stirling-PDF** **3.6.1 → 3.6.2**. **WUD** **9.10.1 → 9.11.0**.
+- **Hetzner webhook** — cert-manager Webhook **v0.10.0**.
+- **Argoplane** — Chart **1.8.0 → 1.9.0**.
+- **kube-prometheus-stack** — Chart **96.9.1 → 96.10.0**.
 - **podcraft 0.5.10** — Host, Tageszähler und Rate stehen mit Netz, Modell und Firmware in einem 3-Spalten-Raster. Pin `@sha256:d905cc19…`. — SMS-Status reicht Netz, Modell und Firmware an die zweite Chip-Zeile durch. Slot, ICCID und PIN bleiben aus. Pin `@sha256:6ab43b3b…`.
 - **unifi-sms 0.1.7** — ubus-Payload wird gequotet, `{"error": -1}` plus `logread` landen in `last_error`, `send-sms` wird nicht wiederholt. SSH-Timeout und Keepalive. Status zeigt Firmware, Board und SIM. SMS-Teile brechen an Wortgrenzen. Pin `@sha256:3f1063ca…`.
 - **unifi-sms 0.1.8** — Firmware, Modell und SIM stehen unter der Statuszeile und brechen um, statt am Kartenrand abgeschnitten zu werden. Pin `@sha256:bef4c5e7…`.
 - **unifi-sms 0.1.9** — Modem-Karte als Kacheln. Netz (SPN) eigene Kachel. PIN und PUK verlassen die API nicht. Pin `@sha256:7aaf2d95…`.
+- **Python deps** — `python-multipart` **0.0.37**, `fastapi` **0.168.4**, `uvicorn` **0.58.0**.
 
 ## [1.3.0] - 2026-12-16
 

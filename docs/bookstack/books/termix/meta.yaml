@@ -1,6 +1,6 @@
 book: termix
 cover: cover.png
-book_version: "1.2.0"
-updated: "2026-12-10"
+book_version: "1.2.1"
+updated: "2026-12-26"
 description: Termix — SSH/RDP-Konsole, Authentik-OIDC, Postgres auf CloudNativePG
 shelf: Plattform

@@ -111,6 +111,9 @@
 
   const ROBOT_POLL_MS = 10000;
   const ROBOT_ROOT_ID = "nxk3-robot-root";
+  const STATUS_OPEN_CLASS = "nxk3-status-open";
+  const GATUS_OPEN_CLASS = "nxk3-gatus-open";
+  let gatusOpen = false;
 
   function appendBadge(serviceId, badge) {
     const root = document.getElementById(serviceId);
@@ -362,10 +365,74 @@ createRoot(mountEl).render(React.createElement(Mascot));
     void mapClusterToRobotState;
   }
 
+  function tagServiceGroups() {
+    document.querySelectorAll("#layout-groups .services-group").forEach((group) => {
+      const name = group.querySelector(".service-group-name")?.textContent?.trim();
+      if (name) {
+        group.setAttribute("data-nxk3-group", name);
+      }
+    });
+  }
+
+  function ensureStatusToggle() {
+    const header = document.getElementById("information-widgets");
+    const mount = document.getElementById("information-widgets-right") || header;
+    if (!mount || mount.querySelector(".nxk3-status-toggle") || header?.querySelector(".nxk3-status-toggle")) {
+      return;
+    }
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "nxk3-status-toggle";
+    button.textContent = "Status";
+    button.setAttribute("aria-expanded", document.body.classList.contains(STATUS_OPEN_CLASS) ? "true" : "false");
+    button.setAttribute("aria-controls", "widgets-wrap");
+    button.addEventListener("click", () => {
+      const open = document.body.classList.toggle(STATUS_OPEN_CLASS);
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    mount.insertBefore(button, mount.firstChild);
+  }
+
+  function ensureGatusToggle() {
+    const card = document.querySelector("#gatus .service-card");
+    if (!card || card.querySelector(".nxk3-gatus-toggle")) {
+      return;
+    }
+
+    const container = card.querySelector(".service-container");
+    if (!container) {
+      return;
+    }
+
+    card.classList.toggle(GATUS_OPEN_CLASS, gatusOpen);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "nxk3-gatus-toggle";
+    button.textContent = gatusOpen ? "Gatus-Status zuklappen" : "Gatus-Status aufklappen";
+    button.setAttribute("aria-expanded", gatusOpen ? "true" : "false");
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      gatusOpen = !gatusOpen;
+      card.classList.toggle(GATUS_OPEN_CLASS, gatusOpen);
+      button.setAttribute("aria-expanded", gatusOpen ? "true" : "false");
+      button.textContent = gatusOpen ? "Gatus-Status zuklappen" : "Gatus-Status aufklappen";
+    });
+    container.before(button);
+  }
+
+  function enhanceDashboard() {
+    tagServiceGroups();
+    ensureStatusToggle();
+    ensureGatusToggle();
+  }
+
   function start() {
     injectAuthBadges();
     injectVersionBadges();
     startRobotMascot();
+    enhanceDashboard();
 
     let scheduled = false;
     const observer = new MutationObserver(() => {
@@ -376,6 +443,7 @@ createRoot(mountEl).render(React.createElement(Mascot));
         injectAuthBadges();
         injectVersionBadges();
         ensureRobotRoot();
+        enhanceDashboard();
       });
     });
     observer.observe(document.body, { childList: true, subtree: true });

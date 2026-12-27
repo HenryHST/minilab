@@ -21,12 +21,18 @@ useEqualHeights: true
 fullWidth: true
 
 layout:
-  nXk3:
+  Lab:
     header: true
     icon: mdi-kubernetes-#FFFFFF
+  Apps:
+    header: true
+    icon: mdi-apps-#FFFFFF
   Tools:
     header: true
     icon: mdi-auto-fix-#FFFFFF
+  KI:
+    header: true
+    icon: mdi-brain-#FFFFFF
   Monitoring:
     header: true
     icon: mdi-list-status-#FFFFFF

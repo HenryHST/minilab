@@ -2,6 +2,12 @@
 
 - 2026-11-28: UniFi NFS `192.168.0.25` Cluster-weit → **NFSv4.1** (relative `/infra01/...`-Pfade)
 
+## [1.7.1] - 2026-12-27
+
+### Changed
+
+- Kapitel **Homepage**: fünf Service-Gruppen Lab / Apps / Tools / KI / Monitoring; Duo-Dashboard mit Statuszeile, Tools-Icon-Raster und zwei Flächen ab 900px
+
 ## [1.7.0] - 2026-12-21
 
 ### Added

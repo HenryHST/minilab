@@ -97,30 +97,259 @@
   overflow: visible;
 }
 
+/* Duo dashboard: compact header, extra widgets behind Status */
+#information-widgets {
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nxk3-status-toggle,
+.nxk3-gatus-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.nxk3-status-toggle:focus-visible,
+.nxk3-gatus-toggle:focus-visible {
+  outline: 2px solid rgba(147, 197, 253, 0.9);
+  outline-offset: 2px;
+}
+
+.nxk3-gatus-toggle {
+  width: calc(100% - 0.5rem);
+  margin: 0.15rem 0.25rem 0.4rem;
+}
+
+body:not(.nxk3-status-open) #widgets-wrap .information-widget-resource:nth-child(n + 3),
+body:not(.nxk3-status-open) #widgets-wrap .information-widget-kubernetes,
+body:not(.nxk3-status-open) #widgets-wrap .infomation-widget-longhorn,
+body:not(.nxk3-status-open) #widgets-wrap .information-widget-unifi-console,
+body:not(.nxk3-status-open) #widgets-wrap .information-widget-error {
+  display: none;
+}
+
+#information-widgets-right {
+  align-items: center;
+  gap: 0.5rem;
+}
+
+#gatus .service-container {
+  display: none;
+}
+
+#gatus .service-card.nxk3-gatus-open .service-container {
+  display: flex;
+}
+
+#layout-groups,
+#bookmarks {
+  padding-bottom: 5.5rem;
+}
+
+/* Inner landscape / desktop: two panes at the Duo crease (~900px) */
+@media (min-width: 900px) {
+  #layout-groups {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 0.75rem;
+    align-items: start;
+  }
+
+  #layout-groups .services-group {
+    flex: none;
+    width: 100%;
+    max-width: none;
+  }
+
+  #layout-groups .services-group[data-nxk3-group="Lab"] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  #layout-groups .services-group[data-nxk3-group="Monitoring"] {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  #layout-groups .services-group[data-nxk3-group="Apps"] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  #layout-groups .services-group[data-nxk3-group="Tools"] {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  #layout-groups .services-group[data-nxk3-group="KI"] {
+    grid-column: 2;
+    grid-row: 3;
+  }
+}
+
+/* Inner Duo: smaller robot so cards stay readable */
+@media (max-width: 999px) {
+  .nxk3-robot-mascot {
+    width: 64px;
+    height: 64px;
+  }
+
+  .nxk3-robot-mascot canvas {
+    width: 64px !important;
+    height: 64px !important;
+  }
+}
+
+/* Inner portrait (~669): denser cards, still one group column */
+@media (min-width: 601px) and (max-width: 899px) {
+  #information-widgets {
+    margin: 0.75rem 0.75rem 0;
+    padding: 0.55rem 0.7rem;
+  }
+
+  #layout-groups,
+  #bookmarks {
+    margin: 0.75rem;
+  }
+
+  .service-card {
+    padding: 0.4rem 0.5rem;
+  }
+}
+
 /* Duo outer landscape / narrow phones — light header densify */
 @media (max-width: 600px) {
   #information-widgets {
-    gap: 0.5rem;
-    row-gap: 0.35rem;
+    gap: 0.4rem;
+    margin: 0.5rem 0.5rem 0;
+    padding: 0.45rem 0.55rem;
   }
 
   #information-widgets .information-widget-datetime {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     line-height: 1.25;
     overflow-wrap: anywhere;
     word-break: break-word;
+  }
+
+  #layout-groups,
+  #bookmarks {
+    margin: 0.5rem;
+    padding-bottom: 4.5rem;
+  }
+
+  .service-description {
+    display: none;
+  }
+
+  .service-card {
+    min-height: 44px;
+  }
+
+  .services-group {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .service .service-container {
+    display: none;
+  }
+
+  #gatus .service-card.nxk3-gatus-open .service-container {
+    display: flex;
+  }
+
+  #layout-groups .services-group[data-nxk3-group="Tools"] .services-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+  }
+
+  #layout-groups .services-group[data-nxk3-group="Tools"] .service-card {
+    margin-bottom: 0;
+    min-height: 4.5rem;
+  }
+
+  #layout-groups .services-group[data-nxk3-group="Tools"] .service-title {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  #layout-groups .services-group[data-nxk3-group="Tools"] .service-icon {
+    width: 100%;
+    padding-top: 0.35rem;
+  }
+
+  #layout-groups .services-group[data-nxk3-group="Tools"] .service-title-text {
+    width: 100%;
+    justify-content: center;
+  }
+
+  #layout-groups .services-group[data-nxk3-group="Tools"] .service-name {
+    padding: 0.2rem 0.25rem 0.4rem;
+    text-align: center;
+    font-size: 0.72rem;
+  }
+
+  #layout-groups .services-group[data-nxk3-group="Tools"] .auth-badge {
+    margin-left: 0.15rem;
+  }
+
+  .nxk3-robot-mascot {
+    width: 48px;
+    height: 48px;
+    right: calc(0.45rem + env(safe-area-inset-right, 0px));
+    bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .nxk3-robot-mascot canvas {
+    width: 48px !important;
+    height: 48px !important;
+  }
+}
+
+/* Duo outer landscape (~594 × 368): keep the first cards in view */
+@media (max-height: 400px) and (max-width: 700px) {
+  #information-widgets {
+    margin-top: 0.3rem;
+    padding: 0.3rem 0.45rem;
+  }
+
+  #layout-groups,
+  #bookmarks {
+    margin-top: 0.3rem;
+  }
+
+  .services-list {
+    margin-top: 0.4rem;
   }
 }
 
 /* Duo outer portrait (~382) / Split View (~385) — compact layout */
 @media (max-width: 420px) {
   #information-widgets {
-    gap: 0.35rem;
-    padding-inline: 0.25rem;
+    gap: 0.3rem;
+    padding-inline: 0.35rem;
   }
 
   #information-widgets .information-widget-datetime {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     line-height: 1.2;
     overflow-wrap: anywhere;
     word-break: break-word;
@@ -128,7 +357,7 @@
   }
 
   .service-card {
-    padding: 0.55rem 0.65rem;
+    padding: 0.45rem 0.5rem;
   }
 
   .auth-badge {
@@ -142,9 +371,14 @@
   }
 
   .nxk3-robot-mascot {
-    width: 64px;
-    height: 64px;
-    right: calc(0.5rem + env(safe-area-inset-right, 0px));
-    bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    width: 40px;
+    height: 40px;
+    right: calc(0.4rem + env(safe-area-inset-right, 0px));
+    bottom: calc(0.4rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .nxk3-robot-mascot canvas {
+    width: 40px !important;
+    height: 40px !important;
   }
 }

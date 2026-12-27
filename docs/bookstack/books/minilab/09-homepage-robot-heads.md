@@ -1,12 +1,12 @@
 ---
 title: Homepage
-book_version: "1.6.0"
-updated: "2026-11-30"
+book_version: "1.7.1"
+updated: "2026-12-27"
 ---
 
 # Homepage
 
-> **Buch** v1.6.0 · Stand: 2026-11-30
+> **Buch** v1.7.1 · Stand: 2026-12-27
 
 [web.stadthagen.dev](https://web.stadthagen.dev) ist die gethomepage-Instanz (Argo App `web`, Namespace `homepage`). Custom-Verhalten sitzt in `config/custom.js` / `config/custom.css` und muss in ConfigMap `homepage-config` mitlanden.
 
@@ -23,13 +23,38 @@ updated: "2026-11-30"
 
 ## Services / Kacheln
 
-Quelle: [`apps/dev/web/config/services.yaml`](../../../../apps/dev/web/config/services.yaml).
+Quelle: [`apps/dev/web/config/services.yaml`](../../../../apps/dev/web/config/services.yaml). Fünf Gruppen:
 
-- **Silo** ist unter Tools mit `id: silo` und `https://silo.stadthagen.dev` eingetragen.
+| Gruppe | Kacheln |
+|--------|---------|
+| **Lab** | Argo CD, Proxmox, Headlamp, Forgejo, Authentik, WUPD |
+| **Apps** | Paperless, Vaultwarden, BookStack, Silo, Audiobookshelf, SearXNG |
+| **Tools** | Omni Tools, IT Tools, Draw.io, ExcaliDash, pgweb, Termix, ByteStash, Podcraft |
+| **KI** | Bifrost, Excalidraw MCP |
+| **Monitoring** | Grafana, Prometheus, Alertmanager, Loki, Hubble UI, Longhorn, Overlook, Gatus, Kromgo |
+
+- **Silo** steht unter Apps mit `id: silo` und `https://silo.stadthagen.dev`.
 - Die Traefik-Manager-Kachel (`traefik.stadthagen.dev`) ist entfernt.
 - Kacheln, die Auth- oder Versions-Badges bekommen sollen, brauchen ein **`id:`** (wird Element-`id` auf der Service-Card). Ohne `id` greift die Badge-Injection in `custom.js` nicht.
 
-Nach jeder Änderung an `config/services.yaml` oder `custom.js`: `node apps/dev/web/scripts/sync-homepage-versions.mjs` (schreibt die Blöcke in [`configmap.yaml`](../../../../apps/dev/web/configmap.yaml)). `custom.css` weiter von Hand in die ConfigMap übernehmen (Argo-SoT).
+Nach jeder Änderung an `config/services.yaml` oder `custom.js`: `node apps/dev/web/scripts/sync-homepage-versions.mjs` (schreibt die Blöcke in [`configmap.yaml`](../../../../apps/dev/web/configmap.yaml)). `settings.yaml`, `widgets.yaml` und `custom.css` weiter von Hand in die ConfigMap übernehmen (Argo-SoT).
+
+## Duo-Dashboard
+
+Darstellung folgt Vorschlag 3: kompakte Statuszeile, Icon-Raster für Tools auf dem äußeren Display, Gatus erst nach Aufklappen, innen quer zwei Flächen.
+
+Header zeigt CPU, RAM und Uhr. Disk, Kubernetes, Longhorn und UniFi liegen hinter dem Button **Status**.
+
+Breakpoints in [`custom.css`](../../../../apps/dev/web/config/custom.css) (kein User-Agent-Sniffing):
+
+- `@media (max-width: 600px)` — äußeres Duo / schmale Telefone: Beschreibungen und Service-Widgets aus, Tools als 3er-Icon-Raster, Robot 48px
+- `@media (max-width: 420px)` — äußeres Hochformat (~382) / Split View (~385)
+- `@media (max-height: 400px) and (max-width: 700px)` — äußeres Querformat (~594 × 368)
+- `@media (max-width: 999px)` — Robot 64px auf dem inneren Duo
+- `@media (min-width: 601px) and (max-width: 899px)` — inneres Hochformat (~669), eine Gruppenspalte
+- `@media (min-width: 900px)` — inneres Querformat (~951) und Desktop: links Lab + Monitoring, rechts Apps + Tools + KI
+
+`custom.js` setzt `data-nxk3-group` an den Service-Gruppen, den Status-Toggle und den Gatus-Aufklapper. BookStack nutzt weiter dieselben Verdichtungs-Breakpoints 600 / 420.
 
 ## Auth- & Versions-Badges
 
@@ -106,7 +131,7 @@ Poll alle **10 s**; bei Tab `visibilityState === hidden` pausiert der Poll. To
 | [`apps/dev/web/config/services.yaml`](../../../../apps/dev/web/config/services.yaml) | Kachel-Liste inkl. `id:` für Badges |
 | [`apps/dev/web/config/custom.js`](../../../../apps/dev/web/config/custom.js) | Auth- + Versions-Badges + Robot-Mount (lokales ESM) |
 | [`apps/dev/web/scripts/sync-homepage-versions.mjs`](../../../../apps/dev/web/scripts/sync-homepage-versions.mjs) | Schreibt `VERSION_BADGES` und zieht `services.yaml` / `custom.js` in die ConfigMap |
-| [`apps/dev/web/config/custom.css`](../../../../apps/dev/web/config/custom.css) | Badge-Styles, Squircle, `.nxk3-robot-mascot` |
+| [`apps/dev/web/config/custom.css`](../../../../apps/dev/web/config/custom.css) | Badge-Styles, Squircle, `.nxk3-robot-mascot`, Duo-Dashboard |
 | [`apps/dev/web/configmap.yaml`](../../../../apps/dev/web/configmap.yaml) | Argo-SoT — **muss** mit `config/*` synchron bleiben |
 | [`apps/dev/web/vendor/`](../../../../apps/dev/web/vendor/) | npm pins + esbuild → `dist/nxk3-robot.mjs` |
 | [`apps/dev/web/homepage-robot-vendor.configmap.yaml`](../../../../apps/dev/web/homepage-robot-vendor.configmap.yaml) | Dist als ConfigMap (generiert via `npm run sync-configmap`; Argo **ServerSideApply** wegen Größe) |
@@ -171,9 +196,9 @@ Argo CD AppSet `dev` → Pfad `apps/dev/web` synct dasselbe. Browser: hart neu l
 ```bash
 curl -sk https://web.stadthagen.dev/vendor/nxk3-robot.mjs | head -c 80
 curl -sk https://web.stadthagen.dev/api/config/custom.js | grep -E 'vendor/nxk3-robot|antenna|speed|VERSION_BADGES|AUTH_BADGES'
-curl -sk https://web.stadthagen.dev/api/config/custom.css | grep -E 'auth-badge--version|corner-shape'
-# services: Silo-id, kein Traefik-Host
-kubectl -n homepage get cm homepage-config -o jsonpath='{.data.services\.yaml}' | grep -E 'id: silo|traefik\.stadthagen'
+curl -sk https://web.stadthagen.dev/api/config/custom.css | grep -E 'auth-badge--version|corner-shape|data-nxk3-group|nxk3-status-toggle'
+# services: fünf Gruppen, Silo unter Apps, kein Traefik-Host
+kubectl -n homepage get cm homepage-config -o jsonpath='{.data.services\.yaml}' | grep -E '^- (Lab|Apps|Tools|KI|Monitoring):|id: silo|traefik\.stadthagen'
 # Mirror (auth): Tags inkl. v0.3.0
 # Renovate: packageRules groupName homepage-robot-vendor
 curl -sk https://web.stadthagen.dev/api/widgets/kubernetes?lang=de | \

@@ -58,10 +58,10 @@ Header zeigt CPU, RAM, Uhr und Open-Meteo für Darmstadt. Disk, Kubernetes, Long
 
 Breakpoints in [`custom.css`](../../../../apps/dev/web/config/custom.css) (kein User-Agent-Sniffing):
 
-- `@media (max-width: 600px)` — äußeres Duo / schmale Telefone: Beschreibungen und Service-Widgets aus, Tools als 3er-Icon-Raster, Bookmark-Beschreibungen aus, Robot 48px
+- `@media (max-width: 600px)` — äußeres Duo / schmale Telefone: Beschreibungen und Service-Widgets aus, Tools als 3er-Icon-Raster, Bookmark-Beschreibungen aus
 - `@media (max-width: 420px)` — äußeres Hochformat (~382) / Split View (~385)
 - `@media (max-height: 400px) and (max-width: 700px)` — äußeres Querformat (~594 × 368)
-- `@media (max-width: 999px)` — Robot 64px auf dem inneren Duo
+- Robot bleibt auf Duo und Desktop 100px, gleiche Größe wie im Show-Layout
 - `@media (min-width: 601px) and (max-width: 899px)` — inneres Hochformat (~669), eine Gruppenspalte
 - `@media (min-width: 900px)` — inneres Querformat (~951) und Desktop: links Lab + Monitoring, rechts Apps + Tools + KI; darunter links Repositories, rechts Medien
 

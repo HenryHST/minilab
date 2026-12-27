@@ -257,19 +257,6 @@ body:not(.nxk3-status-open) #widgets-wrap .information-widget-error {
   }
 }
 
-/* Inner Duo: smaller robot so cards stay readable */
-@media (max-width: 999px) {
-  .nxk3-robot-mascot {
-    width: 64px;
-    height: 64px;
-  }
-
-  .nxk3-robot-mascot canvas {
-    width: 64px !important;
-    height: 64px !important;
-  }
-}
-
 /* Inner portrait (~669): denser cards, still one group column */
 @media (min-width: 601px) and (max-width: 899px) {
   #information-widgets {
@@ -389,15 +376,8 @@ body:not(.nxk3-status-open) #widgets-wrap .information-widget-error {
   }
 
   .nxk3-robot-mascot {
-    width: 48px;
-    height: 48px;
     right: calc(0.45rem + env(safe-area-inset-right, 0px));
     bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px));
-  }
-
-  .nxk3-robot-mascot canvas {
-    width: 48px !important;
-    height: 48px !important;
   }
 }
 
@@ -453,15 +433,8 @@ body:not(.nxk3-status-open) #widgets-wrap .information-widget-error {
   }
 
   .nxk3-robot-mascot {
-    width: 40px;
-    height: 40px;
     right: calc(0.4rem + env(safe-area-inset-right, 0px));
     bottom: calc(0.4rem + env(safe-area-inset-bottom, 0px));
-  }
-
-  .nxk3-robot-mascot canvas {
-    width: 40px !important;
-    height: 40px !important;
   }
 }
 

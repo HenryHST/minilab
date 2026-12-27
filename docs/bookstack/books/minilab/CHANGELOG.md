@@ -2,6 +2,12 @@
 
 - 2026-11-28: UniFi NFS `192.168.0.25` Cluster-weit → **NFSv4.1** (relative `/infra01/...`-Pfade)
 
+## [1.7.6] - 2026-12-27
+
+### Changed
+
+- Kapitel **Homepage**: äußeres Duo behält die kompakte Statuszeile; Wetter zeigt dort nur die Temperatur
+
 ## [1.7.5] - 2026-12-27
 
 ### Added

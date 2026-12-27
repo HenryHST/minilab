@@ -117,6 +117,7 @@
   const SHOW_MEDIA = window.matchMedia(
     "(orientation: landscape) and (min-width: 1200px) and (max-width: 1320px) and (min-height: 640px) and (max-height: 860px) and ((pointer: coarse) or (hover: none))"
   );
+  const DUO_OUTER_MEDIA = window.matchMedia("(max-width: 600px)");
   let gatusOpen = false;
 
   function appendBadge(serviceId, badge) {
@@ -445,12 +446,42 @@ createRoot(mountEl).render(React.createElement(Mascot));
     document.body.classList.toggle(SHOW_CLASS, enabled);
   }
 
+  function compactWeatherLabel() {
+    const primary = document.querySelector(".information-widget-openmeteo .primary-text");
+    if (!primary) {
+      return;
+    }
+
+    const text = primary.textContent.trim();
+    if (!text) {
+      return;
+    }
+
+    if (text.includes(",")) {
+      primary.dataset.nxk3WeatherFull = text;
+    }
+
+    const full = primary.dataset.nxk3WeatherFull || text;
+    if (DUO_OUTER_MEDIA.matches) {
+      const match = full.match(/-?\d+(?:[.,]\d+)?\s*°\s*[CF]/i);
+      if (match && primary.textContent.trim() !== match[0]) {
+        primary.textContent = match[0];
+      }
+      return;
+    }
+
+    if (primary.dataset.nxk3WeatherFull && primary.textContent.trim() !== primary.dataset.nxk3WeatherFull) {
+      primary.textContent = primary.dataset.nxk3WeatherFull;
+    }
+  }
+
   function enhanceDashboard() {
     syncShowLayout();
     tagServiceGroups();
     tagBookmarkGroups();
     ensureStatusToggle();
     ensureGatusToggle();
+    compactWeatherLabel();
   }
 
   function start() {
@@ -458,11 +489,19 @@ createRoot(mountEl).render(React.createElement(Mascot));
     injectVersionBadges();
     startRobotMascot();
     enhanceDashboard();
-    window.addEventListener("resize", syncShowLayout);
+    window.addEventListener("resize", () => {
+      syncShowLayout();
+      compactWeatherLabel();
+    });
     if (typeof SHOW_MEDIA.addEventListener === "function") {
       SHOW_MEDIA.addEventListener("change", syncShowLayout);
     } else if (typeof SHOW_MEDIA.addListener === "function") {
       SHOW_MEDIA.addListener(syncShowLayout);
+    }
+    if (typeof DUO_OUTER_MEDIA.addEventListener === "function") {
+      DUO_OUTER_MEDIA.addEventListener("change", compactWeatherLabel);
+    } else if (typeof DUO_OUTER_MEDIA.addListener === "function") {
+      DUO_OUTER_MEDIA.addListener(compactWeatherLabel);
     }
 
     let scheduled = false;

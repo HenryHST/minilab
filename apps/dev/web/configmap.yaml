@@ -277,6 +277,14 @@ data:
             dateStyle: short
             hourCycle: h23
 
+    - openmeteo:
+        label: Darmstadt
+        latitude: 49.87167
+        longitude: 8.65027
+        timezone: Europe/Berlin
+        units: metric
+        cache: 5
+
     - kubernetes:
         cluster:
           show: false
@@ -300,15 +308,6 @@ data:
         url: "{{HOMEPAGE_VAR_UNIFI_URL}}"
         username: "{{HOMEPAGE_VAR_UNIFI_USER}}"
         password: "{{HOMEPAGE_VAR_UNIFI_PASS}}"
-
-    # OpenWeatherMap requires OPENWEATHERMAP_API_KEY — see secret.env.example
-    # - openweathermap:
-    #     latitude: 49.86014928642
-    #     longitude: 8.55687651842
-    #     provider: openweathermap
-    #     units: metric
-    #     cache: 5
-    #     label: Griesheim
   custom.css: |
     /* Service cards — squircle when corner-shape is supported */
     .service-card,
@@ -615,6 +614,19 @@ data:
         word-break: break-word;
       }
 
+      .information-widget-openmeteo .secondary-text {
+        display: none;
+      }
+
+      .information-widget-openmeteo .information-widget-icon {
+        width: 1.75rem;
+        height: 1.75rem;
+      }
+
+      .information-widget-openmeteo .widget-inner-text {
+        margin-left: 0.4rem;
+      }
+
       #layout-groups,
       #bookmarks {
         margin: 0.5rem;
@@ -730,6 +742,10 @@ data:
         overflow-wrap: anywhere;
         word-break: break-word;
         hyphens: auto;
+      }
+
+      .information-widget-openmeteo .primary-text {
+        font-size: 0.78rem;
       }
 
       .service-card,

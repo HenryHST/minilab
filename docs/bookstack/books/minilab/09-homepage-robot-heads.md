@@ -1,12 +1,12 @@
 ---
 title: Homepage
-book_version: "1.7.4"
+book_version: "1.7.5"
 updated: "2026-12-27"
 ---
 
 # Homepage
 
-> **Buch** v1.7.4 · Stand: 2026-12-27
+> **Buch** v1.7.5 · Stand: 2026-12-27
 
 [web.stadthagen.dev](https://web.stadthagen.dev) ist die gethomepage-Instanz (Argo App `web`, Namespace `homepage`). Custom-Verhalten sitzt in `config/custom.js` / `config/custom.css` und muss in ConfigMap `homepage-config` mitlanden.
 
@@ -54,7 +54,7 @@ Die Gruppe **Developer** ist entfernt. Layout in [`settings.yaml`](../../../../a
 
 Darstellung folgt Vorschlag 3: kompakte Statuszeile, Icon-Raster für Tools auf dem äußeren Display, Gatus erst nach Aufklappen, innen quer zwei Flächen.
 
-Header zeigt CPU, RAM und Uhr. Disk, Kubernetes, Longhorn und UniFi liegen hinter dem Button **Status**.
+Header zeigt CPU, RAM, Uhr und Open-Meteo für Darmstadt. Disk, Kubernetes, Longhorn und UniFi liegen hinter dem Button **Status**. Unter 600px blendet `custom.css` die Wetterlage aus und verkleinert das Icon.
 
 Breakpoints in [`custom.css`](../../../../apps/dev/web/config/custom.css) (kein User-Agent-Sniffing):
 

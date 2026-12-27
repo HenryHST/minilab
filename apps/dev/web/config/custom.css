@@ -303,6 +303,19 @@ body:not(.nxk3-status-open) #widgets-wrap .information-widget-error {
     word-break: break-word;
   }
 
+  .information-widget-openmeteo .secondary-text {
+    display: none;
+  }
+
+  .information-widget-openmeteo .information-widget-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .information-widget-openmeteo .widget-inner-text {
+    margin-left: 0.4rem;
+  }
+
   #layout-groups,
   #bookmarks {
     margin: 0.5rem;
@@ -418,6 +431,10 @@ body:not(.nxk3-status-open) #widgets-wrap .information-widget-error {
     overflow-wrap: anywhere;
     word-break: break-word;
     hyphens: auto;
+  }
+
+  .information-widget-openmeteo .primary-text {
+    font-size: 0.78rem;
   }
 
   .service-card,

@@ -506,6 +506,28 @@ config:
         # ForwardAuth (Authentik outpost) redirects unauthenticated clients to IdP
         - "[STATUS] == 302"
       alerts: *pushover
+    - name: sonarr-sso
+      group: sso
+      url: https://sonarr.stadthagen.dev
+      interval: 2m
+      client:
+        timeout: 10s
+        ignore-redirect: true
+      conditions:
+        # ExternalAuth (Authentik outpost) redirects unauthenticated clients to IdP
+        - "[STATUS] == 302"
+      alerts: *pushover
+    - name: radarr-sso
+      group: sso
+      url: https://radarr.stadthagen.dev
+      interval: 2m
+      client:
+        timeout: 10s
+        ignore-redirect: true
+      conditions:
+        # ExternalAuth (Authentik outpost) redirects unauthenticated clients to IdP
+        - "[STATUS] == 302"
+      alerts: *pushover
     - name: rustfs
       group: storage
       url: http://192.168.0.107:9000/health

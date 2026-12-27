@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- **Sonarr / Radarr ExternalAuth** — Day-0 Blueprints `day0-sonarr` / `day0-radarr`, Outposts `ak-outpost-sonarr` / `ak-outpost-radarr`. ReferenceGrant für Namespaces `sonarr`/`radarr`. Gatus SSO-Checks erwarten **302**; `/ping` bleibt **200**. HTTPRoutes liegen in minilab_b.
+
 ### Changed
 
 - **Forgejo Actions Runner** — Image `code.forgejo.org/forgejo/runner` **6.4.0 → 13.3.0** (Init `runner-register` + Container `runner`). DinD bleibt `docker:29.10.2-dind`. `forgejo-runner register` bleibt (in 13.x deprecated).

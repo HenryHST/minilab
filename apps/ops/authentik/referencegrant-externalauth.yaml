@@ -23,6 +23,12 @@ spec:
   - group: gateway.networking.k8s.io
     kind: HTTPRoute
     namespace: podcraft
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    namespace: sonarr
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    namespace: radarr
   to:
   - group: ''
     kind: Service

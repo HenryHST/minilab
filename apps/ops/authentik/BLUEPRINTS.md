@@ -13,6 +13,8 @@ Diagramme: Infra_LAB `docs/diagrams/authentik/` (Ownership, Reconcile, Brand, An
 | `day0-registry-ui.yaml` | Proxy Provider + App + Outpost `ak-outpost-registry-ui` + group bindings (`registry_ui_*` from TF) | **Blueprint (this repo)** |
 | `day0-hubble-ui.yaml` | Proxy Provider + App + Outpost `ak-outpost-hubble-ui` + group bindings (`hubble_ui_*` from TF) | **Blueprint (this repo)** |
 | `day0-stirling-pdf.yaml` | Proxy Provider + App + Outpost `ak-outpost-stirling-pdf` + group bindings (`stirling_pdf_*` from TF) | **Blueprint (this repo)** |
+| `day0-sonarr.yaml` | Proxy Provider + App + Outpost `ak-outpost-sonarr`; no group bindings (any authenticated user) | **Blueprint (this repo)** |
+| `day0-radarr.yaml` | Proxy Provider + App + Outpost `ak-outpost-radarr`; no group bindings (any authenticated user) | **Blueprint (this repo)** |
 | `day0-podcraft.yaml` | **DEPRECATED** — `state: absent` Proxy/Outpost; native OIDC via Infra_LAB Terraform `podcraft_oauth` | Blueprint (absent) + TF |
 | `day0-vw-restore.yaml` | **DEPRECATED** — `state: absent`; merged into podcraft restore path | Blueprint (absent) + TF |
 

@@ -1,12 +1,12 @@
 ---
 title: Homepage
-book_version: "1.7.2"
+book_version: "1.7.3"
 updated: "2026-12-27"
 ---
 
 # Homepage
 
-> **Buch** v1.7.2 · Stand: 2026-12-27
+> **Buch** v1.7.3 · Stand: 2026-12-27
 
 [web.stadthagen.dev](https://web.stadthagen.dev) ist die gethomepage-Instanz (Argo App `web`, Namespace `homepage`). Custom-Verhalten sitzt in `config/custom.js` / `config/custom.css` und muss in ConfigMap `homepage-config` mitlanden.
 
@@ -66,6 +66,12 @@ Breakpoints in [`custom.css`](../../../../apps/dev/web/config/custom.css) (kein 
 - `@media (min-width: 900px)` — inneres Querformat (~951) und Desktop: links Lab + Monitoring, rechts Apps + Tools + KI; darunter links Repositories, rechts Medien
 
 `custom.js` setzt `data-nxk3-group` an den Service-Gruppen, `data-nxk3-bookmark` an den Bookmark-Gruppen, den Status-Toggle und den Gatus-Aufklapper. BookStack nutzt weiter dieselben Verdichtungs-Breakpoints 600 / 420.
+
+## Echo Show 10
+
+Querformat **1280 × 800**. `custom.js` setzt `body.nxk3-show`, wenn das Viewport dazu passt und der Zeiger grob ist (`pointer: coarse` oder `hover: none`). `?display=show` erzwingt dasselbe Layout, `?display=desktop` schaltet es ab. Kein User-Agent-Sniffing; die Duo-Breakpoints 600 / 900 bleiben unverändert.
+
+Im Show-Layout: größere Schrift und Touch-Ziele (mindestens 56px), Beschreibungen, Service-Widgets und Auth-/Versions-Badges aus, Robot 56px. Zwei Flächen ab 900px bleiben. **Medien** steht oben über beide Spalten; Desktop und Duo behalten Repositories/Medien unten. Lesezeichen für Silk: [https://web.stadthagen.dev/?display=show](https://web.stadthagen.dev/?display=show).
 
 ## Auth- & Versions-Badges
 
@@ -208,7 +214,8 @@ Argo CD AppSet `dev` → Pfad `apps/dev/web` synct dasselbe. Browser: hart neu l
 ```bash
 curl -sk https://web.stadthagen.dev/vendor/nxk3-robot.mjs | head -c 80
 curl -sk https://web.stadthagen.dev/api/config/custom.js | grep -E 'vendor/nxk3-robot|antenna|speed|VERSION_BADGES|AUTH_BADGES'
-curl -sk https://web.stadthagen.dev/api/config/custom.css | grep -E 'auth-badge--version|corner-shape|data-nxk3-group|data-nxk3-bookmark|nxk3-status-toggle'
+curl -sk https://web.stadthagen.dev/api/config/custom.css | grep -E 'auth-badge--version|corner-shape|data-nxk3-group|data-nxk3-bookmark|nxk3-status-toggle|nxk3-show'
+curl -sk https://web.stadthagen.dev/api/config/custom.js | grep -E 'nxk3-show|SHOW_MEDIA|displayParam'
 # services: fünf Gruppen, Silo unter Apps, kein Traefik-Host
 kubectl -n homepage get cm homepage-config -o jsonpath='{.data.services\.yaml}' | grep -E '^- (Lab|Apps|Tools|KI|Monitoring):|id: silo|traefik\.stadthagen'
 # bookmarks: Repositories + Medien, kein Developer

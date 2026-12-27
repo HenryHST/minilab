@@ -113,6 +113,10 @@
   const ROBOT_ROOT_ID = "nxk3-robot-root";
   const STATUS_OPEN_CLASS = "nxk3-status-open";
   const GATUS_OPEN_CLASS = "nxk3-gatus-open";
+  const SHOW_CLASS = "nxk3-show";
+  const SHOW_MEDIA = window.matchMedia(
+    "(orientation: landscape) and (min-width: 1200px) and (max-width: 1320px) and (min-height: 640px) and (max-height: 860px) and ((pointer: coarse) or (hover: none))"
+  );
   let gatusOpen = false;
 
   function appendBadge(serviceId, badge) {
@@ -431,7 +435,18 @@ createRoot(mountEl).render(React.createElement(Mascot));
     container.before(button);
   }
 
+  function displayParam() {
+    return new URLSearchParams(window.location.search).get("display");
+  }
+
+  function syncShowLayout() {
+    const param = displayParam();
+    const enabled = param === "show" || (param !== "desktop" && SHOW_MEDIA.matches);
+    document.body.classList.toggle(SHOW_CLASS, enabled);
+  }
+
   function enhanceDashboard() {
+    syncShowLayout();
     tagServiceGroups();
     tagBookmarkGroups();
     ensureStatusToggle();
@@ -443,6 +458,12 @@ createRoot(mountEl).render(React.createElement(Mascot));
     injectVersionBadges();
     startRobotMascot();
     enhanceDashboard();
+    window.addEventListener("resize", syncShowLayout);
+    if (typeof SHOW_MEDIA.addEventListener === "function") {
+      SHOW_MEDIA.addEventListener("change", syncShowLayout);
+    } else if (typeof SHOW_MEDIA.addListener === "function") {
+      SHOW_MEDIA.addListener(syncShowLayout);
+    }
 
     let scheduled = false;
     const observer = new MutationObserver(() => {

@@ -447,3 +447,111 @@ body:not(.nxk3-status-open) #widgets-wrap .information-widget-error {
     height: 40px !important;
   }
 }
+
+/* Echo Show 10 (~1280 × 800): glanceable cards, larger type, coarse pointer.
+   Auto via body.nxk3-show from custom.js; ?display=show forces the same layout. */
+body.nxk3-show #information-widgets {
+  margin: 0.55rem 0.75rem 0;
+  padding: 0.55rem 0.8rem;
+}
+
+body.nxk3-show #information-widgets .information-widget-datetime {
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+
+body.nxk3-show .nxk3-status-toggle,
+body.nxk3-show .nxk3-gatus-toggle {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.95rem;
+}
+
+body.nxk3-show #layout-groups,
+body.nxk3-show #bookmarks {
+  margin: 0.65rem 0.75rem;
+  padding-bottom: 4.25rem;
+}
+
+/* Show: Medien first. Below 900px the groups stay in one column. */
+body.nxk3-show #layout-groups .bookmark-group[data-nxk3-bookmark="Medien"] {
+  order: -1;
+}
+
+@media (min-width: 900px) {
+  body.nxk3-show #layout-groups .bookmark-group[data-nxk3-bookmark="Medien"] {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  body.nxk3-show #layout-groups .services-group[data-nxk3-group="Lab"] {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  body.nxk3-show #layout-groups .services-group[data-nxk3-group="Apps"] {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  body.nxk3-show #layout-groups .services-group[data-nxk3-group="Monitoring"] {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  body.nxk3-show #layout-groups .services-group[data-nxk3-group="Tools"] {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  body.nxk3-show #layout-groups .services-group[data-nxk3-group="KI"] {
+    grid-column: 2;
+    grid-row: 4;
+  }
+
+  body.nxk3-show #layout-groups .bookmark-group[data-nxk3-bookmark="Repositories"] {
+    grid-column: 1;
+    grid-row: 5;
+  }
+}
+
+body.nxk3-show .service-group-name,
+body.nxk3-show .bookmark-group-name {
+  font-size: 1.15rem;
+}
+
+body.nxk3-show .service-card,
+body.nxk3-show .bookmark-group .bookmark > a {
+  min-height: 56px;
+  padding: 0.55rem 0.7rem;
+}
+
+body.nxk3-show .service-name,
+body.nxk3-show .bookmark-name {
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+body.nxk3-show .service-description,
+body.nxk3-show .bookmark-description,
+body.nxk3-show .service .service-container,
+body.nxk3-show .auth-badge {
+  display: none;
+}
+
+body.nxk3-show #gatus .service-card.nxk3-gatus-open .service-container {
+  display: flex;
+}
+
+body.nxk3-show .nxk3-robot-mascot {
+  width: 56px;
+  height: 56px;
+  right: 0.7rem;
+  bottom: 0.7rem;
+}
+
+body.nxk3-show .nxk3-robot-mascot canvas {
+  width: 56px !important;
+  height: 56px !important;
+}

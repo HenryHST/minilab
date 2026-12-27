@@ -2,6 +2,12 @@
 
 - 2026-11-28: UniFi NFS `192.168.0.25` Cluster-weit → **NFSv4.1** (relative `/infra01/...`-Pfade)
 
+## [1.7.3] - 2026-12-27
+
+### Changed
+
+- Kapitel **Homepage**: Echo Show 10 Layout — größere Kacheln, weniger Nebeninfo, `?display=show`, Bookmarks **Medien** oben
+
 ## [1.7.2] - 2026-12-27
 
 ### Changed

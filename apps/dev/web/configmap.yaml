@@ -857,15 +857,15 @@ data:
     }
 
     body.nxk3-show .nxk3-robot-mascot {
-      width: 56px;
-      height: 56px;
+      width: 100px;
+      height: 100px;
       right: 0.7rem;
       bottom: 0.7rem;
     }
 
     body.nxk3-show .nxk3-robot-mascot canvas {
-      width: 56px !important;
-      height: 56px !important;
+      width: 100px !important;
+      height: 100px !important;
     }
   custom.js: |
     (() => {

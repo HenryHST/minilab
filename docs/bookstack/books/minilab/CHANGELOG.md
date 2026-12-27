@@ -2,6 +2,12 @@
 
 - 2026-11-28: UniFi NFS `192.168.0.25` Cluster-weit → **NFSv4.1** (relative `/infra01/...`-Pfade)
 
+## [1.7.4] - 2026-12-27
+
+### Changed
+
+- Kapitel **Homepage**: Echo-Show-Roboter wieder 100px, gleiche Größe wie auf dem Desktop
+
 ## [1.7.3] - 2026-12-27
 
 ### Changed

@@ -8,6 +8,7 @@ Self-hosted Git + **Lab container registry** (replaces Distribution `registry.st
 | Namespace | `forgejo` |
 | Sync wave | `3` (AppSet `dev`) |
 | Nodes | App: `worker=true`; Actions runner: sticky `minilab.hst/forgejo-runner=true` (DinD — no host `docker.sock`) |
+| Actions runner | `code.forgejo.org/forgejo/runner:13.3.0` + DinD `docker:29.10.2-dind` |
 | DB | SQLite on Longhorn (CNPG prep in values — not cut over) |
 | HTTPS | `https://git.stadthagen.dev` (Traefik) |
 | SSH | `git@git-ssh.stadthagen.dev:org/repo.git` — LB `192.168.0.218:22` → container `2222` (shared VIP with Mosquitto) |

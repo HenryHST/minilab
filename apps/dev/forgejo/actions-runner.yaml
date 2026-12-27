@@ -81,7 +81,7 @@ spec:
             limits:
               memory: 64Mi
         - name: runner-register
-          image: code.forgejo.org/forgejo/runner:6.4.0
+          image: code.forgejo.org/forgejo/runner:13.3.0
           imagePullPolicy: IfNotPresent
           command: ["/bin/bash", "-c"]
           args:
@@ -137,7 +137,7 @@ spec:
               memory: 128Mi
       containers:
         - name: runner
-          image: code.forgejo.org/forgejo/runner:6.4.0
+          image: code.forgejo.org/forgejo/runner:13.3.0
           imagePullPolicy: IfNotPresent
           command: ["/bin/bash", "-c"]
           args:

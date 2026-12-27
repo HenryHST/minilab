@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- **Forgejo Actions Runner** — Image `code.forgejo.org/forgejo/runner` **6.4.0 → 13.3.0** (Init `runner-register` + Container `runner`). DinD bleibt `docker:29.10.2-dind`. `forgejo-runner register` bleibt (in 13.x deprecated).
+
 ## [1.4.0] - 2026-12-26
 
 Bifrost und ApplicationSet `ki` sind live. Image-Pins folgen den Commits seit v1.3.0. Begleit-Releases: [Infra_LAB v2.4.0](https://github.com/HenryHST/Infra_LAB/releases/tag/v2.4.0), [minilab_b v0.2.0](https://github.com/HenryHST/minilab_b/releases/tag/v0.2.0). Plattform nxk3 läuft auf Kubernetes **v1.37.4**.

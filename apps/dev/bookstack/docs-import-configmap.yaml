@@ -284,7 +284,8 @@ data:
     # Include GitOps Import so the docs-import token can still list/upsert after ACL
     # is applied — otherwise every CronJob creates a new Familie / Wichtige Kontakte.
     FAMILIE_SHELF_NAME = "Familie"
-    FAMILIE_ACL_ROLE_NAMES = ("BookStack Admin", "BookStack Familie", "GitOps Import")
+    FAMILIE_ACL_ROLE_NAMES = ("BookStack Admin", "BookStack Familie", "GitOps Import", "MCP Read")
+    VIEW_ONLY_ACL_ROLES = {"MCP Read"}
     
     
     def die(msg: str, code: int = 1) -> None:
@@ -742,23 +743,25 @@ data:
         client: BookStackClient,
         content_type: str,
         content_id: int,
-        role_ids: list[int],
+        role_ids: list[tuple[int, str]],
         *,
         label: str,
     ) -> None:
         """Restrict content to role_ids with view+update (no public fallback)."""
         if content_id <= 0 and not client.dry_run:
             return
-        role_permissions = [
-            {
-                "role_id": rid,
-                "view": True,
-                "create": True,
-                "update": True,
-                "delete": False,
-            }
-            for rid in role_ids
-        ]
+        role_permissions = []
+        for rid, name in role_ids:
+            view_only = name in VIEW_ONLY_ACL_ROLES
+            role_permissions.append(
+                {
+                    "role_id": rid,
+                    "view": True,
+                    "create": not view_only,
+                    "update": not view_only,
+                    "delete": False,
+                }
+            )
         body = {
             "role_permissions": role_permissions,
             "fallback_permissions": {
@@ -779,7 +782,8 @@ data:
         if roles is None:
             return
         by_name = {str(r.get("display_name") or ""): r for r in roles}
-        missing = [n for n in FAMILIE_ACL_ROLE_NAMES if n not in by_name]
+        required = [n for n in FAMILIE_ACL_ROLE_NAMES if n not in VIEW_ONLY_ACL_ROLES]
+        missing = [n for n in required if n not in by_name]
         if missing:
             print(
                 f"WARN: missing BookStack roles {missing}; skip Familie content ACL "
@@ -787,7 +791,17 @@ data:
                 file=sys.stderr,
             )
             return
-        role_ids = [int(by_name[n]["id"]) for n in FAMILIE_ACL_ROLE_NAMES]
+        role_ids = [
+            (int(by_name[n]["id"]), n)
+            for n in FAMILIE_ACL_ROLE_NAMES
+            if n in by_name
+        ]
+        skipped = [n for n in FAMILIE_ACL_ROLE_NAMES if n not in by_name]
+        if skipped:
+            print(
+                f"WARN: missing view-only BookStack roles {skipped}; ACL continues without them",
+                file=sys.stderr,
+            )
         shelf_id = int(shelf.get("id") or 0)
         if shelf_id or client.dry_run:
             apply_content_acl(
@@ -1204,6 +1218,8 @@ data:
      *   - role "GitOps Import" + user gitops-import@localhost + API token "docs-import"
      *   - roles "BookStack Admin" / "BookStack Editor" / "BookStack Familie"
      *     (OIDC group display_name == role display_name for OIDC_USER_TO_GROUPS)
+     *   - role "MCP Read" + assign existing user mcp-read@localhost
+     *   - regenerate joint permissions so new roles can see content
      *   - app setting app-disable-comments=true (global comments off)
      */
     declare(strict_types=1);
@@ -1271,6 +1287,15 @@ data:
         'content-export',
     ];
 
+    $mcpReadPermissions = [
+        'access-api',
+        'content-export',
+        'bookshelf-view-all',
+        'book-view-all',
+        'chapter-view-all',
+        'page-view-all',
+    ];
+
     // Mirror default Admin / Editor permission sets (OIDC group names from Authentik TF).
     $adminPermissions = [
         'settings-manage', 'users-manage', 'user-roles-manage', 'restrictions-manage-all', 'restrictions-manage-own',
@@ -1312,6 +1337,7 @@ data:
     $familieRoleName = 'BookStack Familie';
     $adminRoleName = 'BookStack Admin';
     $editorRoleName = 'BookStack Editor';
+    $mcpReadRoleName = 'MCP Read';
     
     /** @var PermissionsRepo $permsRepo */
     $permsRepo = app(PermissionsRepo::class);
@@ -1377,6 +1403,12 @@ data:
         'OIDC group BookStack Familie — view/create/update + export, no delete',
         $familiePermissions,
     );
+    $upsertOidcRole(
+        $permsRepo,
+        $mcpReadRoleName,
+        'BookStack MCP read-only — view + API + export, no create',
+        $mcpReadPermissions,
+    );
 
     $user = User::query()->where('email', $email)->first();
     if ($user === null) {
@@ -1392,6 +1424,15 @@ data:
         $user->save();
         $user->roles()->sync([$role->id]);
         echo "USER updated id={$user->id}\n";
+    }
+
+    $mcpReadRole = Role::query()->where('display_name', $mcpReadRoleName)->first();
+    $mcpUser = User::query()->where('email', 'mcp-read@localhost')->first();
+    if ($mcpReadRole !== null && $mcpUser !== null) {
+        $mcpUser->roles()->sync([$mcpReadRole->id]);
+        echo "USER mcp-read assigned role id={$mcpReadRole->id}\n";
+    } elseif ($mcpUser === null) {
+        echo "WARN: user mcp-read@localhost missing; skip MCP Read role assign\n";
     }
     
     $token = ApiToken::query()
@@ -1420,6 +1461,9 @@ data:
 
     setting()->put('app-disable-comments', 'true');
     echo "SETTING app-disable-comments=true\n";
+
+    Artisan::call('bookstack:regenerate-permissions');
+    echo "PERMISSIONS regenerated\n";
 
     echo "OK\n";
   gitops-bootstrap.sh: |

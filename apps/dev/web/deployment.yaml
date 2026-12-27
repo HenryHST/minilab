@@ -33,7 +33,7 @@ spec:
           # Digest-only linux/amd64 pin. Tag+digest still resolved to the multi-arch
           # index on some Talos nodes (exec format error); digest-only works.
           # v2.8.0 linux/amd64
-          image: ghcr.io/gethomepage/homepage@sha256:0faaf674005720770dfb9ecd96776c34a31d0158e69ec6655e2bfbee58bdad5f
+          image: ghcr.io/gethomepage/homepage@sha256:c9971307e471765dcab92e25358c9c0842abda442d8e03ff43d00d0eb03b1873
           ports:
             - containerPort: 3000
           env:

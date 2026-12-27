@@ -43,9 +43,12 @@ CHAPTER_MD_RE = re.compile(r"^\d{2}-.+\.md$")
 # Relative markdown images: ![alt](media/foo.png) — not http(s)/data:/absolute uploads
 MD_IMAGE_RE = re.compile(r"!\[([^\]]*)\]\(([^)]+)\)")
 
-# Content ACL: only these roles see/edit shelf Familie (+ its books).
+# Content ACL for shelf Familie (+ its books).
+# Include GitOps Import so the docs-import token can still list/upsert after ACL
+# is applied — otherwise every CronJob creates a new Familie / Wichtige Kontakte.
 FAMILIE_SHELF_NAME = "Familie"
-FAMILIE_ACL_ROLE_NAMES = ("BookStack Admin", "BookStack Familie")
+FAMILIE_ACL_ROLE_NAMES = ("BookStack Admin", "BookStack Familie", "GitOps Import", "MCP Read")
+VIEW_ONLY_ACL_ROLES = {"MCP Read"}
 
 # region agent log
 _DEBUG_LOG = os.environ.get(
@@ -413,6 +416,14 @@ def embed_local_images(
             print(f"      WARN: image not found: {path_part}", file=sys.stderr)
             missing += 1
             continue
+        suffix = img_path.suffix.lower()
+        if suffix not in {".jpg", ".jpeg", ".png", ".apng", ".gif", ".webp", ".avif"}:
+            print(
+                f"      WARN: skip gallery image type {suffix or img_path.name} ({path_part})",
+                file=sys.stderr,
+            )
+            missing += 1
+            continue
         if client.dry_run:
             replacement = f"![{alt}](/uploads/images/gallery/dry-run/{img_path.name})"
             out = out[: m.start()] + replacement + out[m.end() :]
@@ -653,23 +664,25 @@ def apply_content_acl(
     client: BookStackClient,
     content_type: str,
     content_id: int,
-    role_ids: list[int],
+    role_ids: list[tuple[int, str]],
     *,
     label: str,
 ) -> None:
     """Restrict content to role_ids with view+update (no public fallback)."""
     if content_id <= 0 and not client.dry_run:
         return
-    role_permissions = [
-        {
-            "role_id": rid,
-            "view": True,
-            "create": True,
-            "update": True,
-            "delete": False,
-        }
-        for rid in role_ids
-    ]
+    role_permissions = []
+    for rid, name in role_ids:
+        view_only = name in VIEW_ONLY_ACL_ROLES
+        role_permissions.append(
+            {
+                "role_id": rid,
+                "view": True,
+                "create": not view_only,
+                "update": not view_only,
+                "delete": False,
+            }
+        )
     body = {
         "role_permissions": role_permissions,
         "fallback_permissions": {
@@ -690,7 +703,8 @@ def apply_familie_acl(client: BookStackClient, shelf: dict, book: dict | None) -
     if roles is None:
         return
     by_name = {str(r.get("display_name") or ""): r for r in roles}
-    missing = [n for n in FAMILIE_ACL_ROLE_NAMES if n not in by_name]
+    required = [n for n in FAMILIE_ACL_ROLE_NAMES if n not in VIEW_ONLY_ACL_ROLES]
+    missing = [n for n in required if n not in by_name]
     if missing:
         print(
             f"WARN: missing BookStack roles {missing}; skip Familie content ACL "
@@ -698,7 +712,17 @@ def apply_familie_acl(client: BookStackClient, shelf: dict, book: dict | None) -
             file=sys.stderr,
         )
         return
-    role_ids = [int(by_name[n]["id"]) for n in FAMILIE_ACL_ROLE_NAMES]
+    role_ids = [
+        (int(by_name[n]["id"]), n)
+        for n in FAMILIE_ACL_ROLE_NAMES
+        if n in by_name
+    ]
+    skipped = [n for n in FAMILIE_ACL_ROLE_NAMES if n not in by_name]
+    if skipped:
+        print(
+            f"WARN: missing view-only BookStack roles {skipped}; ACL continues without them",
+            file=sys.stderr,
+        )
     shelf_id = int(shelf.get("id") or 0)
     if shelf_id or client.dry_run:
         apply_content_acl(

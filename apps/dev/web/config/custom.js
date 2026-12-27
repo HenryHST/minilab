@@ -374,6 +374,15 @@ createRoot(mountEl).render(React.createElement(Mascot));
     });
   }
 
+  function tagBookmarkGroups() {
+    document.querySelectorAll(".bookmark-group").forEach((group) => {
+      const name = group.querySelector(".bookmark-group-name")?.textContent?.trim();
+      if (name) {
+        group.setAttribute("data-nxk3-bookmark", name);
+      }
+    });
+  }
+
   function ensureStatusToggle() {
     const header = document.getElementById("information-widgets");
     const mount = document.getElementById("information-widgets-right") || header;
@@ -424,6 +433,7 @@ createRoot(mountEl).render(React.createElement(Mascot));
 
   function enhanceDashboard() {
     tagServiceGroups();
+    tagBookmarkGroups();
     ensureStatusToggle();
     ensureGatusToggle();
   }

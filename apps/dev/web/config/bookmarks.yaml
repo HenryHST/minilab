@@ -13,8 +13,12 @@
     - icon: si-github-#FFFFFF
       href: https://github.com/HenryHST/minilab
 
-- Developer:
-    - Github:
-        - abbr: GH
-          icon: si-github-#FFFFFF
-          href: https://github.com/
+- Medien:
+  - ZDF:
+    - icon: mdi-play-circle-#FA7D19
+      href: https://www.zdf.de
+      description: ZDFmediathek
+  - ARD:
+    - icon: mdi-play-circle-#003C7D
+      href: https://www.ardmediathek.de
+      description: ARD Mediathek

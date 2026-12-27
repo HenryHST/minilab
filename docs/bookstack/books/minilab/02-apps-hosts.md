@@ -25,7 +25,7 @@ Kurzübersicht der User-Apps (Details und Sync Waves: Root-README im Git-Repo).
 | BookStack MCP | (kein eigener Host) | Cluster-HTTP, Lese-Allowlist; Bucket `ki` |
 | Kubernetes MCP | (kein eigener Host) | Cluster-HTTP, ClusterRole `view`; Bucket `ki` |
 | Vaultwarden | vw-ext.stadthagen.dev (LAN `vaultwarden.` → Redirect) | Passwort-Safe, SSO |
-| Web (Homepage) | web.stadthagen.dev | Startseite / Widgets; Gruppen Lab/Apps/Tools/KI/Monitoring, Duo-Dashboard → [Homepage](09-homepage-robot-heads.md) |
+| Web (Homepage) | web.stadthagen.dev | Startseite / Widgets; Gruppen Lab/Apps/Tools/KI/Monitoring, Bookmarks Repositories/Medien, Duo-Dashboard → [Homepage](09-homepage-robot-heads.md) |
 | Silo | silo.stadthagen.dev | Media streaming, Authentik OIDC |
 | Gatus | status.stadthagen.dev | Health-Dashboard, Authentik OIDC, CloudNativePG |
 | Draw.io | drawio.stadthagen.dev | Diagramme |

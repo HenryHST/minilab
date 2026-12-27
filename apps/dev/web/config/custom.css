@@ -1,7 +1,12 @@
 /* Service cards — squircle when corner-shape is supported */
-.service-card {
+.service-card,
+.bookmark-group .bookmark > a {
   border-radius: 1.25rem;
   corner-shape: squircle;
+}
+
+.bookmark-group .bookmark > a {
+  min-height: 44px;
 }
 
 /* Auth / version badges (SSO / OIDC / FA / version) — injected by custom.js */
@@ -160,6 +165,17 @@ body:not(.nxk3-status-open) #widgets-wrap .information-widget-error {
   padding-bottom: 5.5rem;
 }
 
+.bookmark-group {
+  min-width: 0;
+}
+
+/* Homepage applies columns: 2 only from md (768px); keep compact cards on inner Duo. */
+@media (min-width: 601px) {
+  .bookmark-group ul.grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* Inner landscape / desktop: two panes at the Duo crease (~900px) */
 @media (min-width: 900px) {
   #layout-groups {
@@ -199,6 +215,46 @@ body:not(.nxk3-status-open) #widgets-wrap .information-widget-error {
     grid-column: 2;
     grid-row: 3;
   }
+
+  /* Layout entries mix bookmark groups into #layout-groups; keep them below the service panes. */
+  #layout-groups .bookmark-group {
+    flex: none;
+    width: 100%;
+    max-width: none;
+  }
+
+  #layout-groups .bookmark-group[data-nxk3-bookmark="Repositories"] {
+    grid-column: 1;
+    grid-row: 4;
+  }
+
+  #layout-groups .bookmark-group[data-nxk3-bookmark="Medien"] {
+    grid-column: 2;
+    grid-row: 4;
+  }
+
+  #bookmarks {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 0.75rem;
+    align-items: start;
+  }
+
+  #bookmarks .bookmark-group {
+    flex: none;
+    width: 100%;
+    max-width: none;
+  }
+
+  #bookmarks .bookmark-group[data-nxk3-bookmark="Repositories"] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  #bookmarks .bookmark-group[data-nxk3-bookmark="Medien"] {
+    grid-column: 2;
+    grid-row: 1;
+  }
 }
 
 /* Inner Duo: smaller robot so cards stay readable */
@@ -226,7 +282,8 @@ body:not(.nxk3-status-open) #widgets-wrap .information-widget-error {
     margin: 0.75rem;
   }
 
-  .service-card {
+  .service-card,
+  .bookmark-group .bookmark > a {
     padding: 0.4rem 0.5rem;
   }
 }
@@ -252,12 +309,19 @@ body:not(.nxk3-status-open) #widgets-wrap .information-widget-error {
     padding-bottom: 4.5rem;
   }
 
-  .service-description {
+  .service-description,
+  .bookmark-description {
     display: none;
   }
 
-  .service-card {
+  .service-card,
+  .bookmark-group .bookmark > a {
     min-height: 44px;
+  }
+
+  .bookmark-group {
+    max-width: 100%;
+    min-width: 0;
   }
 
   .services-group {
@@ -356,7 +420,8 @@ body:not(.nxk3-status-open) #widgets-wrap .information-widget-error {
     hyphens: auto;
   }
 
-  .service-card {
+  .service-card,
+  .bookmark-group .bookmark > a {
     padding: 0.45rem 0.5rem;
   }
 

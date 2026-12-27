@@ -1,12 +1,12 @@
 ---
 title: Homepage
-book_version: "1.7.1"
+book_version: "1.7.2"
 updated: "2026-12-27"
 ---
 
 # Homepage
 
-> **Buch** v1.7.1 · Stand: 2026-12-27
+> **Buch** v1.7.2 · Stand: 2026-12-27
 
 [web.stadthagen.dev](https://web.stadthagen.dev) ist die gethomepage-Instanz (Argo App `web`, Namespace `homepage`). Custom-Verhalten sitzt in `config/custom.js` / `config/custom.css` und muss in ConfigMap `homepage-config` mitlanden.
 
@@ -37,7 +37,18 @@ Quelle: [`apps/dev/web/config/services.yaml`](../../../../apps/dev/web/config/se
 - Die Traefik-Manager-Kachel (`traefik.stadthagen.dev`) ist entfernt.
 - Kacheln, die Auth- oder Versions-Badges bekommen sollen, brauchen ein **`id:`** (wird Element-`id` auf der Service-Card). Ohne `id` greift die Badge-Injection in `custom.js` nicht.
 
-Nach jeder Änderung an `config/services.yaml` oder `custom.js`: `node apps/dev/web/scripts/sync-homepage-versions.mjs` (schreibt die Blöcke in [`configmap.yaml`](../../../../apps/dev/web/configmap.yaml)). `settings.yaml`, `widgets.yaml` und `custom.css` weiter von Hand in die ConfigMap übernehmen (Argo-SoT).
+Nach jeder Änderung an `config/services.yaml` oder `custom.js`: `node apps/dev/web/scripts/sync-homepage-versions.mjs` (schreibt die Blöcke in [`configmap.yaml`](../../../../apps/dev/web/configmap.yaml)). `bookmarks.yaml`, `settings.yaml`, `widgets.yaml` und `custom.css` weiter von Hand in die ConfigMap übernehmen (Argo-SoT).
+
+## Bookmarks
+
+Quelle: [`apps/dev/web/config/bookmarks.yaml`](../../../../apps/dev/web/config/bookmarks.yaml).
+
+| Gruppe | Links |
+|--------|--------|
+| **Repositories** | Devops-labs, Dotfiles, Cheat-Sheets, minilab |
+| **Medien** | ZDF (`https://www.zdf.de`, ZDFmediathek), ARD (`https://www.ardmediathek.de`) |
+
+Die Gruppe **Developer** ist entfernt. Layout in [`settings.yaml`](../../../../apps/dev/web/config/settings.yaml): Header, Icons, `style: row`, `columns: 2`. Homepage mischt diese Layout-Gruppen in `#layout-groups`. Ab 900px stehen Repositories links und Medien rechts unter den Service-Flächen. `custom.js` setzt `data-nxk3-bookmark`.
 
 ## Duo-Dashboard
 
@@ -47,14 +58,14 @@ Header zeigt CPU, RAM und Uhr. Disk, Kubernetes, Longhorn und UniFi liegen hinte
 
 Breakpoints in [`custom.css`](../../../../apps/dev/web/config/custom.css) (kein User-Agent-Sniffing):
 
-- `@media (max-width: 600px)` — äußeres Duo / schmale Telefone: Beschreibungen und Service-Widgets aus, Tools als 3er-Icon-Raster, Robot 48px
+- `@media (max-width: 600px)` — äußeres Duo / schmale Telefone: Beschreibungen und Service-Widgets aus, Tools als 3er-Icon-Raster, Bookmark-Beschreibungen aus, Robot 48px
 - `@media (max-width: 420px)` — äußeres Hochformat (~382) / Split View (~385)
 - `@media (max-height: 400px) and (max-width: 700px)` — äußeres Querformat (~594 × 368)
 - `@media (max-width: 999px)` — Robot 64px auf dem inneren Duo
 - `@media (min-width: 601px) and (max-width: 899px)` — inneres Hochformat (~669), eine Gruppenspalte
-- `@media (min-width: 900px)` — inneres Querformat (~951) und Desktop: links Lab + Monitoring, rechts Apps + Tools + KI
+- `@media (min-width: 900px)` — inneres Querformat (~951) und Desktop: links Lab + Monitoring, rechts Apps + Tools + KI; darunter links Repositories, rechts Medien
 
-`custom.js` setzt `data-nxk3-group` an den Service-Gruppen, den Status-Toggle und den Gatus-Aufklapper. BookStack nutzt weiter dieselben Verdichtungs-Breakpoints 600 / 420.
+`custom.js` setzt `data-nxk3-group` an den Service-Gruppen, `data-nxk3-bookmark` an den Bookmark-Gruppen, den Status-Toggle und den Gatus-Aufklapper. BookStack nutzt weiter dieselben Verdichtungs-Breakpoints 600 / 420.
 
 ## Auth- & Versions-Badges
 
@@ -129,6 +140,7 @@ Poll alle **10 s**; bei Tab `visibilityState === hidden` pausiert der Poll. To
 | Datei | Rolle |
 |-------|--------|
 | [`apps/dev/web/config/services.yaml`](../../../../apps/dev/web/config/services.yaml) | Kachel-Liste inkl. `id:` für Badges |
+| [`apps/dev/web/config/bookmarks.yaml`](../../../../apps/dev/web/config/bookmarks.yaml) | Bookmark-Gruppen Repositories und Medien |
 | [`apps/dev/web/config/custom.js`](../../../../apps/dev/web/config/custom.js) | Auth- + Versions-Badges + Robot-Mount (lokales ESM) |
 | [`apps/dev/web/scripts/sync-homepage-versions.mjs`](../../../../apps/dev/web/scripts/sync-homepage-versions.mjs) | Schreibt `VERSION_BADGES` und zieht `services.yaml` / `custom.js` in die ConfigMap |
 | [`apps/dev/web/config/custom.css`](../../../../apps/dev/web/config/custom.css) | Badge-Styles, Squircle, `.nxk3-robot-mascot`, Duo-Dashboard |
@@ -196,9 +208,11 @@ Argo CD AppSet `dev` → Pfad `apps/dev/web` synct dasselbe. Browser: hart neu l
 ```bash
 curl -sk https://web.stadthagen.dev/vendor/nxk3-robot.mjs | head -c 80
 curl -sk https://web.stadthagen.dev/api/config/custom.js | grep -E 'vendor/nxk3-robot|antenna|speed|VERSION_BADGES|AUTH_BADGES'
-curl -sk https://web.stadthagen.dev/api/config/custom.css | grep -E 'auth-badge--version|corner-shape|data-nxk3-group|nxk3-status-toggle'
+curl -sk https://web.stadthagen.dev/api/config/custom.css | grep -E 'auth-badge--version|corner-shape|data-nxk3-group|data-nxk3-bookmark|nxk3-status-toggle'
 # services: fünf Gruppen, Silo unter Apps, kein Traefik-Host
 kubectl -n homepage get cm homepage-config -o jsonpath='{.data.services\.yaml}' | grep -E '^- (Lab|Apps|Tools|KI|Monitoring):|id: silo|traefik\.stadthagen'
+# bookmarks: Repositories + Medien, kein Developer
+kubectl -n homepage get cm homepage-config -o jsonpath='{.data.bookmarks\.yaml}' | grep -E '^- (Repositories|Medien):|zdf\.de|ardmediathek|Developer'
 # Mirror (auth): Tags inkl. v0.3.0
 # Renovate: packageRules groupName homepage-robot-vendor
 curl -sk https://web.stadthagen.dev/api/widgets/kubernetes?lang=de | \

@@ -36,3 +36,13 @@ layout:
   Monitoring:
     header: true
     icon: mdi-list-status-#FFFFFF
+  Repositories:
+    header: true
+    icon: mdi-github-#FFFFFF
+    style: row
+    columns: 2
+  Medien:
+    header: true
+    icon: mdi-television-play-#FFFFFF
+    style: row
+    columns: 2

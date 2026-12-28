@@ -157,6 +157,8 @@ meilisearch:
     existingMasterKeySecret: karakeep-meilesearch
   environment:
     MEILI_ENV: production
+    # One-shot DB migrate 1.54.3 → 1.60.1. Remove after Meilisearch is Ready.
+    MEILI_UPGRADE_DB: "true"
   persistence:
     enabled: true
     size: 5Gi

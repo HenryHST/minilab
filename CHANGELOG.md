@@ -9,6 +9,14 @@ All notable changes to this project will be documented in this file.
 - **BookStack Import minilab_b** — Source `minilab-b-docs` klont `https://github.com/HenryHST/minilab_b.git` (`docs/bookstack/books`). Damit kommen Silo **2.0.0**, Audiobookshelf, Sonarr und Radarr ins Wiki. PAT braucht `contents:read` auf minilab_b.
 - **Sonarr / Radarr ExternalAuth** — Day-0 Blueprints `day0-sonarr` / `day0-radarr`, Outposts `ak-outpost-sonarr` / `ak-outpost-radarr`. ReferenceGrant für Namespaces `sonarr`/`radarr`. Gatus SSO-Checks erwarten **302**; `/ping` bleibt **200**. HTTPRoutes liegen in minilab_b.
 
+### Fixed
+
+- **Gateway** — retired Listener `https-vw-restore` entfernt (Secret `vw-restore-tls` fehlt, Gateway sonst Degraded).
+- **otel-collector** — ungültiges `resource_to_telemetry_conversion` für contrib 0.167 entfernt.
+- **authentik-pg** — Git-Spec entspricht dem live Recovery-Cluster (48Gi, StorageClass `longhorn`).
+- **CNPG Backup-Alert** — gatus/`status` gilt erst nach 26h als stale (täglicher Snapshot).
+- **karakeep Meilisearch** — `MEILI_UPGRADE_DB` für DB 1.54.3 → Engine 1.60.1.
+
 ### Changed
 
 - **Forgejo Actions Runner** — Image `code.forgejo.org/forgejo/runner` **6.4.0 → 13.3.0** (Init `runner-register` + Container `runner`). DinD bleibt `docker:29.10.2-dind`. `forgejo-runner register` bleibt (in 13.x deprecated).

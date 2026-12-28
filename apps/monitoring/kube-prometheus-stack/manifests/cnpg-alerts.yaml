@@ -59,21 +59,33 @@ spec:
         # Timestamp is only reported by the instance that took the backup (others report 0).
         - alert: CloudNativePGBackupStale
           expr: |
-            time() - max by (namespace, cluster) (
-              cnpg_collector_last_available_backup_timestamp
-            ) > 8 * 3600
-            and max by (namespace, cluster) (
-              cnpg_collector_last_available_backup_timestamp
-            ) > 0
+            (
+              time() - max by (namespace, cluster) (
+                cnpg_collector_last_available_backup_timestamp{namespace!="status"}
+              ) > 8 * 3600
+              and max by (namespace, cluster) (
+                cnpg_collector_last_available_backup_timestamp{namespace!="status"}
+              ) > 0
+            )
+            or
+            (
+              time() - max by (namespace, cluster) (
+                cnpg_collector_last_available_backup_timestamp{namespace="status"}
+              ) > 26 * 3600
+              and max by (namespace, cluster) (
+                cnpg_collector_last_available_backup_timestamp{namespace="status"}
+              ) > 0
+            )
           for: 15m
           labels:
             severity: warning
             source: prometheus
           annotations:
-            summary: 'CloudNativePG {{ $labels.namespace }}/{{ $labels.cluster }} has no successful backup for 8h'
+            summary: 'CloudNativePG {{ $labels.namespace }}/{{ $labels.cluster }} has no successful backup in time'
             description: |
-              Last successful backup is older than the 6-hour VolumeSnapshot schedule
-              (and optional daily plugin base backup).
+              Last successful backup is older than the cluster schedule:
+              8h for the 6-hour VolumeSnapshot clusters, 26h for gatus in namespace status
+              (daily 06:15 UTC snapshot; 6h snapshots ballooned Longhorn actualSize).
               Check: kubectl -n {{ $labels.namespace }} get backup,scheduledbackup
 
         - alert: PGBackupStale

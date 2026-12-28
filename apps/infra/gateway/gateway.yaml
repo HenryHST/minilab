@@ -538,19 +538,6 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
-    - name: https-vw-restore
-      protocol: HTTPS
-      port: 443
-      hostname: "vw-restore.stadthagen.dev"
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - kind: Secret
-            name: vw-restore-tls
-            namespace: vaultwarden
-      allowedRoutes:
-        namespaces:
-          from: All
     - name: https-web
       protocol: HTTPS
       port: 443

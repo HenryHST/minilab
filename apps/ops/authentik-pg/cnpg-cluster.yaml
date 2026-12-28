@@ -32,25 +32,34 @@ spec:
   certificates:
     serverCASecret: authentik-pg-server-tls
     serverTLSSecret: authentik-pg-server-tls
-  # initdb is the greenfield bootstrap. The live cluster is recovery;
-  # Application authentik-pg ignores /spec/bootstrap so a sync does not
-  # mix initdb into the existing object (CNPG rejects that).
+  # Live cluster was recovered from Barman. Git must match that bootstrap:
+  # Argo ServerSideApply dry-run still sends /spec/bootstrap, and CNPG rejects
+  # mixing initdb into the existing recovery object (ComparisonError / Sync Unknown).
   bootstrap:
-    initdb:
+    recovery:
       database: authentik
       owner: authentik
       secret:
         name: authentik-credentials
+      source: authentik-pg-backup
+  externalClusters:
+    - name: authentik-pg-backup
+      plugin:
+        enabled: true
+        isWALArchiver: false
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: authentik-pg-wal
+          serverName: authentik-pg
   storage:
-    # Measured 2026-12-03: pg_database_size(authentik) = 164 MB,
-    # Longhorn actualSize ≈ 3.9 GiB. 10Gi is the create size (data + WAL buffer).
-    # Longhorn cannot shrink the existing 48Gi PVC; this value applies on the
-    # next volume create. A sync against the live 48Gi object is rejected.
-    size: 10Gi
+    # Live PVC is 48Gi on StorageClass longhorn. Longhorn cannot shrink that
+    # volume, and a StorageClass change is rejected on the existing cluster.
+    # 10Gi / longhorn-authentik-pg remain the greenfield create size.
+    size: 48Gi
     # Replica count is a StorageClass parameter. PVC annotation
     # longhorn.io/numberOfReplicas is ignored by this Longhorn.
     # Global class `longhorn` stays at numberOfReplicas=3.
-    storageClass: longhorn-authentik-pg
+    storageClass: longhorn
   affinity:
     nodeSelector:
       worker: "true"

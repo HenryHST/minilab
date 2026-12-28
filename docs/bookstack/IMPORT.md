@@ -127,9 +127,27 @@ Manifeste: `apps/ops/newt/`. Argo App `newt` (Wave 0).
 
 ## 4f. Silo
 
-Der Betrieb liegt in minilab_b. Der BookStack-Import dieser Kapitel kommt aus [`docs/bookstack/books/silo`](https://github.com/HenryHST/minilab_b/tree/main/docs/bookstack/books/silo) (**v1.1.0**): Übersicht, Deploy & Verify, OIDC mit Authentik, Storage & Libraries, Quellen.
+Der Betrieb liegt in minilab_b. Der BookStack-Import dieser Kapitel kommt aus [`docs/bookstack/books/silo`](https://github.com/HenryHST/minilab_b/tree/main/docs/bookstack/books/silo) (**v2.0.0**), Source `minilab-b-docs`:
 
-Manifeste: minilab_b `apps/fun/silo`. Argo ApplicationSet `fun`. Dieses Repo hat unter `books/silo/` nur den Hinweis. Gateway und Gatus bleiben hier. IdP-Kurzform: Infra_LAB Authentik Runtime Kap. Integrate Silo.
+1. Übersicht & Abgrenzung
+2. Architektur & Laufzeit
+3. Ownership
+4. Day-0 Deploy
+5. Secrets
+6. OIDC mit Authentik
+7. Storage & Libraries
+8. Plugins & Provisioning
+9. Requests mit Sonarr / Radarr
+10. Live-TV GitOps
+11. Live-TV Betrieb
+12. Abs-compat & Clients
+13. Backup & Restore
+14. Observability
+15. Day-2 Betrieb
+16. Troubleshooting
+17. Quellen
+
+Manifeste: minilab_b `apps/fun/silo`. Argo ApplicationSet `fun`. Dieses Repo hat unter `books/silo/` nur den Hinweis. Gateway und Gatus bleiben hier. IdP-Kurzform: Infra_LAB Authentik Runtime Kap. Integrate Silo. Diagramm-PNGs liegen unter minilab_b `docs/diagrams/silo/exports/`; der Importer lädt relative Bilder unter `docs/` in die Galerie. PAT `GIT_TOKEN` braucht `contents:read` auf minilab_b.
 
 ## 4g. Overlook
 
@@ -144,13 +162,13 @@ Manifeste: `apps/monitoring/overlook/`. Argo Application `overlook` (Application
 
 ## 4h. Audiobookshelf
 
-Der Betrieb liegt in minilab_b. Der BookStack-Import dieser Kapitel kommt aus [`docs/bookstack/books/audiobookshelf`](https://github.com/HenryHST/minilab_b/tree/main/docs/bookstack/books/audiobookshelf) (**v1.2.0**): Übersicht, Deploy & Verify, Quellen.
+Der Betrieb liegt in minilab_b. Der BookStack-Import dieser Kapitel kommt aus [`docs/bookstack/books/audiobookshelf`](https://github.com/HenryHST/minilab_b/tree/main/docs/bookstack/books/audiobookshelf) (**v1.2.0**), Source `minilab-b-docs`: Übersicht, Deploy & Verify, Quellen. Dieselbe Source importiert auch Sonarr und Radarr aus minilab_b.
 
 Manifeste: minilab_b `apps/fun/audiobookshelf`. Argo ApplicationSet `fun`. Dieses Repo hat unter `books/audiobookshelf/` nur den Hinweis. Gateway, Gatus, Overlook und die Homepage-Kachel bleiben hier. Secrets und die Authentik-App bleiben in Infra_LAB.
 
 ## 5. Automatischer Import (empfohlen)
 
-Cluster-CronJob / PostSync in [`apps/dev/bookstack/`](../../apps/dev/bookstack/) synct Git-Sources (Infra_LAB + minilab) per REST Upsert + SemVer-Gate. Script: [`scripts/bookstack-import/import_books.py`](../../scripts/bookstack-import/import_books.py). Pro Ordner: `meta.yaml` (`book`, `shelf`, optional `mode: files_as_books`).
+Cluster-CronJob / PostSync in [`apps/dev/bookstack/`](../../apps/dev/bookstack/) synct Git-Sources (Infra_LAB + minilab + minilab_b) per REST Upsert + SemVer-Gate. Script: [`scripts/bookstack-import/import_books.py`](../../scripts/bookstack-import/import_books.py). Pro Ordner: `meta.yaml` (`book`, `shelf`, optional `mode: files_as_books`).
 
 ### Einmalig: SecretSpec (Infra_LAB) — User/Rolle/Token auto
 

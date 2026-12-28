@@ -27,6 +27,14 @@ data:
           ref: main
           depth: 1
         books_subdir: docs/bookstack/books
+      - id: minilab-b-docs
+        type: git
+        enabled: true
+        git:
+          url: https://github.com/HenryHST/minilab_b.git
+          ref: main
+          depth: 1
+        books_subdir: docs/bookstack/books
       # Prepared — disabled in v1:
       - id: example-extra-git
         type: git

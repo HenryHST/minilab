@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- **BookStack Import minilab_b** — Source `minilab-b-docs` klont `https://github.com/HenryHST/minilab_b.git` (`docs/bookstack/books`). Damit kommen Silo **2.0.0**, Audiobookshelf, Sonarr und Radarr ins Wiki. PAT braucht `contents:read` auf minilab_b.
 - **Sonarr / Radarr ExternalAuth** — Day-0 Blueprints `day0-sonarr` / `day0-radarr`, Outposts `ak-outpost-sonarr` / `ak-outpost-radarr`. ReferenceGrant für Namespaces `sonarr`/`radarr`. Gatus SSO-Checks erwarten **302**; `/ping` bleibt **200**. HTTPRoutes liegen in minilab_b.
 
 ### Changed

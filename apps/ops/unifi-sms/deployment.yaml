@@ -36,7 +36,7 @@ spec:
         - name: unifi-sms
           # Pin digest after Forgejo image.yml — see README.md
           # semver: 0.1.9
-          image: git.stadthagen.dev/ops/unifi-sms:0.1.9@sha256:7aaf2d95a83f73d146493ef5b870c2005ff53631f481ef6765495cb4dc9aee3d
+          image: git.stadthagen.dev/ops/unifi-sms:0.1.9@sha256:b4116b539d40f59dd7d495dd6bc2c101a8d5cfd430457b348f29d685dc32e7db
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

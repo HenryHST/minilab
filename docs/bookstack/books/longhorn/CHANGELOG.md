@@ -1,5 +1,13 @@
 # Changelog — Buch Longhorn
 
+## [1.4.0] - 2026-12-29
+
+### Changed
+
+- Chart **v1.13.1**, Datenpfad `/var/mnt/longhorn`, Over-Provisioning **150**
+- Backup-Target RustFS S3; NFS nur noch Rollback
+- Verify liest `BackupTarget` `default` statt des entfernten Settings `backup-target`
+
 ## [1.3.0] - 2026-12-10
 
 ### Added

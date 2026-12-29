@@ -1,6 +1,6 @@
 ---
 title: Onboarding
-book_version: "1.1.0"
+book_version: "1.4.0"
 ---
 
 # Onboarding
@@ -35,7 +35,7 @@ flowchart LR
 
 ## Schritte
 
-1. **Größe.** So klein wie der Datenbestand erlaubt. Drei Replikate belegen auf den Worker-Disks etwa das Dreifache. Die Disks sind etwa 32Gi, Over-Provisioning 200 Prozent ist schon angehoben.
+1. **Größe.** So klein wie der Datenbestand erlaubt. Drei Replikate belegen auf den Worker-Disks etwa das Dreifache. Die Disks sind etwa 86Gi User-Volumes, Over-Provisioning steht auf 150 Prozent.
 2. **Probe.** Ein Wegwerf-PVC in derselben Größe und Klasse `longhorn`. Name eindeutig, nicht der der App.
 3. **Bound.** `kubectl get pvc` zeigt `Bound`. Erst dann die App anlegen oder umstellen.
 4. **Pending.** Das Probe-PVC löschen und aufhören. Die App nicht auf diese Klasse legen. Ein zweites Volume verschärft den Platzmangel.

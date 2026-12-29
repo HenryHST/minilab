@@ -1,16 +1,16 @@
 ---
 title: Deploy und Verify
-book_version: "1.2.0"
+book_version: "1.4.0"
 ---
 
 # Deploy und Verify
 
 ## Voraussetzungen
 
-1. ApplicationSet `infra` enthält `longhorn` (Wave 1, `extras: true`, Chart `v1.13.0`).
+1. ApplicationSet `infra` enthält `longhorn` (Wave 1, `extras: true`, Chart `v1.13.1`).
 2. AppProject `infra` erlaubt Destination `longhorn-system`.
-3. Nodes `nxk3-w01` bis `w03` tragen `node.longhorn.io/create-default-disk=true`.
-4. Der NFS-Export `192.168.0.25:/infra01/longhorn-backups` ist mit NFSv4.1 (`vers=4.1`, Pfad `/infra01/...`) erreichbar.
+3. Proxmox-Worker tragen `node.longhorn.io/create-default-disk=true`. Datenpfad `/var/mnt/longhorn`.
+4. Backup-Target ist `s3://longhorn-backups@us-east-1/` auf RustFS `pi7cl` (`192.168.0.107:9000`). NFS bleibt nur Rollback.
 
 ## Sync
 

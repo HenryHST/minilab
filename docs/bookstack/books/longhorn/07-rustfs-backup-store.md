@@ -1,12 +1,12 @@
 ---
 title: RustFS Backup Store
-book_version: "1.3.0"
+book_version: "1.4.0"
 ---
 
 
 # RustFS Backup Store (pi7cl)
 
-> **Buch** v1.3.0 · Stand: 2026-12-10
+> **Buch** v1.4.0 · Stand: 2026-12-29
 
 Longhorn speichert Volume-Backups in einem **S3-kompatiblen** Store auf dem Raspberry Pi **pi7cl** (Debian 13, feste IP `192.168.0.107`).
 
@@ -47,8 +47,8 @@ Secret-Keys: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINTS=http:/
 curl -sf http://192.168.0.107:9000/health
 kubectl get node pi7cl -o wide
 kubectl -n longhorn-system get secret longhorn-backup-s3
-kubectl -n longhorn-system get settings.longhorn.io backup-target -o jsonpath='{.value}{"\n"}'
-# Longhorn UI / BackupTarget CR: Available
+kubectl -n longhorn-system get backuptargets.longhorn.io default
+# Longhorn UI / BackupTarget CR default: Available
 ```
 
 ## Rollback (NFS)

@@ -1,6 +1,6 @@
 ---
 title: Snapshots und Backup
-book_version: "1.1.0"
+book_version: "1.4.0"
 ---
 
 # Snapshots und Backup
@@ -9,7 +9,7 @@ Drei Kopien, drei verschiedene Wege. Sie ersetzen sich nicht.
 
 | | Snapshot | Longhorn-Backup | App-Dump |
 |--|--|--|--|
-| Was | CSI-VolumeSnapshot auf dem Volume | Kopie zum NAS | `pg_dump` oder Archiv der App |
+| Was | CSI-VolumeSnapshot auf dem Volume | Kopie nach RustFS S3 | `pg_dump` oder Archiv der App |
 | Klasse / Ziel | `VolumeSnapshotClass` `longhorn`, `type: snap` | `s3://longhorn-backups@us-east-1/` → RustFS `pi7cl` (`192.168.0.107:9000`) | eigener NFS-Export der App |
 | Beispiel | Termix `ScheduledBackup` `termix-snapshot` | Backup-Target in den Longhorn-Settings | `termix-backup-cron` nach `termix-backups` |
 | Restore | neuer Cluster oder PVC aus dem Snapshot | Longhorn-Restore aus dem Backup-Target | SQL oder das Restore-Job der App |

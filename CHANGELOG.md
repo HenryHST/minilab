@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-29
+
+Plattform nxk3 läuft auf Kubernetes **v1.38.0**. Longhorn bleibt **1.13.1**. Begleit-Release: [Infra_LAB v2.5.0](https://github.com/HenryHST/Infra_LAB/releases/tag/v2.5.0).
+
 ### Added
 
 - **BookStack Import minilab_b** — Source `minilab-b-docs` klont `https://github.com/HenryHST/minilab_b.git` (`docs/bookstack/books`). Damit kommen Silo **2.0.0**, Audiobookshelf, Sonarr und Radarr ins Wiki. PAT braucht `contents:read` auf minilab_b.
@@ -16,10 +20,12 @@ All notable changes to this project will be documented in this file.
 - **authentik-pg** — Git-Spec entspricht dem live Recovery-Cluster (48Gi, StorageClass `longhorn`).
 - **CNPG Backup-Alert** — gatus/`status` gilt erst nach 26h als stale (täglicher Snapshot).
 - **karakeep Meilisearch** — `MEILI_UPGRADE_DB` für DB 1.54.3 → Engine 1.60.1.
+- **podcraft / unifi-sms** — Digest-Pins auf die aktuellen Forgejo-Manifeste, nachdem die alten Digests 404 lieferten.
 
 ### Changed
 
 - **Forgejo Actions Runner** — Image `code.forgejo.org/forgejo/runner` **6.4.0 → 13.3.0** (Init `runner-register` + Container `runner`). DinD bleibt `docker:29.10.2-dind`. `forgejo-runner register` bleibt (in 13.x deprecated).
+- **BookStack Longhorn 1.4.0** — Chart **v1.13.1**, Datenpfad `/var/mnt/longhorn`, Over-Provisioning **150**, Backup-Target RustFS. NFS bleibt Rollback.
 
 ## [1.4.0] - 2026-12-26
 

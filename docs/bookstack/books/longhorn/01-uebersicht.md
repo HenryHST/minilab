@@ -1,6 +1,6 @@
 ---
 title: Übersicht
-book_version: "1.2.0"
+book_version: "1.4.0"
 ---
 
 # Übersicht
@@ -18,7 +18,7 @@ flowchart LR
   App --> PVC
   PVC --> Longhorn
   Longhorn --> Disks[Worker-Disks]
-  Longhorn --> NFS[NFS-Backup]
+  Longhorn --> RustFS[RustFS S3]
   CNPG[Termix] -->|Snapshot| Longhorn
 ```
 
@@ -26,10 +26,11 @@ flowchart LR
 |--|--|
 | Argo App | `longhorn` (ApplicationSet `infra`, Wave 1) |
 | Namespace | `longhorn-system` |
-| Chart | longhorn `v1.13.0` |
+| Chart | longhorn `v1.13.1` |
 | StorageClass | `longhorn`, Default, 3 Replikate |
+| Datenpfad | `/var/mnt/longhorn` |
 | UI | `longhorn.stadthagen.dev` |
 
-ADR: [0009-longhorn-nfs-backups](../../../adr/0009-longhorn-nfs-backups.md). Nächstes Volume: Kapitel **Onboarding**. Snapshot und NAS-Backup: Kapitel **Snapshots und Backup**.
+ADR: [0009-longhorn-nfs-backups](../../../adr/0009-longhorn-nfs-backups.md) bleibt der Rollback-Pfad. Aktuelles Backup: [0036-longhorn-rustfs-backup-pi7cl](../../../adr/0036-longhorn-rustfs-backup-pi7cl.md). Nächstes Volume: Kapitel **Onboarding**. Snapshot und Backup: Kapitel **Snapshots und Backup**.
 
 Backup-Store: **RustFS** auf `pi7cl` (S3). Details: Kapitel **RustFS Backup Store**.

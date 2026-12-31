@@ -1,6 +1,6 @@
 ---
 title: Upgrade
-book_version: "1.4.0"
+book_version: "1.5.0"
 chapter: upgrade
 chapter_version: "1.1.0"
 updated: "2026-12-11"

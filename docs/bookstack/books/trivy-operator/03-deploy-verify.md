@@ -1,6 +1,6 @@
 ---
 title: Deploy und Verify
-book_version: "1.2.0"
+book_version: "1.5.0"
 ---
 
 # Deploy und Verify

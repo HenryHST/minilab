@@ -94,6 +94,9 @@ mariadb:
 shelfPermissionsCron:
   enabled: false
 
+# App pod does not call the Kubernetes API; backup/exec SAs stay on Jobs.
+automountServiceAccountToken: false
+
 podSecurityContext:
   fsGroup: 911
 

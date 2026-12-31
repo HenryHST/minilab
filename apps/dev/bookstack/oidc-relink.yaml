@@ -181,6 +181,7 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 1
+      activeDeadlineSeconds: 600
       ttlSecondsAfterFinished: 86400
       template:
         spec:
@@ -231,6 +232,7 @@ metadata:
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
   backoffLimit: 1
+  activeDeadlineSeconds: 600
   ttlSecondsAfterFinished: 86400
   template:
     spec:

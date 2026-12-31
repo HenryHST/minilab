@@ -34,6 +34,7 @@ spec:
         app: paperless
     spec:
       enableServiceLinks: false
+      automountServiceAccountToken: false
       imagePullSecrets:
         - name: registry-pull
       securityContext:

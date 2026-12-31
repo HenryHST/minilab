@@ -3,6 +3,11 @@ deploymentMode: Monolithic
 minio:
   enabled: false
 
+# Chart 18.17.1 hardcodes secrets on the sidecar ClusterRole. Bind a GitOps
+# ClusterRole that only lists ConfigMaps (rules live in ConfigMaps).
+rbac:
+  useExistingRole: loki-clusterrole
+
 loki:
   image:
     tag: "3.7.11"
@@ -57,6 +62,8 @@ sidecar:
   rules:
     enabled: true
     label: loki_rule
+    # Rules live in ConfigMaps labeled loki_rule; no Secrets.
+    resource: configmap
     folder: /rules
     # ConfigMap annotation loki_ruler_tenant: fake → /rules/fake (auth off).
     folderAnnotation: loki_ruler_tenant

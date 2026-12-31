@@ -36,6 +36,7 @@ spec:
         app.kubernetes.io/name: vaultwarden-lan-redirect
         app.kubernetes.io/part-of: vaultwarden
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: nginx
           image: mirror.gcr.io/library/nginx:1.30.8-alpine3.24

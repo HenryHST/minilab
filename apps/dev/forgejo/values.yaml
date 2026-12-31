@@ -13,6 +13,12 @@ image:
 
 replicaCount: 1
 
+# Chart default create:false uses the namespace default SA and mounts a token.
+# Forgejo does not call the Kubernetes API; backup exec stays on Job SA forgejo-backup.
+serviceAccount:
+  create: true
+  automountServiceAccountToken: false
+
 strategy:
   type: Recreate
 

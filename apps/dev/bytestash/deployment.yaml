@@ -17,6 +17,7 @@ spec:
       labels:
         app: bytestash
     spec:
+      automountServiceAccountToken: false
       nodeSelector:
         worker: "true"
       containers:

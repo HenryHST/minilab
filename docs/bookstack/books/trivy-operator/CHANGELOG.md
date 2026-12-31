@@ -1,5 +1,11 @@
 # trivy-operator — Changelog
 
+## 1.5.0 — 2026-12-27
+
+- Betrieb: RBAC-Härtung Grafana/Loki-Sidecar (nur ConfigMaps), kube-state-metrics ohne Secret-Collector
+- Betrieb: Operator-RBAC (cert-manager, CNPG, Longhorn, Argo CD, Cilium, Trivy) als akzeptiert dokumentiert
+- Betrieb: Lab-Jobs mit `pods/exec` laut ADR-0015 behalten; App-Pod Token-Mount und Restore-Deadlines
+
 ## 1.4.0 — 2026-12-11
 
 - Pins: Helm-Chart **0.39.0** (Operator **0.37.0**), Trivy-Server-Image **0.77.0**

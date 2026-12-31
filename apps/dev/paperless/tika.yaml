@@ -31,6 +31,7 @@ spec:
       labels:
         app: paperless-tika
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: tika
           image: apache/tika:4.3.0

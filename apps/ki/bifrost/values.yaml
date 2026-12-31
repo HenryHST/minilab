@@ -1,7 +1,7 @@
 # helm template bifrost ./charts/bifrost -f values.yaml --namespace bifrost --skip-tests > helm-manifest.yaml
 image:
   repository: git.stadthagen.dev/dev/bifrost
-  tag: v2.9.2-git
+  tag: v2.10.0-git
 imagePullSecrets:
   - name: registry-pull
 replicaCount: 1

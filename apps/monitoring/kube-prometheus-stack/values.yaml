@@ -276,6 +276,8 @@ grafana:
     dashboards:
       enabled: true
       label: grafana_dashboard
+      # Lab dashboards are ConfigMaps (grafana_dashboard). Secrets unused.
+      resource: configmap
       # Place ConfigMaps with annotation grafana_folder into that folder
       # (e.g. UniFi Poller). Without this, sidecar JSON lands in General.
       folderAnnotation: grafana_folder
@@ -284,6 +286,8 @@ grafana:
     datasources:
       enabled: true
       label: grafana_datasource
+      # Datasource YAML is a ConfigMap; Grafana mounts oauth/hcloud secrets separately.
+      resource: configmap
       defaultDatasourceEnabled: false
 
 alertmanager:
@@ -385,6 +389,11 @@ nodeExporter:
 
 kubeStateMetrics:
   enabled: true
+
+# kube_secret* is unused in dashboards/alerts; drop Secret list/watch from KSM RBAC.
+kube-state-metrics:
+  collectorsExclude:
+    - secrets
 
 prometheusOperator:
   image:

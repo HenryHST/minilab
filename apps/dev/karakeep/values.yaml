@@ -10,6 +10,8 @@ meilisearchMasterKey: null
 defaultPodOptions:
   nodeSelector:
     worker: "true"
+  # App pods do not call the Kubernetes API; backup/exec SAs stay on Jobs.
+  automountServiceAccountToken: false
 
 controllers:
   karakeep:

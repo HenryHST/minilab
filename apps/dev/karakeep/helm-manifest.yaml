@@ -169,7 +169,7 @@ spec:
     spec: 
       enableServiceLinks: false
       serviceAccountName: default
-      automountServiceAccountToken: true
+      automountServiceAccountToken: false
       hostIPC: false
       hostNetwork: false
       hostPID: false
@@ -260,6 +260,7 @@ spec:
         checksum/config: d14281ab16be362af195b9e455f7155f735844df4e8a38c01fc4605836b2b275
     spec:
       serviceAccountName: karakeep-meilisearch
+      automountServiceAccountToken: false
       securityContext:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
@@ -358,7 +359,7 @@ spec:
     spec: 
       enableServiceLinks: false
       serviceAccountName: default
-      automountServiceAccountToken: true
+      automountServiceAccountToken: false
       hostIPC: false
       hostNetwork: false
       hostPID: false

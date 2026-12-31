@@ -1,0 +1,12 @@
+# Sidecar reads ConfigMaps labeled loki_rule. Chart 18.17.1 would also grant Secrets.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: loki-clusterrole
+  labels:
+    app.kubernetes.io/name: loki
+    app.kubernetes.io/part-of: loki
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "watch", "list"]

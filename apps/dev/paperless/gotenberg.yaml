@@ -31,6 +31,7 @@ spec:
       labels:
         app: paperless-gotenberg
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: gotenberg
           image: gotenberg/gotenberg:9.17.1

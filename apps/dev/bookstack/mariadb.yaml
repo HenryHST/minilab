@@ -49,6 +49,7 @@ spec:
       labels:
         app: bookstack-mariadb
     spec:
+      automountServiceAccountToken: false
       # Optional pin (PVC is portable; label still set via Infra_LAB worker-labels).
       nodeSelector:
         minilab.hst/bookstack-mariadb: "true"

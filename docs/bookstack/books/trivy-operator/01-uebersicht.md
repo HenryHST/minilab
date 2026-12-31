@@ -1,6 +1,6 @@
 ---
 title: Übersicht
-book_version: "1.4.0"
+book_version: "1.5.0"
 ---
 
 # Übersicht
@@ -9,7 +9,8 @@ Der **Trivy Operator** scannt laufende Workloads im nXk3-Cluster und schreibt Fi
 
 Ab v1.1.0: built-in Trivy-Server, ClusterIP-Service für Metrics, Grafana-Dashboard 17813.  
 Ab v1.2.0: Kapitel [Upgrade](06-upgrade.md).  
-Ab v1.4.0: Chart **0.39.0** / Operator **0.37.0**, Trivy-Server **0.77.0**.
+Ab v1.4.0: Chart **0.39.0** / Operator **0.37.0**, Trivy-Server **0.77.0**.  
+Ab v1.5.0: RBAC-Härtung und akzeptierte Operator-Rechte in [Betrieb](04-betrieb-metrics.md).
 
 ![Trivy Operator Architektur](https://raw.githubusercontent.com/HenryHST/minilab/main/docs/diagrams/archify/exports/trivy-architektur.png)
 

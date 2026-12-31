@@ -17,6 +17,7 @@ spec:
         app: paperless-worker
     spec:
       enableServiceLinks: false
+      automountServiceAccountToken: false
       imagePullSecrets:
         - name: registry-pull
       securityContext:

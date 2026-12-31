@@ -1,12 +1,12 @@
 ---
 title: Homepage
-book_version: "1.7.6"
-updated: "2026-12-27"
+book_version: "1.8.0"
+updated: "2026-12-31"
 ---
 
 # Homepage
 
-> **Buch** v1.7.6 · Stand: 2026-12-27
+> **Buch** v1.8.0 · Stand: 2026-12-31
 
 [web.stadthagen.dev](https://web.stadthagen.dev) ist die gethomepage-Instanz (Argo App `web`, Namespace `homepage`). Custom-Verhalten sitzt in `config/custom.js` / `config/custom.css` und muss in ConfigMap `homepage-config` mitlanden.
 
@@ -20,6 +20,17 @@ updated: "2026-12-27"
 | Integration | `config/custom.js` + `config/custom.css` (ConfigMap `homepage-config`) |
 | Vendor-Bundle | ConfigMap `homepage-robot-vendor` → `/vendor/nxk3-robot.mjs` |
 | Upstream-Mirror | `https://git.stadthagen.dev/ops/robot-heads` (Forgejo Mirror, Intervall **8h**) |
+| Image | `ghcr.io/gethomepage/homepage` digest-only **linux/amd64**; Node-Selector `kubernetes.io/arch=amd64` |
+
+## Image-Pin
+
+Homepage läuft als fertiges Upstream-Image. Das Deployment pinnt den **linux/amd64**-Digest, weil Tag+Digest auf Talos den Multi-Arch-Index treffen kann (`exec format error`). Digest immer so auflösen:
+
+```bash
+crane digest --platform linux/amd64 ghcr.io/gethomepage/homepage:v2.11.0
+```
+
+Aktueller Pin v2.11.0 amd64: `sha256:c9971307e471765dcab92e25358c9c0842abda442d8e03ff43d00d0eb03b1873`. Die Workstation ist arm64 — ohne `--platform linux/amd64` landet der arm64-Digest im Manifest. Incident: [2026-12-31 arm64-Digest](11-incident-2026-12-31-homepage-arm64-digest.md).
 
 ## Services / Kacheln
 

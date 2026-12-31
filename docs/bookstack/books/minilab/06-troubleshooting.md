@@ -1,6 +1,6 @@
 # Troubleshooting (Kurz)
 
-> **Buch** v1.2.1 · Stand: 2026-10-24
+> **Buch** v1.8.0 · Stand: 2026-12-31
 
 ## Trivy / CVE auf Helper-Images
 
@@ -36,3 +36,7 @@ UI-PDF bricht ab, Timeout ~30 s, Font-Fehler oder „Keine Zugriffsberechtigun
 
 - NFS-Mount / Ordner auf NAS vorhanden?
 - Pod-Labels für `kubectl exec` stimmen noch?
+
+## Homepage CrashLoop / exec format error
+
+Pod `homepage/web` endet sofort mit `exec /usr/local/bin/docker-entrypoint.sh: exec format error`, Argo-App `web` bleibt Progressing → Image-Pin prüfen. Der Digest muss **linux/amd64** sein (`crane digest --platform linux/amd64 …`). Ein arm64-Digest plus `nodeSelector: kubernetes.io/arch=amd64` crasht auf den x86-Workern. Analyse: [Incident 2026-12-31](11-incident-2026-12-31-homepage-arm64-digest.md).

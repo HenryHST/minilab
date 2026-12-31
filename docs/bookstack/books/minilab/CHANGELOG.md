@@ -2,6 +2,17 @@
 
 - 2026-11-28: UniFi NFS `192.168.0.25` Cluster-weit → **NFSv4.1** (relative `/infra01/...`-Pfade)
 
+## [1.8.0] - 2026-12-31
+
+### Added
+
+- Kapitel **Incident 2026-12-31**: Homepage CrashLoop `exec format error` — arm64-Digest von `ghcr.io/gethomepage/homepage:v2.11.0` auf amd64-Nodes; Fix Pin `sha256:c9971307…` (`bb344302`)
+
+### Changed
+
+- Kapitel **Homepage**: Digest-Pin nur mit `crane digest --platform linux/amd64`
+- Kapitel **Troubleshooting**: Symptom Homepage `exec format error` → Incident 2026-12-31
+
 ## [1.7.7] - 2026-12-27
 
 ### Changed

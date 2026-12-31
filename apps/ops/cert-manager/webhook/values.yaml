@@ -26,9 +26,12 @@ image:
   repository: docker.io/hetzner/cert-manager-webhook-hetzner
   # -- Tag of the webhook image.
   # @default -- Current version
-  # Pin linux/amd64 digest: multi-arch tag resolution on Talos/containerd
-  # previously pulled a non-amd64 layer → CrashLoop "exec format error".
-  tag: v0.10.0@sha256:99447d3ce6e1cfdfe58094990327b6c2a9fc039e0dd782d5d3d3ef9b465e0f9b # x-releaser-pleaser-version
+  tag: v0.10.0 # x-releaser-pleaser-version
+  # v0.10.0 multi-arch index (linux/amd64 + linux/arm64).
+  # A platform digest crashes on the other architecture with exec format error.
+  # Resolve with: crane digest docker.io/hetzner/cert-manager-webhook-hetzner:v0.10.0
+  # Confirm mediaType application/vnd.oci.image.index.v1+json
+  digest: sha256:82c15607d4702ac8aaf255ce92f8979b07b56f47edbe85b526f999ba671268d2
   # -- Pull policy of the webhook image.
   pullPolicy: Always
 

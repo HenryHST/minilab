@@ -183,7 +183,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "git.stadthagen.dev/dev/bifrost:v2.9.2-git"
+          image: "git.stadthagen.dev/dev/bifrost:v2.10.0-git"
           imagePullPolicy: IfNotPresent
           lifecycle:
             preStop:

@@ -36,6 +36,7 @@ Reihenfolge im Buch **Minilab** (Kapitel = Markdown-Dateien unter `books/minilab
 9. Homepage (Robot-Heads, Badges) — `09-homepage-robot-heads.md`
 10. Labels & Annotations — `10-metadata-conventions.md`
 11. Incident 2026-12-31 Homepage arm64-Digest — `11-incident-2026-12-31-homepage-arm64-digest.md`
+12. Homepage Multi-Arch — `12-homepage-multiarch.md`
 
 Quellen: Root-`README.md`, `docs/adr/*`, App-READMEs. Kurz halten; auf Git verlinken wo Details nötig sind.
 

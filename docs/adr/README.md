@@ -53,6 +53,7 @@ Format angelehnt an [Michael Nygard](https://cognitect.com/blog/2011/11/15/docum
 | [0043](0043-bifrost.md) | Bifrost LLM-Gateway (LAN + Pangolin, Virtual Keys) | Accepted |
 | [0044](0044-applicationset-ki.md) | ApplicationSet `ki` für Bifrost und MCP-Server | Accepted |
 | [0045](0045-bifrost-skill-marketplace.md) | Bifrost Skill-Marketplace auf LAN | Accepted |
+| [0046](0046-homepage-multiarch.md) | Homepage auf amd64- und Pi-Workern | Accepted |
 
 ## Neues ADR anlegen
 

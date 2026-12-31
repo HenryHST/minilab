@@ -1,12 +1,12 @@
 ---
 title: Homepage
-book_version: "1.8.0"
+book_version: "1.9.0"
 updated: "2026-12-31"
 ---
 
 # Homepage
 
-> **Buch** v1.8.0 · Stand: 2026-12-31
+> **Buch** v1.9.0 · Stand: 2026-12-31
 
 [web.stadthagen.dev](https://web.stadthagen.dev) ist die gethomepage-Instanz (Argo App `web`, Namespace `homepage`). Custom-Verhalten sitzt in `config/custom.js` / `config/custom.css` und muss in ConfigMap `homepage-config` mitlanden.
 
@@ -20,17 +20,19 @@ updated: "2026-12-31"
 | Integration | `config/custom.js` + `config/custom.css` (ConfigMap `homepage-config`) |
 | Vendor-Bundle | ConfigMap `homepage-robot-vendor` → `/vendor/nxk3-robot.mjs` |
 | Upstream-Mirror | `https://git.stadthagen.dev/ops/robot-heads` (Forgejo Mirror, Intervall **8h**) |
-| Image | `ghcr.io/gethomepage/homepage` digest-only **linux/amd64**; Node-Selector `kubernetes.io/arch=amd64` |
+| Image | `ghcr.io/gethomepage/homepage` digest-only **Multi-Arch-Index**; amd64- und Pi-Worker → [Homepage Multi-Arch](12-homepage-multiarch.md) |
 
 ## Image-Pin
 
-Homepage läuft als fertiges Upstream-Image. Das Deployment pinnt den **linux/amd64**-Digest, weil Tag+Digest auf Talos den Multi-Arch-Index treffen kann (`exec format error`). Digest immer so auflösen:
+Homepage läuft als fertiges Upstream-Image. Das Deployment pinnt den **Index-Digest**, damit Kubelet auf amd64 und arm64 das passende Manifest zieht. Digest so auflösen und den Media-Type prüfen:
 
 ```bash
-crane digest --platform linux/amd64 ghcr.io/gethomepage/homepage:v2.11.0
+crane digest ghcr.io/gethomepage/homepage:v2.11.0
+crane manifest ghcr.io/gethomepage/homepage:v2.11.0 | jq -r .mediaType
+# application/vnd.oci.image.index.v1+json
 ```
 
-Aktueller Pin v2.11.0 amd64: `sha256:c9971307e471765dcab92e25358c9c0842abda442d8e03ff43d00d0eb03b1873`. Die Workstation ist arm64 — ohne `--platform linux/amd64` landet der arm64-Digest im Manifest. Incident: [2026-12-31 arm64-Digest](11-incident-2026-12-31-homepage-arm64-digest.md).
+Aktueller Pin v2.11.0 Index: `sha256:4a82cc6e2cd63d709039a9ea8827274751a1bb04575ef354b8f7295c1d5403b3`. Kein `nodeSelector` auf `kubernetes.io/arch`. Ein Plattform-Digest allein bleibt falsch. Details: [Homepage Multi-Arch](12-homepage-multiarch.md), [ADR-0046](../../../adr/0046-homepage-multiarch.md). Incident mit arm64-Digest auf amd64: [2026-12-31](11-incident-2026-12-31-homepage-arm64-digest.md).
 
 ## Services / Kacheln
 

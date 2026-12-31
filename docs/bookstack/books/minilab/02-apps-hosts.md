@@ -25,7 +25,7 @@ Kurzübersicht der User-Apps (Details und Sync Waves: Root-README im Git-Repo).
 | BookStack MCP | (kein eigener Host) | Cluster-HTTP, Lese-Allowlist; Bucket `ki` |
 | Kubernetes MCP | (kein eigener Host) | Cluster-HTTP, ClusterRole `view`; Bucket `ki` |
 | Vaultwarden | vw-ext.stadthagen.dev (LAN `vaultwarden.` → Redirect) | Passwort-Safe, SSO |
-| Web (Homepage) | web.stadthagen.dev | Startseite / Widgets; Gruppen Lab/Apps/Tools/KI/Monitoring, Bookmarks Repositories/Medien, Duo-Dashboard, Echo Show 10 → [Homepage](09-homepage-robot-heads.md); CrashLoop `exec format error` → [Incident 2026-12-31](11-incident-2026-12-31-homepage-arm64-digest.md) |
+| Web (Homepage) | web.stadthagen.dev | Startseite / Widgets; Gruppen Lab/Apps/Tools/KI/Monitoring, Bookmarks Repositories/Medien, Duo-Dashboard, Echo Show 10 → [Homepage](09-homepage-robot-heads.md); amd64- und Pi-Worker → [Homepage Multi-Arch](12-homepage-multiarch.md); CrashLoop `exec format error` → [Incident 2026-12-31](11-incident-2026-12-31-homepage-arm64-digest.md) |
 | Silo | silo.stadthagen.dev | Media streaming, Authentik OIDC |
 | Gatus | status.stadthagen.dev | Health-Dashboard, Authentik OIDC, CloudNativePG |
 | Draw.io | drawio.stadthagen.dev | Diagramme |

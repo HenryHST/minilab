@@ -15,9 +15,6 @@ spec:
     spec:
       serviceAccountName: homepage
       automountServiceAccountToken: true
-      # Image is linux/amd64 only — keep off Pi agents (arm64).
-      nodeSelector:
-        kubernetes.io/arch: amd64
       initContainers:
         - name: copy-config
           image: busybox:1.36
@@ -33,11 +30,12 @@ spec:
               mountPath: /config
       containers:
         - name: web
-          # Digest-only linux/amd64 pin. Tag+digest still resolved to the multi-arch
-          # index on some Talos nodes (exec format error); digest-only works.
-          # Resolve with: crane digest --platform linux/amd64 ghcr.io/gethomepage/homepage:v2.11.0
-          # v2.11.0 linux/amd64
-          image: ghcr.io/gethomepage/homepage@sha256:c9971307e471765dcab92e25358c9c0842abda442d8e03ff43d00d0eb03b1873
+          # Digest-only multi-arch index pin (linux/amd64 + linux/arm64).
+          # Tag+digest has resolved incorrectly on Talos; pin the index, not a platform digest.
+          # Resolve with: crane digest ghcr.io/gethomepage/homepage:v2.11.0
+          # Confirm mediaType application/vnd.oci.image.index.v1+json
+          # v2.11.0 multi-arch index
+          image: ghcr.io/gethomepage/homepage@sha256:4a82cc6e2cd63d709039a9ea8827274751a1bb04575ef354b8f7295c1d5403b3
           ports:
             - containerPort: 3000
           env:

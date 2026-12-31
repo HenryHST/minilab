@@ -2,6 +2,18 @@
 
 - 2026-11-28: UniFi NFS `192.168.0.25` Cluster-weit → **NFSv4.1** (relative `/infra01/...`-Pfade)
 
+## [1.9.0] - 2026-12-31
+
+### Added
+
+- Kapitel **Homepage Multi-Arch**: Index-Digest, amd64- und Pi-Worker, ADR-0046
+
+### Changed
+
+- Kapitel **Homepage**: Pin auf Multi-Arch-Index statt linux/amd64-Digest
+- Kapitel **Troubleshooting**: `exec format error` → Index-Pin ohne Arch-Selector
+- Kapitel **Incident 2026-12-31**: Digest-Pin-Regeln auf Multi-Arch-Stand; Ursache unverändert
+
 ## [1.8.0] - 2026-12-31
 
 ### Added

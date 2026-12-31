@@ -1,15 +1,15 @@
 ---
 title: Incident 2026-12-31 Homepage arm64-Digest
 book: Minilab
-book_version: "1.8.0"
+book_version: "1.9.0"
 chapter: incident-2026-12-31-homepage-arm64-digest
-chapter_version: "1.0.0"
+chapter_version: "1.1.0"
 updated: "2026-12-31"
 ---
 
 # Incident 2026-12-31: Homepage CrashLoop — arm64-Digest auf amd64
 
-> **Buch** v1.8.0 · **Kapitel** v1.0.0 · Stand: 2026-12-31
+> **Buch** v1.9.0 · **Kapitel** v1.1.0 · Stand: 2026-12-31
 
 Fehleranalyse: Argo-App **`web`** war Synced, Health **Progressing**. Pod `homepage/web` crashte sofort mit `exec /usr/local/bin/docker-entrypoint.sh: exec format error`. Ursache war der Image-Pin in [`apps/dev/web/deployment.yaml`](../../../../apps/dev/web/deployment.yaml): Commit `a3f4c237` setzte den **linux/arm64**-Digest von Homepage **v2.11.0**, während das Deployment per `nodeSelector` auf **amd64** bleibt.
 
@@ -123,10 +123,14 @@ Stand nach Fix: Pod `web-6f8575dfd5-kngk5` auf `talos-w04`, Image `sha256:c99713
 
 ## Digest-Pin Regeln für Homepage
 
-- Image bleibt **digest-only**. Tag+Digest hat auf Talos schon den Multi-Arch-Index getroffen (`exec format error`).
-- Digest immer mit `--platform linux/amd64` holen. Die Workstation ist arm64.
-- `nodeSelector: kubernetes.io/arch: amd64` bleibt, solange der Pin ein amd64-Manifest ist.
-- Kommentar `linux/amd64` gegen `crane digest --platform linux/amd64` prüfen, bevor der Pin committed wird.
+Stand nach [ADR-0046](../../../adr/0046-homepage-multiarch.md) / [Homepage Multi-Arch](12-homepage-multiarch.md):
+
+- Image bleibt **digest-only**. Tag+Digest hat auf Talos schon den Multi-Arch-Index falsch getroffen (`exec format error`).
+- Pin ist der **Index-Digest**: `crane digest ghcr.io/gethomepage/homepage:vX.Y.Z`, Media-Type `application/vnd.oci.image.index.v1+json`.
+- Kein `nodeSelector` auf `kubernetes.io/arch`.
+- Ein Plattform-Digest (`--platform linux/amd64` oder `--platform linux/arm64`) darf nicht allein stehen, sobald der Pod auf beiden Architekturen landen kann.
+
+Zum Zeitpunkt dieses Incidents galt noch der amd64-Einzeldigest plus `nodeSelector`. Die Ursache bleibt: arm64-Manifest auf amd64-Node.
 
 ## Was hier nicht der erste Schritt ist
 
@@ -140,3 +144,4 @@ Stand nach Fix: Pod `web-6f8575dfd5-kngk5` auf `talos-w04`, Image `sha256:c99713
 - Fix-Commit: `bb344302` · `fix(web): restore homepage linux/amd64 image digest`
 - Fehlerhafter Pin: `a3f4c237` · `fix(deployment): update homepage image digest to latest version`
 - Homepage-Betrieb: [09-homepage-robot-heads.md](09-homepage-robot-heads.md)
+- Aktueller Multi-Arch-Stand: [12-homepage-multiarch.md](12-homepage-multiarch.md) · [ADR-0046](../../../adr/0046-homepage-multiarch.md)

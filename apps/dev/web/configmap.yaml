@@ -940,7 +940,7 @@ data:
       const VERSION_BADGES = {
         authentik: "2026.11.1",
         forgejo: "17.0.3",
-        wupd: "9.11.0",
+        wupd: "9.12.0",
         excalidash: "0.6.10",
         excalidrawmcp: "0.3.2",
         termix: "26.12.2",
@@ -948,7 +948,7 @@ data:
         podcraft: "0.5.10",
         bytestash: "1.5.14",
         audiobookshelf: "2.39.0",
-        silo: "build-3532",
+        silo: "build-3956",
         hubble: "1.20.4",
         bookstack: "v26.12",
         paperless: "3.5.1",
@@ -965,7 +965,7 @@ data:
         argocd: "v3.6.7",
         headlamp: "v0.46.0",
         ittools: "2024.10.22",
-        bifrost: "v2.9.2",
+        bifrost: "v2.10.0-git",
       };
 
       const ROBOT_POLL_MS = 10000;

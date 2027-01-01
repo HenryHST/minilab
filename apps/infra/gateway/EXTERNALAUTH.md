@@ -12,6 +12,7 @@ against Authentik Envoy outposts (`/outpost.goauthentik.io/auth/envoy`).
 | radarr | radarr.stadthagen.dev | minilab_b `apps/fun/radarr/httproute.yaml` | `ak-outpost-radarr` | `day0-radarr` |
 | lidarr | lidarr.stadthagen.dev | minilab_b `apps/fun/lidarr/helm-manifest.yaml` | `ak-outpost-lidarr` | `day0-lidarr` |
 | lidarr-downloader | lidarr-downloader.stadthagen.dev | minilab_b `apps/fun/lidarr/helm-manifest.yaml` | `ak-outpost-lidarr-downloader` | `day0-lidarr-downloader` |
+| prowlarr | prowlarr.stadthagen.dev | minilab_b `apps/fun/prowlarr/helm-manifest.yaml` | `ak-outpost-prowlarr` | `day0-prowlarr` |
 | vaultwarden restore-ui | vw-restore.stadthagen.dev | *(retired → podcraft)* | — | `day0-vw-restore` absent |
 
 **ReferenceGrant:** `apps/ops/authentik/referencegrant-externalauth.yaml` (HTTPRoute → Outpost Services).
@@ -22,6 +23,8 @@ against Authentik Envoy outposts (`/outpost.goauthentik.io/auth/envoy`).
 Sonarr/Radarr: Exact `/ping` ohne ExternalAuth (Gatus 200). Jeder authentifizierte Authentik-User (keine Group-Bindings). App-Auth `External`; Trusted Networks `192.168.0.0/24`.
 
 Lidarr/Downloader: Exact `/ping` bzw. `/api/health` ohne ExternalAuth (Gatus 200). Gleiches SSO-Muster, Outposts `ak-outpost-lidarr` / `ak-outpost-lidarr-downloader`.
+
+Prowlarr: Exact `/ping` ohne ExternalAuth (Gatus 200). Gleiches SSO-Muster, Outpost `ak-outpost-prowlarr`.
 
 **Not ExternalAuth (by design):** apps with native OIDC (e.g. vaultwarden main, termix, forgejo, bookstack, **podcraft**).  
 **Removed:** n8n ForwardAuth (app retired); **podcraft** ForwardAuth (native OIDC 2026-11-08).

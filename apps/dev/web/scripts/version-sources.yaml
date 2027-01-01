@@ -74,6 +74,11 @@
   file: apps/fun/lidarr/values.yaml
   pattern: 'digest:\s*sha256:([0-9a-f]{12})'
 
+- id: prowlarr
+  root: minilab_b
+  file: apps/fun/prowlarr/values.yaml
+  pattern: 'linuxserver/prowlarr[\s\S]*?tag:\s*"([^"]+)"'
+
 - id: hubble
   manual: true
   note: Cilium-Chart in Infra_LAB, kein Image-Pin in minilab

@@ -170,9 +170,15 @@ Manifeste: minilab_b `apps/fun/audiobookshelf`. Argo ApplicationSet `fun`. Diese
 
 ## 4i. Lidarr
 
-Der Betrieb liegt in minilab_b. Der BookStack-Import dieser Kapitel kommt aus [`docs/bookstack/books/lidarr`](https://github.com/HenryHST/minilab_b/tree/main/docs/bookstack/books/lidarr) (**v1.1.0**), Source `minilab-b-docs`: Übersicht, Architektur, Ownership, Day-0, Secrets, Auth, Storage, Chart/GitOps, Downloader, Checks, Quellen.
+Der Betrieb liegt in minilab_b. Der BookStack-Import dieser Kapitel kommt aus [`docs/bookstack/books/lidarr`](https://github.com/HenryHST/minilab_b/tree/main/docs/bookstack/books/lidarr) (**v1.2.0**), Source `minilab-b-docs`: Übersicht, Architektur, Ownership, Day-0, Secrets, Auth, Storage, Chart/GitOps, Downloader, Checks, Quellen.
 
 Manifeste: minilab_b `apps/fun/lidarr`. Argo ApplicationSet `fun`. Dieses Repo hat unter `books/lidarr/` nur den Hinweis. Gateway, Gatus und die Day-0 Outposts bleiben hier. Secrets und DNS bleiben in Infra_LAB.
+
+## 4j. Prowlarr
+
+Der Betrieb liegt in minilab_b. Der BookStack-Import dieser Kapitel kommt aus [`docs/bookstack/books/prowlarr`](https://github.com/HenryHST/minilab_b/tree/main/docs/bookstack/books/prowlarr) (**v1.0.0**), Source `minilab-b-docs`: Übersicht, Architektur, Ownership, Day-0, Secrets, Auth, Storage, Chart/GitOps, App-Sync, Checks, Quellen.
+
+Manifeste: minilab_b `apps/fun/prowlarr`. Argo ApplicationSet `fun`. Dieses Repo hat unter `books/prowlarr/` nur den Hinweis. Gateway, Gatus und die Day-0 Outposts bleiben hier. Secrets und DNS bleiben in Infra_LAB.
 
 ## 5. Automatischer Import (empfohlen)
 

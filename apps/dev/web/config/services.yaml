@@ -76,6 +76,11 @@
         href: https://lidarr-downloader.stadthagen.dev
         icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/lidarr.svg
         description: YouTube-Import
+    - Prowlarr:
+        id: prowlarr
+        href: https://prowlarr.stadthagen.dev
+        icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prowlarr.svg
+        description: Indexer
     - SearXNG:
         href: https://searxng.stadthagen.dev
         icon: si-searxng-#3050FF

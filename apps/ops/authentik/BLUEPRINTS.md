@@ -17,6 +17,7 @@ Diagramme: Infra_LAB `docs/diagrams/authentik/` (Ownership, Reconcile, Brand, An
 | `day0-radarr.yaml` | Proxy Provider + App + Outpost `ak-outpost-radarr`; no group bindings (any authenticated user) | **Blueprint (this repo)** |
 | `day0-lidarr.yaml` | Proxy Provider + App + Outpost `ak-outpost-lidarr`; no group bindings (any authenticated user) | **Blueprint (this repo)** |
 | `day0-lidarr-downloader.yaml` | Proxy Provider + App + Outpost `ak-outpost-lidarr-downloader`; no group bindings (any authenticated user) | **Blueprint (this repo)** |
+| `day0-prowlarr.yaml` | Proxy Provider + App + Outpost `ak-outpost-prowlarr`; no group bindings (any authenticated user) | **Blueprint (this repo)** |
 | `day0-podcraft.yaml` | **DEPRECATED** — `state: absent` Proxy/Outpost; native OIDC via Infra_LAB Terraform `podcraft_oauth` | Blueprint (absent) + TF |
 | `day0-vw-restore.yaml` | **DEPRECATED** — `state: absent`; merged into podcraft restore path | Blueprint (absent) + TF |
 

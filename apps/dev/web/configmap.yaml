@@ -115,6 +115,11 @@ data:
             href: https://lidarr-downloader.stadthagen.dev
             icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/lidarr.svg
             description: YouTube-Import
+        - Prowlarr:
+            id: prowlarr
+            href: https://prowlarr.stadthagen.dev
+            icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prowlarr.svg
+            description: Indexer
         - SearXNG:
             href: https://searxng.stadthagen.dev
             icon: si-searxng-#3050FF
@@ -934,6 +939,11 @@ data:
           title: "Single Sign-On über Authentik",
           kind: "sso",
         },
+        prowlarr: {
+          label: "SSO",
+          title: "Single Sign-On über Authentik",
+          kind: "sso",
+        },
         bookstack: {
           label: "OIDC",
           title: "Anmeldung über Authentik (OIDC)",
@@ -988,6 +998,7 @@ data:
         bifrost: "v2.10.0-git",
         lidarr: "3.1.6",
         lidarrdownloader: "2a6bb87d520c",
+        prowlarr: "3.2.1",
       };
 
       const ROBOT_POLL_MS = 10000;

@@ -65,6 +65,11 @@
       title: "Single Sign-On über Authentik",
       kind: "sso",
     },
+    prowlarr: {
+      label: "SSO",
+      title: "Single Sign-On über Authentik",
+      kind: "sso",
+    },
     bookstack: {
       label: "OIDC",
       title: "Anmeldung über Authentik (OIDC)",
@@ -119,6 +124,7 @@
     bifrost: "v2.10.0-git",
     lidarr: "3.1.6",
     lidarrdownloader: "2a6bb87d520c",
+    prowlarr: "3.2.1",
   };
 
   const ROBOT_POLL_MS = 10000;

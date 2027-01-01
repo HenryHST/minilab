@@ -365,6 +365,15 @@ config:
       conditions:
         - "[STATUS] == 200"
       alerts: *pushover
+    - name: prowlarr
+      group: apps
+      url: https://prowlarr.stadthagen.dev/ping
+      interval: 2m
+      client:
+        timeout: 10s
+      conditions:
+        - "[STATUS] == 200"
+      alerts: *pushover
     - name: homepage
       group: apps
       url: https://web.stadthagen.dev
@@ -560,6 +569,17 @@ config:
     - name: lidarr-downloader-sso
       group: sso
       url: https://lidarr-downloader.stadthagen.dev
+      interval: 2m
+      client:
+        timeout: 10s
+        ignore-redirect: true
+      conditions:
+        # ExternalAuth (Authentik outpost) redirects unauthenticated clients to IdP
+        - "[STATUS] == 302"
+      alerts: *pushover
+    - name: prowlarr-sso
+      group: sso
+      url: https://prowlarr.stadthagen.dev
       interval: 2m
       client:
         timeout: 10s

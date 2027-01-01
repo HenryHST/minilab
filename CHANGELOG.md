@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 - **Lidarr / Downloader ExternalAuth** — Gateway-Listener `https-lidarr` / `https-lidarr-downloader`, Day-0 Blueprints `day0-lidarr` / `day0-lidarr-downloader`, Outposts `ak-outpost-lidarr` / `ak-outpost-lidarr-downloader`. ReferenceGrant für Namespace `lidarr`. Gatus: `/ping` und `/api/health` **200**, UI-SSO **302**. HTTPRoutes liegen in minilab_b. BookStack-Import über Source `minilab-b-docs` (Buch Lidarr **1.1.0**, Silo **2.0.1**).
 - **Homepage Lidarr** — Kacheln `lidarr` und `lidarrdownloader` unter Apps. SSO-Badges, Versions-Badges `3.1.6` und Digest-Kurzform.
 - **AppProject `dev`** — Destination-Namespace `lidarr` für ApplicationSet `fun`.
+- **Prowlarr ExternalAuth** — Gateway-Listener `https-prowlarr`, Day-0 Blueprint `day0-prowlarr`, Outpost `ak-outpost-prowlarr`. ReferenceGrant für Namespace `prowlarr`. Gatus: `/ping` **200**, UI-SSO **302**. HTTPRoute liegt in minilab_b. Homepage-Kachel `prowlarr`. AppProject Destination `prowlarr`. BookStack-Import über Source `minilab-b-docs` (Buch Prowlarr **1.0.0**, Lidarr **1.2.0**).
 
 ## [1.5.0] - 2026-12-29
 

@@ -129,7 +129,7 @@ Manifeste: `apps/ops/newt/`. Argo App `newt` (Wave 0).
 
 ## 4f. Silo
 
-Der Betrieb liegt in minilab_b. Der BookStack-Import dieser Kapitel kommt aus [`docs/bookstack/books/silo`](https://github.com/HenryHST/minilab_b/tree/main/docs/bookstack/books/silo) (**v2.0.0**), Source `minilab-b-docs`:
+Der Betrieb liegt in minilab_b. Der BookStack-Import dieser Kapitel kommt aus [`docs/bookstack/books/silo`](https://github.com/HenryHST/minilab_b/tree/main/docs/bookstack/books/silo) (**v2.0.1**), Source `minilab-b-docs`:
 
 1. Übersicht & Abgrenzung
 2. Architektur & Laufzeit
@@ -167,6 +167,12 @@ Manifeste: `apps/monitoring/overlook/`. Argo Application `overlook` (Application
 Der Betrieb liegt in minilab_b. Der BookStack-Import dieser Kapitel kommt aus [`docs/bookstack/books/audiobookshelf`](https://github.com/HenryHST/minilab_b/tree/main/docs/bookstack/books/audiobookshelf) (**v1.2.0**), Source `minilab-b-docs`: Übersicht, Deploy & Verify, Quellen. Dieselbe Source importiert auch Sonarr und Radarr aus minilab_b.
 
 Manifeste: minilab_b `apps/fun/audiobookshelf`. Argo ApplicationSet `fun`. Dieses Repo hat unter `books/audiobookshelf/` nur den Hinweis. Gateway, Gatus, Overlook und die Homepage-Kachel bleiben hier. Secrets und die Authentik-App bleiben in Infra_LAB.
+
+## 4i. Lidarr
+
+Der Betrieb liegt in minilab_b. Der BookStack-Import dieser Kapitel kommt aus [`docs/bookstack/books/lidarr`](https://github.com/HenryHST/minilab_b/tree/main/docs/bookstack/books/lidarr) (**v1.0.1**), Source `minilab-b-docs`: Übersicht, Architektur, Ownership, Day-0, Secrets, Auth, Storage, Chart/GitOps, Downloader, Checks, Quellen.
+
+Manifeste: minilab_b `apps/fun/lidarr`. Argo ApplicationSet `fun`. Dieses Repo hat unter `books/lidarr/` nur den Hinweis. Gateway, Gatus und die Day-0 Outposts bleiben hier. Secrets und DNS bleiben in Infra_LAB.
 
 ## 5. Automatischer Import (empfohlen)
 

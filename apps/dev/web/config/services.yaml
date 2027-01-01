@@ -66,6 +66,16 @@
         href: https://audiobookshelf.stadthagen.dev
         icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/audiobookshelf.svg
         description: Hörbücher / Podcasts
+    - Lidarr:
+        id: lidarr
+        href: https://lidarr.stadthagen.dev
+        icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/lidarr.svg
+        description: Musik
+    - Lidarr Downloader:
+        id: lidarrdownloader
+        href: https://lidarr-downloader.stadthagen.dev
+        icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/lidarr.svg
+        description: YouTube-Import
     - SearXNG:
         href: https://searxng.stadthagen.dev
         icon: si-searxng-#3050FF

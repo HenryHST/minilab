@@ -1,12 +1,12 @@
 ---
 title: Homepage
-book_version: "1.9.0"
-updated: "2026-12-31"
+book_version: "1.9.1"
+updated: "2027-01-01"
 ---
 
 # Homepage
 
-> **Buch** v1.9.0 · Stand: 2026-12-31
+> **Buch** v1.9.1 · Stand: 2027-01-01
 
 [web.stadthagen.dev](https://web.stadthagen.dev) ist die gethomepage-Instanz (Argo App `web`, Namespace `homepage`). Custom-Verhalten sitzt in `config/custom.js` / `config/custom.css` und muss in ConfigMap `homepage-config` mitlanden.
 
@@ -41,12 +41,13 @@ Quelle: [`apps/dev/web/config/services.yaml`](../../../../apps/dev/web/config/se
 | Gruppe | Kacheln |
 |--------|---------|
 | **Lab** | Argo CD, Proxmox, Headlamp, Forgejo, Authentik, WUPD |
-| **Apps** | Paperless, Vaultwarden, BookStack, Silo, Audiobookshelf, SearXNG |
+| **Apps** | Paperless, Vaultwarden, BookStack, Silo, Audiobookshelf, Lidarr, Lidarr Downloader, SearXNG |
 | **Tools** | Omni Tools, IT Tools, Draw.io, ExcaliDash, pgweb, Termix, ByteStash, Podcraft |
 | **KI** | Bifrost, Excalidraw MCP |
 | **Monitoring** | Grafana, Prometheus, Alertmanager, Loki, Hubble UI, Longhorn, Overlook, Gatus, Kromgo |
 
 - **Silo** steht unter Apps mit `id: silo` und `https://silo.stadthagen.dev`.
+- **Lidarr** und **Lidarr Downloader** stehen unter Apps mit `id: lidarr` / `id: lidarrdownloader` und den Hosts `lidarr.stadthagen.dev` / `lidarr-downloader.stadthagen.dev`.
 - Die Traefik-Manager-Kachel (`traefik.stadthagen.dev`) ist entfernt.
 - Kacheln, die Auth- oder Versions-Badges bekommen sollen, brauchen ein **`id:`** (wird Element-`id` auf der Service-Card). Ohne `id` greift die Badge-Injection in `custom.js` nicht.
 
@@ -229,8 +230,8 @@ curl -sk https://web.stadthagen.dev/vendor/nxk3-robot.mjs | head -c 80
 curl -sk https://web.stadthagen.dev/api/config/custom.js | grep -E 'vendor/nxk3-robot|antenna|speed|VERSION_BADGES|AUTH_BADGES'
 curl -sk https://web.stadthagen.dev/api/config/custom.css | grep -E 'auth-badge--version|corner-shape|data-nxk3-group|data-nxk3-bookmark|nxk3-status-toggle|nxk3-show'
 curl -sk https://web.stadthagen.dev/api/config/custom.js | grep -E 'nxk3-show|SHOW_MEDIA|displayParam'
-# services: fünf Gruppen, Silo unter Apps, kein Traefik-Host
-kubectl -n homepage get cm homepage-config -o jsonpath='{.data.services\.yaml}' | grep -E '^- (Lab|Apps|Tools|KI|Monitoring):|id: silo|traefik\.stadthagen'
+# services: fünf Gruppen, Silo und Lidarr unter Apps, kein Traefik-Host
+kubectl -n homepage get cm homepage-config -o jsonpath='{.data.services\.yaml}' | grep -E '^- (Lab|Apps|Tools|KI|Monitoring):|id: silo|id: lidarr|id: lidarrdownloader|traefik\.stadthagen'
 # bookmarks: Repositories + Medien, kein Developer
 kubectl -n homepage get cm homepage-config -o jsonpath='{.data.bookmarks\.yaml}' | grep -E '^- (Repositories|Medien):|zdf\.de|ardmediathek|Developer'
 # Mirror (auth): Tags inkl. v0.3.0

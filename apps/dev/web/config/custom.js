@@ -55,6 +55,16 @@
       title: "Anmeldung über Authentik (OIDC)",
       kind: "oidc",
     },
+    lidarr: {
+      label: "SSO",
+      title: "Single Sign-On über Authentik",
+      kind: "sso",
+    },
+    lidarrdownloader: {
+      label: "SSO",
+      title: "Single Sign-On über Authentik",
+      kind: "sso",
+    },
     bookstack: {
       label: "OIDC",
       title: "Anmeldung über Authentik (OIDC)",
@@ -107,6 +117,8 @@
     headlamp: "v0.46.0",
     ittools: "2024.10.22",
     bifrost: "v2.10.0-git",
+    lidarr: "3.1.6",
+    lidarrdownloader: "2a6bb87d520c",
   };
 
   const ROBOT_POLL_MS = 10000;

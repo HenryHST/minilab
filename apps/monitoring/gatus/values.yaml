@@ -347,6 +347,24 @@ config:
       conditions:
         - "[STATUS] == 200"
       alerts: *pushover
+    - name: lidarr
+      group: apps
+      url: https://lidarr.stadthagen.dev/ping
+      interval: 2m
+      client:
+        timeout: 10s
+      conditions:
+        - "[STATUS] == 200"
+      alerts: *pushover
+    - name: lidarr-downloader
+      group: apps
+      url: https://lidarr-downloader.stadthagen.dev/api/health
+      interval: 2m
+      client:
+        timeout: 10s
+      conditions:
+        - "[STATUS] == 200"
+      alerts: *pushover
     - name: homepage
       group: apps
       url: https://web.stadthagen.dev
@@ -520,6 +538,28 @@ config:
     - name: radarr-sso
       group: sso
       url: https://radarr.stadthagen.dev
+      interval: 2m
+      client:
+        timeout: 10s
+        ignore-redirect: true
+      conditions:
+        # ExternalAuth (Authentik outpost) redirects unauthenticated clients to IdP
+        - "[STATUS] == 302"
+      alerts: *pushover
+    - name: lidarr-sso
+      group: sso
+      url: https://lidarr.stadthagen.dev
+      interval: 2m
+      client:
+        timeout: 10s
+        ignore-redirect: true
+      conditions:
+        # ExternalAuth (Authentik outpost) redirects unauthenticated clients to IdP
+        - "[STATUS] == 302"
+      alerts: *pushover
+    - name: lidarr-downloader-sso
+      group: sso
+      url: https://lidarr-downloader.stadthagen.dev
       interval: 2m
       client:
         timeout: 10s

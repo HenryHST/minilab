@@ -226,6 +226,32 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    - name: https-lidarr
+      protocol: HTTPS
+      port: 443
+      hostname: "lidarr.stadthagen.dev"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: lidarr-tls
+            namespace: lidarr
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: https-lidarr-downloader
+      protocol: HTTPS
+      port: 443
+      hostname: "lidarr-downloader.stadthagen.dev"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: lidarr-downloader-tls
+            namespace: lidarr
+      allowedRoutes:
+        namespaces:
+          from: All
     - name: https-kromgo
       protocol: HTTPS
       port: 443

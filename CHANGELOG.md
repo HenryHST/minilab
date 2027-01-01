@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- **Lidarr / Downloader ExternalAuth** — Gateway-Listener `https-lidarr` / `https-lidarr-downloader`, Day-0 Blueprints `day0-lidarr` / `day0-lidarr-downloader`, Outposts `ak-outpost-lidarr` / `ak-outpost-lidarr-downloader`. ReferenceGrant für Namespace `lidarr`. Gatus: `/ping` und `/api/health` **200**, UI-SSO **302**. HTTPRoutes liegen in minilab_b. BookStack-Import über Source `minilab-b-docs` (Buch Lidarr **1.0.1**, Silo **2.0.1**).
+- **Homepage Lidarr** — Kacheln `lidarr` und `lidarrdownloader` unter Apps. SSO-Badges, Versions-Badges `3.1.6` und Digest-Kurzform.
+
 ## [1.5.0] - 2026-12-29
 
 Plattform nxk3 läuft auf Kubernetes **v1.38.0**. Longhorn bleibt **1.13.1**. Begleit-Release: [Infra_LAB v2.5.0](https://github.com/HenryHST/Infra_LAB/releases/tag/v2.5.0).

@@ -114,6 +114,16 @@ spec:
                       name: bookstack-import
                       key: GIT_TOKEN
                       optional: true
+                - name: GIT_TOKEN_MINILAB_B
+                  valueFrom:
+                    secretKeyRef:
+                      name: bookstack-import
+                      key: GIT_TOKEN_MINILAB_B
+                      optional: true
+                - name: POD_NAME
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.name
                 - name: SOURCES_FILE
                   value: /config/sources.yaml
                 - name: STATE_CM
@@ -132,6 +142,7 @@ spec:
                   fi
                   # full toolbox already has git/python/pip; only need PyYAML
                   pip3 install --break-system-packages --root-user-action=ignore --quiet 'PyYAML>=6.0.1'
+                  sh /config/wait-import-lock.sh
                   sh /config/gitops-bootstrap.sh
                   exec sh /config/docs-import-run.sh
               volumeMounts:
@@ -206,6 +217,16 @@ spec:
                   name: bookstack-import
                   key: GIT_TOKEN
                   optional: true
+            - name: GIT_TOKEN_MINILAB_B
+              valueFrom:
+                secretKeyRef:
+                  name: bookstack-import
+                  key: GIT_TOKEN_MINILAB_B
+                  optional: true
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
             - name: SOURCES_FILE
               value: /config/sources.yaml
             - name: STATE_CM
@@ -224,6 +245,7 @@ spec:
               fi
               # full toolbox already has git/python/pip; only need PyYAML
               pip3 install --break-system-packages --root-user-action=ignore --quiet 'PyYAML>=6.0.1'
+              sh /config/wait-import-lock.sh
               sh /config/gitops-bootstrap.sh
               exec sh /config/docs-import-run.sh
           volumeMounts:

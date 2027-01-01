@@ -94,6 +94,8 @@ data:
       <img alt="silo" title="Silo — HTTP 200 (/api/v1/ready)" src="/api/v1/endpoints/apps_silo/health/badge.svg">
       <img alt="sonarr" title="Sonarr — HTTP 200 (/ping)" src="/api/v1/endpoints/apps_sonarr/health/badge.svg">
       <img alt="radarr" title="Radarr — HTTP 200 (/ping)" src="/api/v1/endpoints/apps_radarr/health/badge.svg">
+      <img alt="lidarr" title="Lidarr — HTTP 200 (/ping)" src="/api/v1/endpoints/apps_lidarr/health/badge.svg">
+      <img alt="lidarr-downloader" title="Lidarr Downloader — HTTP 200 (/api/health)" src="/api/v1/endpoints/apps_lidarr-downloader/health/badge.svg">
       <img alt="homepage" title="Homepage — HTTP 200" src="/api/v1/endpoints/apps_homepage/health/badge.svg">
       <img alt="pgweb" title="pgweb — HTTP 200" src="/api/v1/endpoints/apps_pgweb/health/badge.svg">
       <img alt="vaultwarden" title="Vaultwarden — HTTP 200 (/alive)" src="/api/v1/endpoints/apps_vaultwarden/health/badge.svg">
@@ -114,6 +116,8 @@ data:
       <img alt="stirling-pdf" title="Stirling PDF — ForwardAuth, erwartet HTTP 302" src="/api/v1/endpoints/sso_stirling-pdf/health/badge.svg">
       <img alt="sonarr-sso" title="Sonarr — ExternalAuth, erwartet HTTP 302" src="/api/v1/endpoints/sso_sonarr-sso/health/badge.svg">
       <img alt="radarr-sso" title="Radarr — ExternalAuth, erwartet HTTP 302" src="/api/v1/endpoints/sso_radarr-sso/health/badge.svg">
+      <img alt="lidarr-sso" title="Lidarr — ExternalAuth, erwartet HTTP 302" src="/api/v1/endpoints/sso_lidarr-sso/health/badge.svg">
+      <img alt="lidarr-downloader-sso" title="Lidarr Downloader — ExternalAuth, erwartet HTTP 302" src="/api/v1/endpoints/sso_lidarr-downloader-sso/health/badge.svg">
       <h2 title="Object Storage / Console OIDC">storage</h2>
       <img alt="rustfs" title="RustFS S3 health — HTTP 200 (:9000/health)" src="/api/v1/endpoints/storage_rustfs/health/badge.svg">
       <img alt="rustfs-console-oidc" title="RustFS Console OIDC providers — HTTP 200" src="/api/v1/endpoints/storage_rustfs-console-oidc/health/badge.svg">

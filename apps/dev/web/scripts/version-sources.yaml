@@ -64,6 +64,16 @@
   file: apps/fun/silo/values.yaml
   pattern: 'tag:\s*(build-\d+)'
 
+- id: lidarr
+  root: minilab_b
+  file: apps/fun/lidarr/values.yaml
+  pattern: 'linuxserver/lidarr[\s\S]*?tag:\s*"([^"]+)"'
+
+- id: lidarrdownloader
+  root: minilab_b
+  file: apps/fun/lidarr/values.yaml
+  pattern: 'digest:\s*sha256:([0-9a-f]{12})'
+
 - id: hubble
   manual: true
   note: Cilium-Chart in Infra_LAB, kein Image-Pin in minilab

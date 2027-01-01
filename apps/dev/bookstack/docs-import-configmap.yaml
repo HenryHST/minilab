@@ -34,6 +34,7 @@ data:
           url: https://github.com/HenryHST/minilab_b.git
           ref: main
           depth: 1
+          token_env: GIT_TOKEN_MINILAB_B
         books_subdir: docs/bookstack/books
       # Prepared — disabled in v1:
       - id: example-extra-git
@@ -107,20 +108,24 @@ data:
             else:
                 safe.append(s)
         print("+", " ".join(safe), flush=True)
-        subprocess.check_call(cmd, **kw)
+        try:
+            subprocess.check_call(cmd, **kw)
+        except subprocess.CalledProcessError as exc:
+            raise subprocess.CalledProcessError(exc.returncode, safe) from None
 
 
-    def auth_url(url: str) -> str:
-        """Inject x-access-token for https://github.com when GIT_TOKEN is set."""
-        if not git_token:
+    def auth_url(url: str, token: str | None = None) -> str:
+        """Inject x-access-token for https://github.com when a git token is set."""
+        use = (token if token is not None else git_token) or ""
+        if not use:
             return url
         prefix = "https://github.com/"
         if url.startswith(prefix):
-            return f"https://x-access-token:{git_token}@github.com/" + url[len(prefix) :]
+            return f"https://x-access-token:{use}@github.com/" + url[len(prefix) :]
         return url
 
 
-    def git_clone(url: str, ref: str, depth: str, dest: Path) -> None:
+    def git_clone(url: str, ref: str, depth: str, dest: Path, token: str | None = None) -> None:
         run(
             [
                 "git",
@@ -129,7 +134,7 @@ data:
                 depth,
                 "--branch",
                 ref,
-                auth_url(url),
+                auth_url(url, token),
                 str(dest),
             ]
         )
@@ -156,11 +161,14 @@ data:
             dest = work / "clones" / src["id"]
             if not dest.exists():
                 git = src.get("git") or {}
+                token_env = (git.get("token_env") or "").strip()
+                src_token = (os.environ.get(token_env) or "").strip() if token_env else git_token
                 git_clone(
                     git["url"],
                     git.get("ref") or "main",
                     str(git.get("depth") or 1),
                     dest,
+                    src_token,
                 )
             break
 
@@ -197,7 +205,9 @@ data:
             depth = str(git.get("depth") or 1)
             dest = work / "clones" / sid
             if not dest.exists():
-                git_clone(url, ref, depth, dest)
+                token_env = (git.get("token_env") or "").strip()
+                src_token = (os.environ.get(token_env) or "").strip() if token_env else git_token
+                git_clone(url, ref, depth, dest, src_token)
             else:
                 print(f"Reuse clone {dest}", flush=True)
             sub = src.get("books_subdir") or "docs/bookstack/books"
@@ -1538,3 +1548,43 @@ data:
 
     kubectl -n "${NS}" exec "${POD}" -c bookstack -- rm -f /tmp/gitops-bootstrap.php || true
     echo "OK: gitops-bootstrap finished"
+  wait-import-lock.sh: |
+    #!/bin/sh
+    # Serialize docs-import jobs. Concurrent regenerate-permissions races
+    # produced PUT /api/pages/28 HTTP 404 and joint_permissions duplicate keys.
+    set -eu
+    NS="${STATE_NS:-bookstack}"
+    ME="${POD_NAME:-}"
+    if [ -z "${ME}" ]; then
+      echo "ERROR: POD_NAME missing" >&2
+      exit 1
+    fi
+    echo "Waiting for docs-import lock as ${ME}..."
+    while true; do
+      older="$(kubectl -n "${NS}" get pods -l app.kubernetes.io/component=docs-import -o json | ME="${ME}" python3 -c '
+    import json, os, sys
+    me = os.environ["ME"]
+    data = json.load(sys.stdin)
+    mine = None
+    active = []
+    for pod in data.get("items") or []:
+        name = pod["metadata"]["name"]
+        phase = (pod.get("status") or {}).get("phase")
+        if phase not in ("Pending", "Running"):
+            continue
+        start = pod["metadata"].get("creationTimestamp") or ""
+        active.append((start, name))
+        if name == me:
+            mine = (start, name)
+    if mine is None:
+        raise SystemExit("current import pod not found")
+    print(" ".join(name for start, name in active if (start, name) < mine))
+    ')"
+      if [ -z "${older}" ]; then
+        echo "OK: docs-import lock acquired"
+        exit 0
+      fi
+      echo "WAIT: older import pods still active: ${older}"
+      sleep 5
+    done
+

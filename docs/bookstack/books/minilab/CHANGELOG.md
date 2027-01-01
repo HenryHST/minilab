@@ -2,6 +2,12 @@
 
 - 2026-11-28: UniFi NFS `192.168.0.25` Cluster-weit → **NFSv4.1** (relative `/infra01/...`-Pfade)
 
+## [1.9.1] - 2027-01-01
+
+### Changed
+
+- Kapitel **Homepage**: Kacheln Lidarr und Lidarr Downloader unter Apps
+
 ## [1.9.0] - 2026-12-31
 
 ### Added

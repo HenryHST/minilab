@@ -48,6 +48,8 @@ spec:
     - server: "*"
       namespace: radarr
     - server: "*"
+      namespace: lidarr
+    - server: "*"
       namespace: excalidash
     - server: "*"
       namespace: podcraft

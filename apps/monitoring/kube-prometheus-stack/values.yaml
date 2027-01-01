@@ -116,7 +116,7 @@ grafana:
   replicas: 1
   image:
     repository: grafana/grafana
-    tag: "13.4.0"
+    tag: "13.4.1"
   ingress:
     enabled: false
   deploymentStrategy:

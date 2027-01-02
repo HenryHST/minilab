@@ -49,3 +49,14 @@ book_version: "1.0.0"
 | `helm lint <name>` | Lint the chart |
 | `helm package <name>` | Package the chart into foo.tgz |
 | `helm dependency update` | Install chart dependencies |
+
+## Lab OCI (Forgejo)
+
+Argo bleibt bei committed `helm-manifest.yaml` bzw. den bisherigen `helmRepo`-Pins. Die Registry ist Katalog und Spiegel.
+
+| Command | Description |
+| --- | --- |
+| `helm registry login git.stadthagen.dev` | Login mit Package-Token |
+| `helm show chart oci://git.stadthagen.dev/dev/charts/paperless --version 0.1.0` | Lab-Chart anzeigen |
+| `helm show chart oci://git.stadthagen.dev/ops/charts-mirror/longhorn --version 1.13.1` | Upstream-Spiegel anzeigen |
+| `helm push paperless-0.1.0.tgz oci://git.stadthagen.dev/dev/charts` | Chart publizieren |

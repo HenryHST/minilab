@@ -1,0 +1,41 @@
+# Publish the Paperless lab chart as OCI. Argo still applies committed helm-manifest.yaml.
+# Source of chart files: GitHub minilab apps/dev/paperless/charts/paperless
+name: chart
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 7 * * *"
+
+jobs:
+  publish:
+    runs-on: docker
+    steps:
+      - name: Install Helm
+        run: |
+          set -euo pipefail
+          if ! command -v helm >/dev/null 2>&1; then
+            curl -fsSL https://get.helm.sh/helm-v3.16.4-linux-amd64.tar.gz | tar -xz -C /tmp
+            sudo mv /tmp/linux-amd64/helm /usr/local/bin/helm || mv /tmp/linux-amd64/helm /usr/local/bin/helm
+          fi
+          helm version
+
+      - name: Package and push
+        env:
+          REGISTRY_USER: ${{ secrets.REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/minilab
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/HenryHST/minilab.git /tmp/minilab
+          git -C /tmp/minilab sparse-checkout set apps/dev/paperless/charts/paperless
+          CHART=/tmp/minilab/apps/dev/paperless/charts/paperless
+          VER="$(awk '/^version:/{print $2; exit}' "${CHART}/Chart.yaml")"
+          echo "${REGISTRY_TOKEN}" | helm registry login git.stadthagen.dev -u "${REGISTRY_USER}" --password-stdin
+          if helm show chart "oci://git.stadthagen.dev/dev/charts/paperless" --version "${VER}" >/dev/null 2>&1; then
+            echo "already published paperless:${VER}"
+            exit 0
+          fi
+          helm package "${CHART}" -d /tmp
+          helm push "/tmp/paperless-${VER}.tgz" oci://git.stadthagen.dev/dev/charts
+          helm show chart "oci://git.stadthagen.dev/dev/charts/paperless" --version "${VER}"

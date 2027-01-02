@@ -1,0 +1,14 @@
+apiVersion: v2
+name: paperless
+description: Paperless-ngx with E-Rechnung parsers, Celery workers, Gotenberg and Tika for nXk3 GitOps
+type: application
+version: 0.1.0
+appVersion: "3.5.1"
+home: https://docs.paperless-ngx.com/
+sources:
+  - https://github.com/paperless-ngx/paperless-ngx
+  - https://github.com/bitbetterde/paperless-ngx-erechnung
+keywords:
+  - paperless
+  - dms
+  - erechnung

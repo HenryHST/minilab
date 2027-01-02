@@ -1,11 +1,11 @@
 ---
 title: OIDC-Gruppen
-book_version: "1.2.0"
+book_version: "1.14.0"
 ---
 
 # OIDC-Gruppen
 
-> **Buch** v1.2.0 · Stand: 2026-10-14
+> **Buch** v1.14.0 · Stand: 2027-01-02
 
 Paperless kennt zwei Arten von Authentik-Gruppen: **Zugang** (Policy Binding auf die OAuth-App) und **Dokumentrechte** (OIDC-`groups`-Claim → Django `auth_group`). Dokumentgruppen müssen **vor** dem Login in Paperless existieren — Sync legt sie nicht an, sondern mappt nur Membership.
 
@@ -31,7 +31,7 @@ falko behält nur `paperless_users` — keine Familiengruppen.
 |--|--|
 | Authentik-Gruppen + Membership | Infra_LAB `terraform/authentik/modules/dev/authentik_paperless.tf`, `access_control_users.tf` |
 | OAuth Secret (`SCOPE` + `fetch_userinfo`) | Infra_LAB `k3s_secrets` → Secret `paperless-oauth` |
-| Sync-Flags | minilab `apps/dev/paperless/paperless.yaml` (`PAPERLESS_SOCIAL_ACCOUNT_SYNC_GROUPS=true`, Claim `groups`) |
+| Sync-Flags | minilab `apps/dev/paperless/charts/paperless` (`PAPERLESS_SOCIAL_ACCOUNT_SYNC_GROUPS=true`, Claim `groups`) |
 | Django-Gruppen anlegen | minilab `apps/dev/paperless/inbox-tag-job.yaml` (Argo PostSync, Wave 5) |
 
 ## Provisionierung (PostSync)

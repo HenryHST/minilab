@@ -1,6 +1,6 @@
 ---
 title: Quellen
-book_version: "1.3.1"
+book_version: "1.3.2"
 ---
 
 # Quellen
@@ -8,7 +8,7 @@ book_version: "1.3.1"
 ## minilab
 
 - App: [`apps/dev/vaultwarden/`](https://github.com/HenryHST/minilab/tree/main/apps/dev/vaultwarden)
-- Chart-Fork: [`apps/dev/vaultwarden/charts/vaultwarden/`](https://github.com/HenryHST/minilab/tree/main/apps/dev/vaultwarden/charts/vaultwarden) (`1.4.2+minilab.1`)
+- Chart-Fork: [`apps/dev/vaultwarden/charts/vaultwarden/`](https://github.com/HenryHST/minilab/tree/main/apps/dev/vaultwarden/charts/vaultwarden) (`1.4.2+minilab.1`) · OCI `oci://git.stadthagen.dev/dev/charts/vaultwarden`
 - Site-Values / Manifest: `values.yaml`, `helm-manifest.yaml`
 - Restore-UI Image: [`restore-ui/`](https://github.com/HenryHST/minilab/tree/main/apps/dev/vaultwarden/restore-ui) → `ghcr.io/henryhst/vw-restore`
 - Pangolin Publish: [`apps/ops/pangolin-publish/`](https://github.com/HenryHST/minilab/tree/main/apps/ops/pangolin-publish)

@@ -1,6 +1,6 @@
 ---
 title: Helm und GitOps
-book_version: "1.3.1"
+book_version: "1.3.2"
 ---
 
 # Helm & GitOps
@@ -58,6 +58,14 @@ helm template vaultwarden ./charts/vaultwarden \
 | Upstream nachziehen | optional `helm pull` + `diff -ru` — kein Automatismus / kein Renovate auf dem Fork |
 
 Chart-Unit-Tests unter `charts/vaultwarden/tests/` (helm-unittest) sind mitvendored; minilab führt sie nicht in CI aus.
+
+## OCI
+
+```bash
+helm show chart oci://git.stadthagen.dev/dev/charts/vaultwarden --version 1.4.2+minilab.1
+```
+
+Git bleibt Edit-SoT. Argo liest weiter `helm-manifest.yaml`.
 
 ## Was nicht im Chart liegt
 

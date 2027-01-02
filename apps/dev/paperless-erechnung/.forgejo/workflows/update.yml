@@ -1,0 +1,246 @@
+# Daily Paperless-ngx + erechnung plugin update for dev/paperless-erechnung.
+# Runner label `docker` = LAN DinD. GitHub-hosted runners cannot reach git.stadthagen.dev.
+#
+# Secrets:
+#   REGISTRY_* / DIST_REGISTRY_* / CACHE_S3_*  (image.yml)
+#   FORGEJO_TOKEN     repo write on this repo (VERSION bump; GITHUB_TOKEN is often not enough)
+#   MINILAB_PUSH_TOKEN GitHub PAT contents:write on HenryHST/minilab
+name: update
+
+on:
+  schedule:
+    - cron: "40 6 * * *"
+  workflow_dispatch:
+
+env:
+  FORGEJO_API: https://git.stadthagen.dev/api/v1
+  MINILAB_REPO: HenryHST/minilab
+
+jobs:
+  update:
+    runs-on: docker
+    steps:
+      - name: Checkout
+        uses: https://data.forgejo.org/actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.FORGEJO_TOKEN }}
+
+      - name: Check upstream versions
+        id: check
+        run: |
+          set -euo pipefail
+          CUR_PAPERLESS="$(awk '/^ARG PAPERLESS_VERSION=/{sub(/^ARG PAPERLESS_VERSION=/,""); print; exit}' Dockerfile)"
+          CUR_PLUGIN="$(awk '/^ARG PLUGIN_VERSION=/{sub(/^ARG PLUGIN_VERSION=/,""); print; exit}' Dockerfile)"
+          CUR_IMAGE="$(tr -d '[:space:]' < VERSION)"
+          echo "current paperless=${CUR_PAPERLESS} plugin=${CUR_PLUGIN} image=${CUR_IMAGE}"
+
+          NEW_PAPERLESS="$(curl -fsSL https://api.github.com/repos/paperless-ngx/paperless-ngx/releases/latest | python3 -c 'import json,sys; d=json.load(sys.stdin); assert not d.get("prerelease"); print(d["tag_name"].lstrip("v"))')"
+          NEW_PLUGIN="$(curl -fsSL https://pypi.org/pypi/paperless-ngx-erechnung/json | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)
+          yanked=set()
+          for ver, files in d.get("releases", {}).items():
+              if files and all(f.get("yanked") for f in files):
+                  yanked.add(ver)
+          info=d["info"]["version"]
+          if info in yanked:
+              raise SystemExit("latest plugin version is yanked")
+          print(info)
+          ')"
+
+          echo "latest paperless=${NEW_PAPERLESS} plugin=${NEW_PLUGIN}"
+          CHANGED=0
+          if [[ "${NEW_PAPERLESS}" != "${CUR_PAPERLESS}" || "${NEW_PLUGIN}" != "${CUR_PLUGIN}" ]]; then
+            CHANGED=1
+          fi
+
+          if [[ "${CHANGED}" == "1" ]]; then
+            GHCR_CODE="$(curl -sS -o /dev/null -w '%{http_code}' "https://ghcr.io/v2/paperless-ngx/paperless-ngx/manifests/${NEW_PAPERLESS}" -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json')"
+            if [[ "${GHCR_CODE}" == "401" ]]; then
+              TOKEN="$(curl -fsSL "https://ghcr.io/token?scope=repository:paperless-ngx/paperless-ngx:pull" | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')"
+              GHCR_CODE="$(curl -sS -o /dev/null -w '%{http_code}' "https://ghcr.io/v2/paperless-ngx/paperless-ngx/manifests/${NEW_PAPERLESS}" -H "Authorization: Bearer ${TOKEN}" -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json')"
+            fi
+            if [[ "${GHCR_CODE}" != "200" ]]; then
+              echo "::error::GHCR tag paperless-ngx:${NEW_PAPERLESS} missing (HTTP ${GHCR_CODE})"
+              exit 1
+            fi
+            IFS=. read -r MA MI PA <<<"${CUR_IMAGE}"
+            NEXT_IMAGE="${MA}.${MI}.$((PA + 1))"
+          else
+            NEXT_IMAGE="${CUR_IMAGE}"
+          fi
+
+          echo "changed=${CHANGED}" >> "$GITHUB_OUTPUT"
+          echo "paperless=${NEW_PAPERLESS}" >> "$GITHUB_OUTPUT"
+          echo "plugin=${NEW_PLUGIN}" >> "$GITHUB_OUTPUT"
+          echo "image=${NEXT_IMAGE}" >> "$GITHUB_OUTPUT"
+          echo "prev_image=${CUR_IMAGE}" >> "$GITHUB_OUTPUT"
+
+      - name: Stop when unchanged
+        if: steps.check.outputs.changed != '1'
+        run: echo "no new Paperless or plugin version"
+
+      - name: Bump Dockerfile and VERSION
+        if: steps.check.outputs.changed == '1'
+        env:
+          FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+          PAPERLESS: ${{ steps.check.outputs.paperless }}
+          PLUGIN: ${{ steps.check.outputs.plugin }}
+          IMAGE: ${{ steps.check.outputs.image }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${FORGEJO_TOKEN}" ]]; then
+            echo "::error::FORGEJO_TOKEN missing"
+            exit 1
+          fi
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          paperless = os.environ["PAPERLESS"]
+          plugin = os.environ["PLUGIN"]
+          image = os.environ["IMAGE"]
+          df = Path("Dockerfile")
+          text = df.read_text()
+          text = re.sub(r"(?m)^ARG PAPERLESS_VERSION=.*$", f"ARG PAPERLESS_VERSION={paperless}", text, count=1)
+          text = re.sub(r"(?m)^ARG PLUGIN_VERSION=.*$", f"ARG PLUGIN_VERSION={plugin}", text, count=1)
+          text = re.sub(r"(?m)^ARG VERSION=.*$", f"ARG VERSION={image}", text, count=1)
+          text = re.sub(r"PAPERLESS_VERSION=[0-9.]+", f"PAPERLESS_VERSION={paperless}", text)
+          text = re.sub(r"PLUGIN_VERSION=[0-9.]+", f"PLUGIN_VERSION={plugin}", text)
+          text = re.sub(r"VERSION=[0-9.]+", f"VERSION={image}", text)
+          text = re.sub(r"paperless-erechnung:[0-9.]+", f"paperless-erechnung:{image}", text)
+          df.write_text(text)
+          Path("VERSION").write_text(image + "\n")
+          readme = Path("README.md")
+          if readme.exists():
+              r = readme.read_text()
+              r = re.sub(r"paperless-ngx:[0-9.]+", f"paperless-ngx:{paperless}", r)
+              r = re.sub(r"paperless-ngx-erechnung==[0-9.]+", f"paperless-ngx-erechnung=={plugin}", r)
+              r = re.sub(r"`VERSION` file \(`[0-9.]+`\)", f"`VERSION` file (`{image}`)", r)
+              readme.write_text(r)
+          PY
+          git config user.name "paperless-update"
+          git config user.email "forgejo-update@stadthagen.dev"
+          git add Dockerfile VERSION README.md
+          git -c commit.gpgsign=false commit -m "chore: paperless ${PAPERLESS} plugin ${PLUGIN} image ${IMAGE}"
+          git push "https://oauth2:${FORGEJO_TOKEN}@git.stadthagen.dev/dev/paperless-erechnung.git" HEAD:main
+
+      - name: Wait for image.yml
+        if: steps.check.outputs.changed == '1'
+        id: wait
+        env:
+          FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+        run: |
+          set -euo pipefail
+          SHA="$(git rev-parse HEAD)"
+          echo "waiting for image.yml sha=${SHA}"
+          for i in $(seq 1 90); do
+            RUNS="$(curl -fsSL -H "Authorization: token ${FORGEJO_TOKEN}" \
+              "${FORGEJO_API}/repos/dev/paperless-erechnung/actions/runs?limit=20")"
+            STATUS="$(printf '%s' "${RUNS}" | SHA="${SHA}" python3 -c '
+          import json, os, sys
+          sha = os.environ["SHA"]
+          data = json.load(sys.stdin)
+          runs = data.get("workflow_runs") or data.get("runs") or data
+          if isinstance(runs, dict):
+              runs = runs.get("workflow_runs") or []
+          for run in runs:
+              name = (run.get("name") or run.get("workflow_id") or "")
+              head = run.get("head_sha") or run.get("commit_sha") or ""
+              path = str(run.get("path") or run.get("workflow") or "")
+              if head != sha:
+                  continue
+              if "image" not in str(name).lower() and "image.yml" not in path:
+                  continue
+              print(run.get("status") or "", run.get("conclusion") or "")
+              raise SystemExit
+          print("missing", "")
+          ')"
+            echo "poll ${i}: ${STATUS}"
+            set -- ${STATUS}
+            if [[ "${1}" == "completed" && "${2}" == "success" ]]; then
+              echo "image.yml succeeded"
+              exit 0
+            fi
+            if [[ "${1}" == "completed" && "${2}" != "success" && -n "${2}" ]]; then
+              echo "::error::image.yml concluded ${2}; GitOps pin stays"
+              exit 1
+            fi
+            sleep 30
+          done
+          echo "::error::timeout waiting for image.yml"
+          exit 1
+
+      - name: Write GitOps pin to minilab
+        if: steps.check.outputs.changed == '1'
+        env:
+          MINILAB_PUSH_TOKEN: ${{ secrets.MINILAB_PUSH_TOKEN }}
+          PAPERLESS: ${{ steps.check.outputs.paperless }}
+          PLUGIN: ${{ steps.check.outputs.plugin }}
+          IMAGE: ${{ steps.check.outputs.image }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${MINILAB_PUSH_TOKEN}" ]]; then
+            echo "::error::MINILAB_PUSH_TOKEN missing"
+            exit 1
+          fi
+          if ! command -v helm >/dev/null 2>&1; then
+            curl -fsSL https://get.helm.sh/helm-v3.16.4-linux-amd64.tar.gz | tar -xz -C /tmp
+            sudo mv /tmp/linux-amd64/helm /usr/local/bin/helm || mv /tmp/linux-amd64/helm /usr/local/bin/helm
+          fi
+          rm -rf /tmp/minilab
+          git clone --depth 1 "https://x-access-token:${MINILAB_PUSH_TOKEN}@github.com/${MINILAB_REPO}.git" /tmp/minilab
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          root = Path("/tmp/minilab")
+          image = os.environ["IMAGE"]
+          paperless = os.environ["PAPERLESS"]
+          plugin = os.environ["PLUGIN"]
+          values = root / "apps/dev/paperless/values.yaml"
+          text = values.read_text()
+          text = re.sub(r'(?m)^  tag: ".*"$', f'  tag: "{image}"', text, count=1)
+          text = re.sub(r'(?m)^paperlessVersion: ".*"$', f'paperlessVersion: "{paperless}"', text, count=1)
+          text = re.sub(r'(?m)^pluginVersion: ".*"$', f'pluginVersion: "{plugin}"', text, count=1)
+          values.write_text(text)
+          chart = root / "apps/dev/paperless/charts/paperless/Chart.yaml"
+          c = chart.read_text()
+          c = re.sub(r'(?m)^appVersion: ".*"$', f'appVersion: "{paperless}"', c, count=1)
+          chart.write_text(c)
+          readme = root / "apps/dev/paperless/README.md"
+          r = readme.read_text()
+          r = re.sub(r"paperless-erechnung:[0-9.]+", f"paperless-erechnung:{image}", r)
+          r = re.sub(r"paperless-ngx:[0-9.]+", f"paperless-ngx:{paperless}", r)
+          r = re.sub(r"plugin `[0-9.]+`", f"plugin `{plugin}`", r)
+          readme.write_text(r)
+          src = Path(".")
+          dest = root / "apps/dev/paperless-erechnung"
+          for name in ("Dockerfile", "VERSION", "README.md"):
+              dest.joinpath(name).write_text(src.joinpath(name).read_text())
+          wf_src = src / ".forgejo"
+          wf_dst = dest / ".forgejo"
+          if wf_src.exists():
+              import shutil
+              if wf_dst.exists():
+                  shutil.rmtree(wf_dst)
+              shutil.copytree(wf_src, wf_dst)
+          PY
+          {
+            echo "# Regenerieren:"
+            echo "#   helm template paperless ./charts/paperless -f values.yaml --namespace paperless --skip-tests > helm-manifest.yaml"
+            echo "# Chart: charts/paperless 0.1.0 (Paperless-ngx + E-Rechnung)"
+            echo "# OCI: oci://git.stadthagen.dev/dev/charts/paperless:0.1.0"
+            echo
+            helm template paperless /tmp/minilab/apps/dev/paperless/charts/paperless \
+              -f /tmp/minilab/apps/dev/paperless/values.yaml \
+              --namespace paperless --skip-tests
+          } > /tmp/minilab/apps/dev/paperless/helm-manifest.yaml
+          git -C /tmp/minilab config user.name "paperless-update"
+          git -C /tmp/minilab config user.email "forgejo-update@stadthagen.dev"
+          git -C /tmp/minilab add apps/dev/paperless apps/dev/paperless-erechnung
+          if git -C /tmp/minilab diff --cached --quiet; then
+            echo "minilab already at ${IMAGE}"
+            exit 0
+          fi
+          git -C /tmp/minilab -c commit.gpgsign=false commit -m "chore(paperless): image ${IMAGE} (ngx ${PAPERLESS}, plugin ${PLUGIN})"
+          git -C /tmp/minilab push origin HEAD:main

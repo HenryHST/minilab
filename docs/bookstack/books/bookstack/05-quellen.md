@@ -21,7 +21,8 @@ book_version: "1.4.0"
 - SecretSpec `REGISTRY_*` / `registry-pull`: Infra_LAB `ansible/playbooks/k3s_cluster/secrets/`
 - Upstream Auth: [BookStack OIDC](https://www.bookstackapp.com/docs/admin/oidc-auth/)
 - Upstream PDF: [BookStack PDF rendering](https://www.bookstackapp.com/docs/admin/pdf-rendering/)
-- Chart: [gabe565/bookstack](https://charts.gabe565.com/charts/bookstack/)
+- Chart: [gabe565/bookstack](https://charts.gabe565.com/charts/bookstack/) · OCI `oci://git.stadthagen.dev/dev/charts/bookstack`
+- Helm & GitOps: [06-helm-gitops](06-helm-gitops.md)
 - Image: [linuxserver/bookstack](https://docs.linuxserver.io/images/docker-bookstack/)
 - Import-Checkliste: [`docs/bookstack/IMPORT.md`](../../IMPORT.md)
 - Infra_LAB Import (Sources, SecretSpec): Infra_LAB `docs/bookstack/IMPORT.md`

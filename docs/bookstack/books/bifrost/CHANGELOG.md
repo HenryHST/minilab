@@ -1,5 +1,11 @@
 # Changelog — Buch Bifrost
 
+## [1.6.0] - 2027-01-02
+
+### Added
+
+- Kapitel **Helm und GitOps** mit OCI-Katalog `oci://git.stadthagen.dev/dev/charts/bifrost`
+
 ## [1.5.0] - 2026-12-21
 
 ### Added

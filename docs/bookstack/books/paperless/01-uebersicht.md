@@ -1,14 +1,14 @@
 ---
 title: Übersicht
-book_version: "1.12.0"
-updated: "2026-10-31"
+book_version: "1.14.0"
+updated: "2027-01-02"
 ---
 
 # Übersicht
 
-> **Buch** v1.12.0 · Stand: 2026-10-31
+> **Buch** v1.14.0 · Stand: 2027-01-02
 
-Paperless-ngx **3.4.1** archiviert Dokumente mit OCR (Deutsch + Englisch), importiert Scans vom HPScan-NFS und meldet sich per Authentik an. Ab 3.4.0: Poppler-Thumbnails, Custom Fields in Workflow-Titeln / relative CF-Datumsfilter — Details in **Deploy & Verify**.
+Paperless-ngx **3.5.1** archiviert Dokumente mit OCR (Deutsch + Englisch), importiert Scans vom HPScan-NFS und meldet sich per Authentik an. Custom-Image `paperless-erechnung` enthält die Parser für XRechnung und ZUGFeRD. Ab 3.4.0: Poppler-Thumbnails, Custom Fields in Workflow-Titeln / relative CF-Datumsfilter — Details in **Deploy & Verify**. Deploy über Lab-Helm-Chart: Kapitel **Helm und GitOps**.
 
 ```mermaid
 flowchart LR
@@ -23,6 +23,7 @@ flowchart LR
 | | |
 |--|--|
 | Argo App | `paperless` (ApplicationSet `dev`, Wave 3) |
+| Helm | Chart `charts/paperless` `0.1.0` → `helm-manifest.yaml`; OCI `git.stadthagen.dev/dev/charts/paperless` |
 | Namespace | `paperless` |
 | Valkey | `apps/infra/redis` (Wave 1, `valkey/valkey:9.1.2-alpine`, Redis-Protokoll, **emptyDir**) |
 | LAN | https://paperless.stadthagen.dev |

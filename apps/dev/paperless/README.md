@@ -5,7 +5,8 @@ Document management with OCR (deu+eng, deskew/rotate on), Authentik OIDC, Gotenb
 | | |
 |--|--|
 | Argo | ApplicationSet `dev`, wave `3`, NS `paperless` |
-| Images | `git.stadthagen.dev/dev/paperless-erechnung:1.0.0` (base `paperless-ngx:3.5.1` + plugin `0.1.4`), `gotenberg:9.4.1`, `tika:4.2.0`, helpers `k8s-toolbox:1.0.2` |
+| Helm | Lab-Chart `charts/paperless` `0.1.0` → committed `helm-manifest.yaml` (ADR-0014). OCI `oci://git.stadthagen.dev/dev/charts/paperless:0.1.0` |
+| Images | `git.stadthagen.dev/dev/paperless-erechnung:1.0.0` (base `paperless-ngx:3.5.1` + plugin `0.1.4`), `gotenberg/gotenberg:9.17.1`, `apache/tika:4.3.0`, helpers `k8s-toolbox:1.0.2` |
 | E-Rechnung | Parsers via entry-points (not `PAPERLESS_APPS`); image tree `apps/dev/paperless-erechnung/`; OCI + Git backed up by Forgejo → pi7cl `forgejo-backups` |
 | Valkey | `redis://redis.redis.svc.cluster.local:6379/0` (`apps/infra/redis`, `valkey/valkey:9.1.2-alpine`) |
 | LAN | https://paperless.stadthagen.dev |
@@ -26,6 +27,15 @@ ansible-playbook site.yaml --tags secrets
 ```
 
 See `secret.example.yaml.txt`.
+
+## Helm
+
+```bash
+cd apps/dev/paperless
+helm template paperless ./charts/paperless -f values.yaml --namespace paperless --skip-tests > helm-manifest.yaml
+```
+
+Image-Pin nur in `values.yaml` (`image.tag`). Chart-Doku: [`charts/paperless/README.md`](charts/paperless/README.md). BookStack: **Paperless → Helm und GitOps**. Auto-Update: Forgejo `dev/paperless-erechnung` Workflow `update.yml` (Secrets `FORGEJO_TOKEN`, `MINILAB_PUSH_TOKEN`).
 
 ## Prerequisites
 
@@ -58,7 +68,7 @@ kubectl -n paperless exec deploy/paperless -- python -c 'import paperless_ngx_er
 
 Expect `XRechnung` / `ZUGFeRD` in logs. Ingest an XRechnung XML and a ZUGFeRD PDF to confirm metadata + archive PDF.
 
-**Gotenberg / Tika smoke** (CronJob `paperless-gt-smoke`, every 6h): LibreOffice convert → PDF → Tika text extract; then a throwaway **TEST XRechnung** and **TEST ZUGFeRD** (uploaded, checked, deleted from the trash). The smoke checklist lists `xrechnung-test` and `zugferd-test` as separate rows. Then system status (workloads, CNPG, PVC, health, backups), **Paperless API** (Secret `paperless-gt-smoke` / `api-token`), app **version** + image, and optional **Trivy** VulnerabilityReports (`TRIVY_REPORT=1` default). Report language: `REPORT_LANG=de|en` (default `de`). PDF mailed to `paperless@stadthagen.dev` (Subject `SMOKE=… SYS=… TRIVY=…`, optional `[FAIL-PDF]`). After bumping `gotenberg.yaml` / `tika.yaml` tags, run manually:
+**Gotenberg / Tika smoke** (CronJob `paperless-gt-smoke`, every 6h): LibreOffice convert → PDF → Tika text extract; then a throwaway **TEST XRechnung** and **TEST ZUGFeRD** (uploaded, checked, deleted from the trash). The smoke checklist lists `xrechnung-test` and `zugferd-test` as separate rows. Then system status (workloads, CNPG, PVC, health, backups), **Paperless API** (Secret `paperless-gt-smoke` / `api-token`), app **version** + image, and optional **Trivy** VulnerabilityReports (`TRIVY_REPORT=1` default). Report language: `REPORT_LANG=de|en` (default `de`). PDF mailed to `paperless@stadthagen.dev` (Subject `SMOKE=… SYS=… TRIVY=…`, optional `[FAIL-PDF]`). After bumping `gotenberg.image` / `tika.image` in `values.yaml` and regenerating `helm-manifest.yaml`, run manually:
 
 ```bash
 # Token: Paperless UI → Profile → Auth tokens → secret paperless-gt-smoke/api-token
@@ -88,6 +98,6 @@ ADR: [`docs/adr/0026-paperless-ngx.md`](../../docs/adr/0026-paperless-ngx.md) ·
 Pin helpers to `git.stadthagen.dev/ops/k8s-toolbox:1.0.2` (DB jobs) or `:1.0.2-slim` (kubectl-only). App image is custom `paperless-erechnung` (JRE/FOP layers may add findings — rebuild after upstream base bumps; do not ad-hoc patch in-cluster):
 
 - `paperless-erechnung:1.0.0` (base `paperless-ngx:3.5.1`) — re-check VulnerabilityReports after base/plugin bump
-- `gotenberg:9.4.1` — wait for upstream Chromium bumps if HIGH remains
+- `gotenberg/gotenberg:9.17.1` — wait for upstream Chromium bumps if HIGH remains
 - CNPG `18.6-202610190957` — newest dated bookworm tag at pin time
 - `k8s-toolbox:1.0.2` still ships kubectl **v1.37.1** (same Go `stdlib`/`x/net` as 1.0.0); further Go hygiene = Forgejo kubectl bump, not a SemVer-only retarget

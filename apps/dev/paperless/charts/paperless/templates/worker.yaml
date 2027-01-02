@@ -1,13 +1,12 @@
-# Celery workers for OCR/tasks — colocated with web (RWO Longhorn media/data).
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: paperless-worker
-  namespace: paperless
+  namespace: {{ .Release.Namespace }}
   labels:
     app: paperless-worker
 spec:
-  replicas: 1
+  replicas: {{ .Values.worker.replicaCount }}
   selector:
     matchLabels:
       app: paperless-worker
@@ -19,10 +18,9 @@ spec:
       enableServiceLinks: false
       automountServiceAccountToken: false
       imagePullSecrets:
-        - name: registry-pull
+        {{- toYaml .Values.imagePullSecrets | nindent 8 }}
       securityContext:
         fsGroup: 1000
-      # Must share node with web: Longhorn RWO data/media/export cannot multi-attach.
       affinity:
         podAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -32,16 +30,13 @@ spec:
               topologyKey: kubernetes.io/hostname
       containers:
         - name: worker
-          # Same tag as web — consumer/worker runs E-Rechnung parsers.
-          image: git.stadthagen.dev/dev/paperless-erechnung:1.0.0
-          imagePullPolicy: IfNotPresent
-          # Bypass s6 multi-service boot — `args: [worker]` exits with "worker: not found"
-          # after init and kills the container. Run Celery directly (same as svc-worker).
+          image: {{ include "paperless.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           command:
             - /usr/bin/bash
             - -ce
             - |
-              until (echo >/dev/tcp/paperless-pg-rw/5432) >/dev/null 2>&1; do echo waiting-for-postgres; sleep 3; done
+              until (echo >/dev/tcp/{{ .Values.db.host }}/5432) >/dev/null 2>&1; do echo waiting-for-postgres; sleep 3; done
               until (echo >/dev/tcp/redis.redis.svc.cluster.local/6379) >/dev/null 2>&1; do echo waiting-for-redis; sleep 3; done
               mkdir -p /usr/src/paperless/data/scratch /usr/src/paperless/media /usr/src/paperless/consume
               chown -R paperless:paperless /usr/src/paperless/data/scratch || true
@@ -55,34 +50,33 @@ spec:
             - name: PAPERLESS_DBENGINE
               value: postgresql
             - name: PAPERLESS_DBHOST
-              value: paperless-pg-rw
+              value: {{ .Values.db.host | quote }}
             - name: PAPERLESS_DB_OPTIONS
               value: sslmode=require
             - name: PAPERLESS_DBNAME
-              value: paperless
+              value: {{ .Values.db.name | quote }}
             - name: PAPERLESS_DBUSER
-              value: paperless
+              value: {{ .Values.db.user | quote }}
             - name: PAPERLESS_DBPASS
               valueFrom:
                 secretKeyRef:
-                  name: paperless-db
-                  key: POSTGRES_PASSWORD
+                  name: {{ .Values.db.secretName }}
+                  key: {{ .Values.db.secretKey }}
             - name: PAPERLESS_REDIS
-              value: redis://redis.redis.svc.cluster.local:6379/0
+              value: {{ .Values.redisUrl | quote }}
             - name: PAPERLESS_SECRET_KEY
               valueFrom:
                 secretKeyRef:
-                  name: paperless-app
+                  name: {{ .Values.secrets.app }}
                   key: PAPERLESS_SECRET_KEY
             - name: PAPERLESS_URL
-              value: https://paperless.stadthagen.dev
+              value: {{ .Values.url | quote }}
             - name: PAPERLESS_TIME_ZONE
-              value: Europe/Berlin
+              value: {{ .Values.timeZone | quote }}
             - name: PAPERLESS_OCR_LANGUAGE
               value: deu+eng
             - name: PAPERLESS_OCR_LANGUAGES
               value: deu eng
-            # Explicit upstream defaults — deskew disabled automatically if OCR_MODE=redo
             - name: PAPERLESS_OCR_DESKEW
               value: "true"
             - name: PAPERLESS_OCR_ROTATE_PAGES
@@ -94,8 +88,7 @@ spec:
             - name: PAPERLESS_TIKA_GOTENBERG_ENDPOINT
               value: http://paperless-gotenberg:3000
             - name: PAPERLESS_FILENAME_FORMAT
-              value: "{{created_year}}_{{correspondent}}_{{title}}"
-            # Same scratch as web — mail attachments must be visible to consume_file
+              value: {{ .Values.filenameFormat | quote }}
             - name: PAPERLESS_SCRATCH_DIR
               value: /usr/src/paperless/data/scratch
             - name: USERMAP_UID
@@ -103,12 +96,7 @@ spec:
             - name: USERMAP_GID
               value: "1000"
           resources:
-            requests:
-              cpu: 200m
-              memory: 512Mi
-            limits:
-              cpu: "2"
-              memory: 2Gi
+            {{- toYaml .Values.worker.resources | nindent 12 }}
           volumeMounts:
             - name: data
               mountPath: /usr/src/paperless/data
@@ -119,36 +107,36 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: paperless-data
+            claimName: {{ .Values.persistence.data }}
         - name: media
           persistentVolumeClaim:
-            claimName: paperless-media
+            claimName: {{ .Values.persistence.media }}
         - name: consume
           persistentVolumeClaim:
-            claimName: paperless-consume
+            claimName: {{ .Values.persistence.consume }}
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: paperless-worker
-  namespace: paperless
+  namespace: {{ .Release.Namespace }}
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
     name: paperless-worker
-  minReplicas: 1
-  maxReplicas: 3
+  minReplicas: {{ .Values.worker.hpa.minReplicas }}
+  maxReplicas: {{ .Values.worker.hpa.maxReplicas }}
   metrics:
     - type: Resource
       resource:
         name: cpu
         target:
           type: Utilization
-          averageUtilization: 70
+          averageUtilization: {{ .Values.worker.hpa.cpuAverageUtilization }}
     - type: Resource
       resource:
         name: memory
         target:
           type: Utilization
-          averageUtilization: 80
+          averageUtilization: {{ .Values.worker.hpa.memoryAverageUtilization }}

@@ -1,13 +1,15 @@
 ---
 title: Quellen
-book_version: "1.10.0"
+book_version: "1.14.0"
 ---
 
 # Quellen
 
-> **Buch** v1.10.0 · Stand: 2026-10-26
+> **Buch** v1.14.0 · Stand: 2027-01-02
 
 - App-README: [`apps/dev/paperless/README.md`](../../../../apps/dev/paperless/README.md)
+- Helm-Chart: [`apps/dev/paperless/charts/paperless/`](../../../../apps/dev/paperless/charts/paperless/) · OCI `oci://git.stadthagen.dev/dev/charts/paperless`
+- Helm & GitOps: [09-helm-gitops](09-helm-gitops.md)
 - Valkey (shared): [`apps/infra/redis/README.md`](../../../../apps/infra/redis/README.md)
 - Incident Redis→Valkey: [08-incident-2026-10-26-redis-valkey](08-incident-2026-10-26-redis-valkey.md) · Archify `docs/diagrams/archify/redis-valkey-cutover-*`
 - ADR-0015: [`docs/adr/0015-backup-restore-cronjobs.md`](../../../adr/0015-backup-restore-cronjobs.md) (Paperless 05:00 UTC Exporter)

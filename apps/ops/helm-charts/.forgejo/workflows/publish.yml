@@ -1,0 +1,34 @@
+# Package vendored charts from minilab/minilab_b and mirror pinned upstream charts.
+# LAN runner only. Idempotent: existing chart versions are skipped.
+name: publish
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "50 7 * * *"
+
+jobs:
+  publish:
+    runs-on: docker
+    steps:
+      - name: Checkout
+        uses: https://data.forgejo.org/actions/checkout@v4
+
+      - name: Install Helm
+        run: |
+          set -euo pipefail
+          if ! command -v helm >/dev/null 2>&1; then
+            curl -fsSL https://get.helm.sh/helm-v3.16.4-linux-amd64.tar.gz | tar -xz -C /tmp
+            sudo mv /tmp/linux-amd64/helm /usr/local/bin/helm || mv /tmp/linux-amd64/helm /usr/local/bin/helm
+          fi
+          helm version
+
+      - name: Publish catalog
+        env:
+          REGISTRY_USER: ${{ secrets.REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+          MINILAB_B_GIT_TOKEN: ${{ secrets.MINILAB_B_GIT_TOKEN }}
+        run: |
+          set -euo pipefail
+          chmod +x ./scripts/forgejo-push-helm-charts.sh
+          ./scripts/forgejo-push-helm-charts.sh

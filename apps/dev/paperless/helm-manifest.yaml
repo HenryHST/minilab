@@ -1,0 +1,512 @@
+# Regenerieren:
+#   helm template paperless ./charts/paperless -f values.yaml --namespace paperless --skip-tests > helm-manifest.yaml
+# Chart: charts/paperless 0.1.0 (Paperless-ngx + E-Rechnung)
+# OCI: oci://git.stadthagen.dev/dev/charts/paperless:0.1.0
+
+---
+# Source: paperless/templates/gotenberg.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: paperless-gotenberg
+  namespace: paperless
+  labels:
+    app: paperless-gotenberg
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+  selector:
+    app: paperless-gotenberg
+
+---
+# Source: paperless/templates/tika.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: paperless-tika
+  namespace: paperless
+  labels:
+    app: paperless-tika
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 9998
+      targetPort: http
+  selector:
+    app: paperless-tika
+
+---
+# Source: paperless/templates/web.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: paperless-web
+  namespace: paperless
+  labels:
+    app: paperless
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+  selector:
+    app: paperless
+
+---
+# Source: paperless/templates/gotenberg.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paperless-gotenberg
+  namespace: paperless
+  labels:
+    app: paperless-gotenberg
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: paperless-gotenberg
+  template:
+    metadata:
+      labels:
+        app: paperless-gotenberg
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: gotenberg
+          image: gotenberg/gotenberg:9.17.1
+          imagePullPolicy: IfNotPresent
+          args:
+            - gotenberg
+            - --chromium-disable-javascript=true
+            - --chromium-allow-list=file:///tmp/.*
+            - --api-timeout=120s
+          ports:
+            - name: http
+              containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            limits:
+              memory: 1Gi
+            requests:
+              cpu: 50m
+              memory: 256Mi
+
+---
+# Source: paperless/templates/tika.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paperless-tika
+  namespace: paperless
+  labels:
+    app: paperless-tika
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: paperless-tika
+  template:
+    metadata:
+      labels:
+        app: paperless-tika
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: tika
+          image: apache/tika:4.3.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 9998
+          readinessProbe:
+            httpGet:
+              path: /tika
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /tika
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            limits:
+              memory: 1Gi
+            requests:
+              cpu: 50m
+              memory: 256Mi
+
+---
+# Source: paperless/templates/web.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paperless
+  namespace: paperless
+  labels:
+    app: paperless
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: paperless
+  template:
+    metadata:
+      labels:
+        app: paperless
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: registry-pull
+      securityContext:
+        fsGroup: 1000
+      initContainers:
+        - name: wait-for-db
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - until nc -z paperless-pg-rw 5432; do echo waiting-for-postgres; sleep 3; done
+        - name: wait-for-redis
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - until nc -z redis.redis.svc.cluster.local 6379; do echo waiting-for-redis; sleep 3; done
+      containers:
+        - name: paperless
+          image: git.stadthagen.dev/dev/paperless-erechnung:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: PAPERLESS_DBENGINE
+              value: postgresql
+            - name: PAPERLESS_DBHOST
+              value: "paperless-pg-rw"
+            - name: PAPERLESS_DB_OPTIONS
+              value: sslmode=require
+            - name: PAPERLESS_DBNAME
+              value: "paperless"
+            - name: PAPERLESS_DBUSER
+              value: "paperless"
+            - name: PAPERLESS_DBPASS
+              valueFrom:
+                secretKeyRef:
+                  name: paperless-db
+                  key: POSTGRES_PASSWORD
+            - name: PAPERLESS_REDIS
+              value: "redis://redis.redis.svc.cluster.local:6379/0"
+            - name: PAPERLESS_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: paperless-app
+                  key: PAPERLESS_SECRET_KEY
+            - name: PAPERLESS_URL
+              value: "https://paperless.stadthagen.dev"
+            - name: PAPERLESS_CSRF_TRUSTED_ORIGINS
+              value: "https://paperless.stadthagen.dev,https://paperless-ext.stadthagen.dev"
+            - name: PAPERLESS_ALLOWED_HOSTS
+              value: "paperless.stadthagen.dev,paperless-ext.stadthagen.dev,paperless-web.paperless.svc.cluster.local"
+            - name: PAPERLESS_CORS_ALLOWED_HOSTS
+              value: "https://paperless.stadthagen.dev,https://paperless-ext.stadthagen.dev"
+            - name: PAPERLESS_TIME_ZONE
+              value: "Europe/Berlin"
+            - name: PAPERLESS_OCR_LANGUAGE
+              value: deu+eng
+            - name: PAPERLESS_OCR_LANGUAGES
+              value: deu eng
+            - name: PAPERLESS_OCR_DESKEW
+              value: "true"
+            - name: PAPERLESS_OCR_ROTATE_PAGES
+              value: "true"
+            - name: PAPERLESS_ADMIN_USER
+              valueFrom:
+                secretKeyRef:
+                  name: paperless-app
+                  key: PAPERLESS_ADMIN_USER
+            - name: PAPERLESS_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: paperless-app
+                  key: PAPERLESS_ADMIN_PASSWORD
+            - name: PAPERLESS_ADMIN_MAIL
+              value: "admin@stadthagen.dev"
+            - name: PAPERLESS_EMAIL_HOST
+              value: "mail.henrystadthagen.de"
+            - name: PAPERLESS_EMAIL_PORT
+              value: "465"
+            - name: PAPERLESS_EMAIL_HOST_USER
+              value: "auto@henrystadthagen.de"
+            - name: PAPERLESS_EMAIL_HOST_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: paperless-smtp
+                  key: password
+            - name: PAPERLESS_EMAIL_FROM
+              value: "auto@henrystadthagen.de"
+            - name: PAPERLESS_EMAIL_USE_SSL
+              value: "true"
+            - name: PAPERLESS_EMAIL_USE_TLS
+              value: "false"
+            - name: PAPERLESS_APPS
+              value: allauth.socialaccount.providers.openid_connect
+            - name: PAPERLESS_SOCIALACCOUNT_PROVIDERS
+              valueFrom:
+                secretKeyRef:
+                  name: paperless-oauth
+                  key: PAPERLESS_SOCIALACCOUNT_PROVIDERS
+            - name: PAPERLESS_ACCOUNT_DEFAULT_HTTP_PROTOCOL
+              value: https
+            - name: PAPERLESS_SOCIAL_ACCOUNT_SYNC_GROUPS
+              value: "true"
+            - name: PAPERLESS_SOCIAL_ACCOUNT_SYNC_GROUPS_CLAIM
+              value: groups
+            - name: PAPERLESS_SOCIAL_ACCOUNT_SYNC_STAFF_GROUP
+              value: "paperless_admins"
+            - name: PAPERLESS_SOCIAL_ACCOUNT_SYNC_SUPERUSER_GROUP
+              value: "paperless_admins"
+            - name: PAPERLESS_SOCIAL_ACCOUNT_DEFAULT_GROUPS
+              value: "paperless_users"
+            - name: PAPERLESS_TIKA_ENABLED
+              value: "1"
+            - name: PAPERLESS_TIKA_ENDPOINT
+              value: http://paperless-tika:9998
+            - name: PAPERLESS_TIKA_GOTENBERG_ENDPOINT
+              value: http://paperless-gotenberg:3000
+            - name: PAPERLESS_CONSUMER_POLLING_INTERVAL
+              value: "60"
+            - name: PAPERLESS_FILENAME_FORMAT
+              value: "{{created_year}}_{{correspondent}}_{{title}}"
+            - name: USERMAP_UID
+              value: "1000"
+            - name: USERMAP_GID
+              value: "1000"
+            - name: PAPERLESS_TASK_WORKERS
+              value: "1"
+            - name: PAPERLESS_SCRATCH_DIR
+              value: /usr/src/paperless/data/scratch
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+              httpHeaders:
+                - name: Host
+                  value: paperless.stadthagen.dev
+            initialDelaySeconds: 120
+            periodSeconds: 10
+            failureThreshold: 36
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+              httpHeaders:
+                - name: Host
+                  value: paperless.stadthagen.dev
+            initialDelaySeconds: 300
+            periodSeconds: 30
+            failureThreshold: 6
+            timeoutSeconds: 5
+          resources:
+            limits:
+              memory: 2Gi
+            requests:
+              cpu: 100m
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /usr/src/paperless/data
+            - name: media
+              mountPath: /usr/src/paperless/media
+            - name: export
+              mountPath: /usr/src/paperless/export
+            - name: consume
+              mountPath: /usr/src/paperless/consume
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: paperless-data
+        - name: media
+          persistentVolumeClaim:
+            claimName: paperless-media
+        - name: export
+          persistentVolumeClaim:
+            claimName: paperless-export
+        - name: consume
+          persistentVolumeClaim:
+            claimName: paperless-consume
+
+---
+# Source: paperless/templates/worker.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paperless-worker
+  namespace: paperless
+  labels:
+    app: paperless-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: paperless-worker
+  template:
+    metadata:
+      labels:
+        app: paperless-worker
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: registry-pull
+      securityContext:
+        fsGroup: 1000
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: paperless
+              topologyKey: kubernetes.io/hostname
+      containers:
+        - name: worker
+          image: git.stadthagen.dev/dev/paperless-erechnung:1.0.0
+          imagePullPolicy: IfNotPresent
+          command:
+            - /usr/bin/bash
+            - -ce
+            - |
+              until (echo >/dev/tcp/paperless-pg-rw/5432) >/dev/null 2>&1; do echo waiting-for-postgres; sleep 3; done
+              until (echo >/dev/tcp/redis.redis.svc.cluster.local/6379) >/dev/null 2>&1; do echo waiting-for-redis; sleep 3; done
+              mkdir -p /usr/src/paperless/data/scratch /usr/src/paperless/media /usr/src/paperless/consume
+              chown -R paperless:paperless /usr/src/paperless/data/scratch || true
+              cd /usr/src/paperless/src
+              export HOME=/usr/src/paperless
+              # Image USER is paperless. s6-setuidgid needs root and dies with
+              # "unable to set supplementary group list: Operation not permitted".
+              exec /usr/local/bin/celery \
+                --app paperless worker --loglevel INFO --without-mingle --without-gossip
+          env:
+            - name: PAPERLESS_DBENGINE
+              value: postgresql
+            - name: PAPERLESS_DBHOST
+              value: "paperless-pg-rw"
+            - name: PAPERLESS_DB_OPTIONS
+              value: sslmode=require
+            - name: PAPERLESS_DBNAME
+              value: "paperless"
+            - name: PAPERLESS_DBUSER
+              value: "paperless"
+            - name: PAPERLESS_DBPASS
+              valueFrom:
+                secretKeyRef:
+                  name: paperless-db
+                  key: POSTGRES_PASSWORD
+            - name: PAPERLESS_REDIS
+              value: "redis://redis.redis.svc.cluster.local:6379/0"
+            - name: PAPERLESS_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: paperless-app
+                  key: PAPERLESS_SECRET_KEY
+            - name: PAPERLESS_URL
+              value: "https://paperless.stadthagen.dev"
+            - name: PAPERLESS_TIME_ZONE
+              value: "Europe/Berlin"
+            - name: PAPERLESS_OCR_LANGUAGE
+              value: deu+eng
+            - name: PAPERLESS_OCR_LANGUAGES
+              value: deu eng
+            - name: PAPERLESS_OCR_DESKEW
+              value: "true"
+            - name: PAPERLESS_OCR_ROTATE_PAGES
+              value: "true"
+            - name: PAPERLESS_TIKA_ENABLED
+              value: "1"
+            - name: PAPERLESS_TIKA_ENDPOINT
+              value: http://paperless-tika:9998
+            - name: PAPERLESS_TIKA_GOTENBERG_ENDPOINT
+              value: http://paperless-gotenberg:3000
+            - name: PAPERLESS_FILENAME_FORMAT
+              value: "{{created_year}}_{{correspondent}}_{{title}}"
+            - name: PAPERLESS_SCRATCH_DIR
+              value: /usr/src/paperless/data/scratch
+            - name: USERMAP_UID
+              value: "1000"
+            - name: USERMAP_GID
+              value: "1000"
+          resources:
+            limits:
+              cpu: "2"
+              memory: 2Gi
+            requests:
+              cpu: 200m
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /usr/src/paperless/data
+            - name: media
+              mountPath: /usr/src/paperless/media
+            - name: consume
+              mountPath: /usr/src/paperless/consume
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: paperless-data
+        - name: media
+          persistentVolumeClaim:
+            claimName: paperless-media
+        - name: consume
+          persistentVolumeClaim:
+            claimName: paperless-consume
+
+---
+# Source: paperless/templates/worker.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: paperless-worker
+  namespace: paperless
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: paperless-worker
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80

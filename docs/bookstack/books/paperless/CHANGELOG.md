@@ -2,17 +2,21 @@
 
 - 2026-11-28: Backup-PVC Mount → **NFSv4.1** (`vers=4.1`, `/infra01/paperless-backups`)
 
+## [1.14.0] - 2027-01-02
+
+### Added
+
+- Kapitel **Helm und GitOps**: Lab-Chart `0.1.0`, `helm-manifest.yaml`, OCI `dev/charts/paperless`, Auto-Update schreibt `values.yaml`
+
+### Changed
+
+- Deploy über Helm-Chart statt `paperless.yaml` / `paperless-worker.yaml` / `gotenberg.yaml` / `tika.yaml`
+
 ## [1.13.0] - 2026-12-10
 
 ### Added
 
 - Backup & Restore: zweite Kopie nach RustFS `paperless-backups` alle 48 Stunden, Versionierung, 100 GiB, Lifecycle 3294 Tage
-
-## [Unreleased]
-
-### Changed
-
-- Helper-Pin **k8s-toolbox:1.0.2** / `:1.0.2-slim` (inbox/mail); amd64-only nodeSelector an Toolbox-Jobs gelockert
 
 ## [1.12.0] - 2026-10-31
 

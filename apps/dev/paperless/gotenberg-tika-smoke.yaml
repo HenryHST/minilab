@@ -1,7 +1,7 @@
 # Functional smoke for Gotenberg + Tika (Paperless office → PDF → text path).
 # Collects Paperless system + backup + API (+ optional Trivy); mails PDF verdict.
 # REPORT_LANG=de|en (default de). TRIVY_REPORT=1|0 (default 1).
-# Run after bumping gotenberg.yaml / tika.yaml image tags.
+# Run after bumping gotenberg.image / tika.image in values.yaml and regenerating helm-manifest.yaml.
 apiVersion: v1
 kind: ServiceAccount
 metadata:

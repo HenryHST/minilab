@@ -24,8 +24,14 @@ kubectl -n paperless exec deploy/paperless -- python -c 'import paperless_ngx_er
 
 Expect log lines for `XRechnung` and `ZUGFeRD`.
 
-## Bump base / plugin
+## Auto-Update
 
-1. Edit `PAPERLESS_VERSION` / `PLUGIN_VERSION` in `Dockerfile` and `.forgejo/workflows/image.yml` build-args.
-2. Bump `VERSION`, push / tag, wait for Forgejo Actions.
-3. Point `apps/dev/paperless/paperless.yaml` and `paperless-worker.yaml` at the new tag.
+Forgejo-Workflow `update.yml` auf `dev/paperless-erechnung` prüft täglich Paperless-ngx GitHub Releases und das PyPI-Plugin `paperless-ngx-erechnung`. Bei neuer stabiler Version:
+
+1. `VERSION` Patch, `PAPERLESS_VERSION` / `PLUGIN_VERSION` im `Dockerfile`.
+2. `image.yml` liest die Build-Args aus dem Dockerfile, baut, scannt mit Trivy, pusht.
+3. Nach erfolgreichem Build: minilab `apps/dev/paperless/values.yaml` (`image.tag`, `paperlessVersion`, `pluginVersion`) und `helm-manifest.yaml` neu rendern. Argo Application `paperless` synct.
+
+Manueller Lauf: Forgejo Actions → `update` → `workflow_dispatch`. Secrets: `FORGEJO_TOKEN` (Repo-Write) und `MINILAB_PUSH_TOKEN` (GitHub `contents:write` auf `HenryHST/minilab`). Ohne diese Tokens kann der Lauf prüfen und bauen, aber nicht deployen.
+
+Manueller Bump bleibt möglich: Dockerfile-ARGs und `VERSION` setzen, `image.yml` abwarten, dann `values.yaml` + `helm template`.

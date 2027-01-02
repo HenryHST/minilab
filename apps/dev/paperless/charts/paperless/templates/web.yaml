@@ -2,7 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: paperless-web
-  namespace: paperless
+  namespace: {{ .Release.Namespace }}
   labels:
     app: paperless
 spec:
@@ -18,7 +18,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: paperless
-  namespace: paperless
+  namespace: {{ .Release.Namespace }}
   labels:
     app: paperless
 spec:
@@ -36,28 +36,26 @@ spec:
       enableServiceLinks: false
       automountServiceAccountToken: false
       imagePullSecrets:
-        - name: registry-pull
+        {{- toYaml .Values.imagePullSecrets | nindent 8 }}
       securityContext:
         fsGroup: 1000
       initContainers:
         - name: wait-for-db
-          image: busybox:1.37
+          image: {{ .Values.waitImage }}
           command:
             - sh
             - -c
-            - until nc -z paperless-pg-rw 5432; do echo waiting-for-postgres; sleep 3; done
+            - until nc -z {{ .Values.db.host }} 5432; do echo waiting-for-postgres; sleep 3; done
         - name: wait-for-redis
-          image: busybox:1.37
+          image: {{ .Values.waitImage }}
           command:
             - sh
             - -c
             - until nc -z redis.redis.svc.cluster.local 6379; do echo waiting-for-redis; sleep 3; done
       containers:
         - name: paperless
-          # Custom: paperless-ngx:3.5.1 + paperless-ngx-erechnung==0.1.4 (FOP/JRE).
-          # Edit mirror: apps/dev/paperless-erechnung/
-          image: git.stadthagen.dev/dev/paperless-erechnung:1.0.0
-          imagePullPolicy: IfNotPresent
+          image: {{ include "paperless.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
               containerPort: 8000
@@ -65,40 +63,39 @@ spec:
             - name: PAPERLESS_DBENGINE
               value: postgresql
             - name: PAPERLESS_DBHOST
-              value: paperless-pg-rw
+              value: {{ .Values.db.host | quote }}
             - name: PAPERLESS_DB_OPTIONS
               value: sslmode=require
             - name: PAPERLESS_DBNAME
-              value: paperless
+              value: {{ .Values.db.name | quote }}
             - name: PAPERLESS_DBUSER
-              value: paperless
+              value: {{ .Values.db.user | quote }}
             - name: PAPERLESS_DBPASS
               valueFrom:
                 secretKeyRef:
-                  name: paperless-db
-                  key: POSTGRES_PASSWORD
+                  name: {{ .Values.db.secretName }}
+                  key: {{ .Values.db.secretKey }}
             - name: PAPERLESS_REDIS
-              value: redis://redis.redis.svc.cluster.local:6379/0
+              value: {{ .Values.redisUrl | quote }}
             - name: PAPERLESS_SECRET_KEY
               valueFrom:
                 secretKeyRef:
-                  name: paperless-app
+                  name: {{ .Values.secrets.app }}
                   key: PAPERLESS_SECRET_KEY
             - name: PAPERLESS_URL
-              value: https://paperless.stadthagen.dev
+              value: {{ .Values.url | quote }}
             - name: PAPERLESS_CSRF_TRUSTED_ORIGINS
-              value: https://paperless.stadthagen.dev,https://paperless-ext.stadthagen.dev
+              value: {{ printf "%s,%s" .Values.url .Values.externalUrl | quote }}
             - name: PAPERLESS_ALLOWED_HOSTS
-              value: paperless.stadthagen.dev,paperless-ext.stadthagen.dev,paperless-web.paperless.svc.cluster.local
+              value: {{ printf "paperless.stadthagen.dev,paperless-ext.stadthagen.dev,paperless-web.%s.svc.cluster.local" .Release.Namespace | quote }}
             - name: PAPERLESS_CORS_ALLOWED_HOSTS
-              value: https://paperless.stadthagen.dev,https://paperless-ext.stadthagen.dev
+              value: {{ printf "%s,%s" .Values.url .Values.externalUrl | quote }}
             - name: PAPERLESS_TIME_ZONE
-              value: Europe/Berlin
+              value: {{ .Values.timeZone | quote }}
             - name: PAPERLESS_OCR_LANGUAGE
               value: deu+eng
             - name: PAPERLESS_OCR_LANGUAGES
               value: deu eng
-            # Explicit upstream defaults — deskew disabled automatically if OCR_MODE=redo
             - name: PAPERLESS_OCR_DESKEW
               value: "true"
             - name: PAPERLESS_OCR_ROTATE_PAGES
@@ -106,29 +103,28 @@ spec:
             - name: PAPERLESS_ADMIN_USER
               valueFrom:
                 secretKeyRef:
-                  name: paperless-app
+                  name: {{ .Values.secrets.app }}
                   key: PAPERLESS_ADMIN_USER
             - name: PAPERLESS_ADMIN_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: paperless-app
+                  name: {{ .Values.secrets.app }}
                   key: PAPERLESS_ADMIN_PASSWORD
             - name: PAPERLESS_ADMIN_MAIL
-              value: admin@stadthagen.dev
+              value: {{ .Values.adminMail | quote }}
             - name: PAPERLESS_EMAIL_HOST
-              value: mail.henrystadthagen.de
+              value: {{ .Values.smtp.host | quote }}
             - name: PAPERLESS_EMAIL_PORT
-              value: "465"
+              value: {{ .Values.smtp.port | quote }}
             - name: PAPERLESS_EMAIL_HOST_USER
-              value: auto@henrystadthagen.de
+              value: {{ .Values.smtp.user | quote }}
             - name: PAPERLESS_EMAIL_HOST_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: paperless-smtp
+                  name: {{ .Values.secrets.smtp }}
                   key: password
-            # Relay rejects From addresses the auth user does not own (553 5.7.1).
             - name: PAPERLESS_EMAIL_FROM
-              value: auto@henrystadthagen.de
+              value: {{ .Values.smtp.from | quote }}
             - name: PAPERLESS_EMAIL_USE_SSL
               value: "true"
             - name: PAPERLESS_EMAIL_USE_TLS
@@ -138,44 +134,38 @@ spec:
             - name: PAPERLESS_SOCIALACCOUNT_PROVIDERS
               valueFrom:
                 secretKeyRef:
-                  name: paperless-oauth
+                  name: {{ .Values.secrets.oauth }}
                   key: PAPERLESS_SOCIALACCOUNT_PROVIDERS
             - name: PAPERLESS_ACCOUNT_DEFAULT_HTTP_PROTOCOL
               value: https
-            # Map Authentik groups claim → Django (access + familie_*/vs-nfd; groups must exist — inbox-tag-job)
             - name: PAPERLESS_SOCIAL_ACCOUNT_SYNC_GROUPS
               value: "true"
             - name: PAPERLESS_SOCIAL_ACCOUNT_SYNC_GROUPS_CLAIM
               value: groups
             - name: PAPERLESS_SOCIAL_ACCOUNT_SYNC_STAFF_GROUP
-              value: paperless_admins
+              value: {{ .Values.oidc.staffGroup | quote }}
             - name: PAPERLESS_SOCIAL_ACCOUNT_SYNC_SUPERUSER_GROUP
-              value: paperless_admins
+              value: {{ .Values.oidc.superuserGroup | quote }}
             - name: PAPERLESS_SOCIAL_ACCOUNT_DEFAULT_GROUPS
-              value: paperless_users
+              value: {{ .Values.oidc.defaultGroup | quote }}
             - name: PAPERLESS_TIKA_ENABLED
               value: "1"
             - name: PAPERLESS_TIKA_ENDPOINT
               value: http://paperless-tika:9998
             - name: PAPERLESS_TIKA_GOTENBERG_ENDPOINT
               value: http://paperless-gotenberg:3000
-            # v3: CONSUMER_POLLING renamed
             - name: PAPERLESS_CONSUMER_POLLING_INTERVAL
               value: "60"
             - name: PAPERLESS_FILENAME_FORMAT
-              value: "{{created_year}}_{{correspondent}}_{{title}}"
+              value: {{ .Values.filenameFormat | quote }}
             - name: USERMAP_UID
               value: "1000"
             - name: USERMAP_GID
               value: "1000"
-            # Extra OCR capacity comes from paperless-worker HPA
             - name: PAPERLESS_TASK_WORKERS
               value: "1"
-            # Mail/consume scratch must be shared with paperless-worker (not pod-local /tmp)
             - name: PAPERLESS_SCRATCH_DIR
               value: /usr/src/paperless/data/scratch
-          # NFS consume chown + migrations can take >2m on first/cold start.
-          # Host header required — Django rejects probes that use the pod IP.
           readinessProbe:
             httpGet:
               path: /
@@ -199,11 +189,7 @@ spec:
             failureThreshold: 6
             timeoutSeconds: 5
           resources:
-            requests:
-              cpu: 100m
-              memory: 512Mi
-            limits:
-              memory: 2Gi
+            {{- toYaml .Values.web.resources | nindent 12 }}
           volumeMounts:
             - name: data
               mountPath: /usr/src/paperless/data
@@ -216,13 +202,13 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: paperless-data
+            claimName: {{ .Values.persistence.data }}
         - name: media
           persistentVolumeClaim:
-            claimName: paperless-media
+            claimName: {{ .Values.persistence.media }}
         - name: export
           persistentVolumeClaim:
-            claimName: paperless-export
+            claimName: {{ .Values.persistence.export }}
         - name: consume
           persistentVolumeClaim:
-            claimName: paperless-consume
+            claimName: {{ .Values.persistence.consume }}

@@ -6,6 +6,7 @@ Bitwarden-kompatibler Passwort-Safe. Authentik-OIDC, kanonischer Host `vw-ext.st
 |--|--|
 | Chart | `charts/vaultwarden` Fork `1.4.2+minilab.1` (gissilabs 1.4.2) |
 | Manifest | `helm-manifest.yaml` (ADR-0014) |
+| OCI | `oci://git.stadthagen.dev/dev/charts/vaultwarden:1.4.2+minilab.1` |
 | Image | `vaultwarden/server:1.37.5` |
 | Secrets | `vaultwarden-oauth`, `vaultwarden-admin`, `vaultwarden-smtp` (Infra_LAB) |
 

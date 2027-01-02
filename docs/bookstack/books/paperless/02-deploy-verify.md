@@ -1,13 +1,15 @@
 ---
 title: Deploy & Verify
-book_version: "1.12.0"
-chapter_version: "1.2.0"
-updated: "2026-10-31"
+book_version: "1.14.0"
+chapter_version: "1.3.0"
+updated: "2027-01-02"
 ---
 
 # Deploy & Verify
 
-> **Buch** v1.12.0 · **Kapitel** v1.2.0 · Stand: 2026-10-31
+> **Buch** v1.14.0 · **Kapitel** v1.3.0 · Stand: 2027-01-02
+
+Web, Worker, Gotenberg und Tika kommen aus dem Lab-Chart `charts/paperless` über committed `helm-manifest.yaml`. Image-Pin nur in `values.yaml`. Regenerieren: Kapitel **Helm und GitOps**.
 
 ## Voraussetzungen
 

@@ -28,6 +28,7 @@ ONLY="${1:-all}"
 # mode "app" (default) copies Dockerfile, VERSION, requirements.txt, app/, .forgejo
 # mode "image" copies Dockerfile, VERSION, README, .dockerignore, .forgejo only
 # mode "skills" copies README.md, LICENSE, UPSTREAM, skills/, .forgejo
+# mode "helm" copies README.md, scripts/, .forgejo
 declare -a MAP=(
   "podcraft|apps/dev/podcraft|dev/podcraft|app"
   "unifi-sms|apps/ops/unifi-sms|ops/unifi-sms|app"
@@ -36,6 +37,8 @@ declare -a MAP=(
   "bookstack-mcp|apps/ki/bookstack-mcp|dev/bookstack-mcp|image"
   "bifrost|apps/ki/bifrost-image|dev/bifrost|image"
   "bifrost-skills|apps/ki/bifrost-skills|dev/bifrost-skills|skills"
+  "paperless-erechnung|apps/dev/paperless-erechnung|dev/paperless-erechnung|image"
+  "helm-charts|apps/ops/helm-charts|ops/helm-charts|helm"
 )
 
 clone_url() {
@@ -74,6 +77,22 @@ sync_tree() {
       mkdir -p "$dest/.forgejo"
       rsync -a --delete "$src/.forgejo/" "$dest/.forgejo/"
     fi
+    return 0
+  fi
+
+  if [[ "$mode" == "helm" ]]; then
+    [[ -f "$src/README.md" && -d "$src/.forgejo" ]] || {
+      echo "missing README.md/.forgejo under $src" >&2
+      return 1
+    }
+    cp "$src/README.md" "$dest/README.md"
+    if [[ -d "$src/scripts" ]]; then
+      rm -rf "$dest/scripts"
+      mkdir -p "$dest/scripts"
+      rsync -a --delete "$src/scripts/" "$dest/scripts/"
+    fi
+    mkdir -p "$dest/.forgejo"
+    rsync -a --delete "$src/.forgejo/" "$dest/.forgejo/"
     return 0
   fi
 
@@ -162,7 +181,10 @@ for entry in "${MAP[@]}"; do
   fi
 
   local_sha="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
-  ver="$(tr -d '[:space:]' <"${src}/VERSION" || true)"
+  ver=""
+  if [[ -f "${src}/VERSION" ]]; then
+    ver="$(tr -d '[:space:]' <"${src}/VERSION" || true)"
+  fi
   msg="sync: ${name} ${ver} from minilab@${local_sha}"
 
   git -C "$dest" \

@@ -1,5 +1,11 @@
 # Changelog — BookStack Buch cheat-sheets
 
+## [1.1.1] - 2027-01-02
+
+### Added
+
+- Helm-Cheat: Forgejo OCI `helm show chart oci://git.stadthagen.dev/dev/charts/…`
+
 ## [1.1.0] - 2026-10-31
 
 ### Added

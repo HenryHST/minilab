@@ -3,15 +3,15 @@
 #
 # Build:
 #   docker buildx build \
-#     --build-arg PAPERLESS_VERSION=3.5.1 \
-#     --build-arg PLUGIN_VERSION=0.1.4 \
-#     --build-arg VERSION=1.0.0 \
-#     -t git.stadthagen.dev/dev/paperless-erechnung:1.0.0 .
-ARG PAPERLESS_VERSION=3.5.1
+#     --build-arg PAPERLESS_VERSION=3.6.3 \
+#     --build-arg PLUGIN_VERSION=0.1.5 \
+#     --build-arg VERSION=1.0.1 \
+#     -t git.stadthagen.dev/dev/paperless-erechnung:1.0.1 .
+ARG PAPERLESS_VERSION=3.6.3
 FROM ghcr.io/paperless-ngx/paperless-ngx:${PAPERLESS_VERSION}
 
-ARG PLUGIN_VERSION=0.1.4
-ARG VERSION=1.0.0
+ARG PLUGIN_VERSION=0.1.5
+ARG VERSION=1.0.1
 ARG VCS_REF=unknown
 ARG BUILD_DATE=unknown
 ARG PAPERLESS_VERSION

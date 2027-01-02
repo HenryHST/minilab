@@ -8,7 +8,7 @@ updated: "2027-01-02"
 
 > **Buch** v1.14.0 · Stand: 2027-01-02
 
-Paperless-ngx **3.5.1** archiviert Dokumente mit OCR (Deutsch + Englisch), importiert Scans vom HPScan-NFS und meldet sich per Authentik an. Custom-Image `paperless-erechnung` enthält die Parser für XRechnung und ZUGFeRD. Ab 3.4.0: Poppler-Thumbnails, Custom Fields in Workflow-Titeln / relative CF-Datumsfilter — Details in **Deploy & Verify**. Deploy über Lab-Helm-Chart: Kapitel **Helm und GitOps**.
+Paperless-ngx **3.6.3** archiviert Dokumente mit OCR (Deutsch + Englisch), importiert Scans vom HPScan-NFS und meldet sich per Authentik an. Custom-Image `paperless-erechnung` enthält die Parser für XRechnung und ZUGFeRD. Ab 3.4.0: Poppler-Thumbnails, Custom Fields in Workflow-Titeln / relative CF-Datumsfilter — Details in **Deploy & Verify**. Deploy über Lab-Helm-Chart: Kapitel **Helm und GitOps**.
 
 ```mermaid
 flowchart LR

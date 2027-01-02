@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- **Paperless** — Image `paperless-erechnung:1.0.1` (Paperless-ngx `3.6.3`, Plugin `paperless-ngx-erechnung` `0.1.5`). Restore-PostSync mountet Longhorn-RWO erst nach Scale-down.
 - **Homepage Duo** — unter 600px nutzen Lab, Apps, KI und Monitoring dasselbe 3er-Button-Raster wie Tools. Gatus ist dort eine normale Kachel; der Aufklapper bleibt ab 601px.
 - **Homepage Silo** — Versions-Badge folgt SemVer aus minilab_b `apps/fun/silo/values.yaml`. Fallback `0.24.4`.
 

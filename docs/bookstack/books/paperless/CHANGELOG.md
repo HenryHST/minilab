@@ -2,6 +2,13 @@
 
 - 2026-11-28: Backup-PVC Mount → **NFSv4.1** (`vers=4.1`, `/infra01/paperless-backups`)
 
+## [Unreleased]
+
+### Changed
+
+- Image `paperless-erechnung:1.0.1` mit Paperless-ngx `3.6.3` und Plugin `0.1.5`
+- Restore-PostSync mountet `data`/`media`/`export` erst nach Scale-down
+
 ## [1.14.0] - 2027-01-02
 
 ### Added

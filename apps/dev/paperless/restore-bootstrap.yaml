@@ -1,6 +1,12 @@
 # Strategy C: Full-DR via document_importer from NFS ZIP.
 # Default off — set ConfigMap enabled=true (+ force=true if not empty) then Argo Sync;
 # set enabled=false in Git immediately after success.
+#
+# PostSync Job mounts no Longhorn RWO volumes. Paperless web/worker run on pi4cl;
+# the toolbox image is amd64. A skip-path mount of data/media/export detaches those
+# volumes and Paperless dies on migration_lock I/O errors.
+# After scale-to-0 the orchestrator creates paperless-restore-import, which mounts
+# the RWO PVCs, then deletes that Job before scaling web back up.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -11,6 +17,222 @@ data:
   archive: "latest"
   force: "false"
   replicas: "1"
+  import.sh: |
+    #!/bin/bash
+    set -euo pipefail
+    apk add --no-cache --upgrade \
+      --repository=https://dl-cdn.alpinelinux.org/alpine/edge/main \
+      --repository=https://dl-cdn.alpinelinux.org/alpine/edge/community \
+      postgresql18-client libpq >/dev/null
+
+    DATA_DIR=/restore-data
+    MEDIA_DIR=/restore-media
+    EXPORT_DIR=/restore-export
+
+    echo "Waiting for postgres..."
+    until pg_isready -h "${PGHOST}" -U "${PGUSER}" -d "${PGDATABASE}" -q; do sleep 2; done
+
+    TABLES="$(psql -h "${PGHOST}" -U "${PGUSER}" -d "${PGDATABASE}" -Atc \
+      "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE';")"
+    MEDIA_COUNT="$(find "${MEDIA_DIR}" -mindepth 1 -maxdepth 1 2>/dev/null | wc -l | tr -d ' ')"
+    echo "public tables=${TABLES} media_entries=${MEDIA_COUNT}"
+
+    if [[ "${TABLES}" != "0" || "${MEDIA_COUNT}" != "0" ]] && [[ "${RESTORE_FORCE}" != "true" ]]; then
+      echo "Instance not empty and force!=true — abort" >&2
+      exit 1
+    fi
+
+    if [[ "${RESTORE_ARCHIVE}" == "latest" ]]; then
+      ARCHIVE="$(ls -1t /backup/paperless-*.zip 2>/dev/null | head -n1 || true)"
+    else
+      ARCHIVE="/backup/${RESTORE_ARCHIVE}"
+    fi
+    if [[ -z "${ARCHIVE}" || ! -f "${ARCHIVE}" ]]; then
+      echo "No backup ZIP under /backup (archive=${RESTORE_ARCHIVE})" >&2
+      exit 1
+    fi
+    echo "Restoring from ${ARCHIVE}"
+    if [[ -f "${ARCHIVE%.zip}.meta" ]]; then
+      echo "--- meta ---"
+      cat "${ARCHIVE%.zip}.meta" || true
+      echo "------------"
+    fi
+
+    echo "DROP SCHEMA public CASCADE..."
+    psql -h "${PGHOST}" -U "${PGUSER}" -d "${PGDATABASE}" -v ON_ERROR_STOP=1 \
+      -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public; GRANT ALL ON SCHEMA public TO paperless; GRANT ALL ON SCHEMA public TO public;"
+
+    echo "Clearing data/media/export mounts..."
+    find "${DATA_DIR}" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+    find "${MEDIA_DIR}" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+    find "${EXPORT_DIR}" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+
+    ZIP_BASENAME="$(basename "${ARCHIVE}")"
+    cp -f "${ARCHIVE}" "${EXPORT_DIR}/${ZIP_BASENAME}"
+    echo "${ZIP_BASENAME}" > "${EXPORT_DIR}/.restore-zip-name"
+    echo "Import volume prep done for ${ZIP_BASENAME}"
+  orchestrate.sh: |
+    #!/bin/bash
+    set -euo pipefail
+
+    NS=paperless
+    WEB_DEPLOY=paperless
+    WORKER_DEPLOY=paperless-worker
+    HPA=paperless-worker
+    IMPORT_JOB=paperless-restore-import
+
+    scale_up() {
+      kubectl -n "${NS}" scale "deploy/${WEB_DEPLOY}" --replicas="${WEB_REPLICAS:-1}" || true
+      kubectl -n "${NS}" scale "deploy/${WORKER_DEPLOY}" --replicas=1 || true
+    }
+
+    if [[ "${RESTORE_ENABLED}" != "true" ]]; then
+      echo "paperless-restore.enabled!=true — skip"
+      # #region agent log
+      echo "debug-d8c48e restore-skip rwoMounts=none"
+      # #endregion
+      exit 0
+    fi
+
+    echo "Restore enabled: remove HPA, scale web/worker to 0, then import."
+    kubectl -n "${NS}" delete hpa "${HPA}" --ignore-not-found
+    kubectl -n "${NS}" scale "deploy/${WEB_DEPLOY}" "deploy/${WORKER_DEPLOY}" --replicas=0
+    N=1
+    for i in $(seq 1 90); do
+      N="$(kubectl -n "${NS}" get pods -l 'app in (paperless,paperless-worker)' \
+        --field-selector=status.phase!=Succeeded,status.phase!=Failed \
+        -o name 2>/dev/null | wc -l | tr -d ' ')"
+      [[ "${N}" == "0" ]] && break
+      sleep 2
+    done
+    if [[ "${N:-1}" != "0" ]]; then
+      echo "Pods still present after scale-to-0" >&2
+      scale_up
+      exit 1
+    fi
+
+    kubectl -n "${NS}" delete job "${IMPORT_JOB}" --ignore-not-found --wait=true
+    cat <<EOF | kubectl apply -f -
+    apiVersion: batch/v1
+    kind: Job
+    metadata:
+      name: ${IMPORT_JOB}
+      namespace: ${NS}
+    spec:
+      ttlSecondsAfterFinished: 86400
+      backoffLimit: 1
+      activeDeadlineSeconds: 7200
+      template:
+        spec:
+          serviceAccountName: paperless-restore
+          imagePullSecrets:
+            - name: registry-pull
+          nodeSelector:
+            worker: "true"
+            kubernetes.io/arch: amd64
+          restartPolicy: Never
+          containers:
+            - name: import
+              image: git.stadthagen.dev/ops/k8s-toolbox:1.0.2
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: PGHOST
+                  value: paperless-pg-rw
+                - name: PGPORT
+                  value: "5432"
+                - name: PGUSER
+                  value: paperless
+                - name: PGDATABASE
+                  value: paperless
+                - name: PGSSLMODE
+                  value: require
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: paperless-db
+                      key: password
+                - name: RESTORE_ARCHIVE
+                  value: "${RESTORE_ARCHIVE}"
+                - name: RESTORE_FORCE
+                  value: "${RESTORE_FORCE}"
+              command: ["/bin/bash", "/scripts/import.sh"]
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+                - name: backup
+                  mountPath: /backup
+                - name: data
+                  mountPath: /restore-data
+                - name: media
+                  mountPath: /restore-media
+                - name: export
+                  mountPath: /restore-export
+          volumes:
+            - name: scripts
+              configMap:
+                name: paperless-restore
+                defaultMode: 0755
+            - name: backup
+              persistentVolumeClaim:
+                claimName: paperless-backups
+            - name: data
+              persistentVolumeClaim:
+                claimName: paperless-data
+            - name: media
+              persistentVolumeClaim:
+                claimName: paperless-media
+            - name: export
+              persistentVolumeClaim:
+                claimName: paperless-export
+    EOF
+
+    if ! kubectl -n "${NS}" wait --for=condition=complete "job/${IMPORT_JOB}" --timeout=7200s; then
+      echo "Restore import job failed" >&2
+      kubectl -n "${NS}" logs "job/${IMPORT_JOB}" || true
+      kubectl -n "${NS}" delete job "${IMPORT_JOB}" --ignore-not-found --wait=true
+      scale_up
+      exit 1
+    fi
+    kubectl -n "${NS}" logs "job/${IMPORT_JOB}" || true
+    kubectl -n "${NS}" delete job "${IMPORT_JOB}" --ignore-not-found --wait=true
+
+    echo "Scaling web to ${WEB_REPLICAS} for importer..."
+    kubectl -n "${NS}" scale "deploy/${WEB_DEPLOY}" --replicas="${WEB_REPLICAS}"
+    kubectl -n "${NS}" rollout status "deploy/${WEB_DEPLOY}" --timeout=300s
+
+    WEB_POD=""
+    for i in $(seq 1 60); do
+      WEB_POD="$(kubectl -n "${NS}" get pod -l app=paperless \
+        --field-selector=status.phase=Running \
+        -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' | head -n1 || true)"
+      if [[ -n "${WEB_POD}" ]]; then
+        READY="$(kubectl -n "${NS}" get pod "${WEB_POD}" \
+          -o jsonpath='{.status.containerStatuses[?(@.name=="paperless")].ready}' 2>/dev/null || true)"
+        [[ "${READY}" == "true" ]] && break
+      fi
+      sleep 5
+    done
+    if [[ -z "${WEB_POD}" ]]; then
+      echo "No ready paperless web pod for importer" >&2
+      scale_up
+      exit 1
+    fi
+
+    ZIP_BASENAME="$(kubectl -n "${NS}" exec "${WEB_POD}" -c paperless -- \
+      cat /usr/src/paperless/export/.restore-zip-name)"
+    echo "document_importer on ${WEB_POD} ← ${ZIP_BASENAME}"
+    kubectl -n "${NS}" exec "${WEB_POD}" -c paperless -- \
+      document_importer "/usr/src/paperless/export/${ZIP_BASENAME}" --no-progress-bar
+    kubectl -n "${NS}" exec "${WEB_POD}" -c paperless -- \
+      rm -f "/usr/src/paperless/export/${ZIP_BASENAME}" /usr/src/paperless/export/.restore-zip-name
+
+    echo "Scaling worker..."
+    scale_up
+    kubectl -n "${NS}" rollout status "deploy/${WORKER_DEPLOY}" --timeout=300s || true
+
+    echo "Done. Set paperless-restore.enabled=false (and force=false) in Git immediately."
+    echo "API tokens are NOT in the export — recreate (BookStack V10). Run verify checklist V1–V14."
+    echo "Re-apply HPA via Argo Sync if it is missing."
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -26,16 +248,22 @@ metadata:
 rules:
   - apiGroups: ["apps"]
     resources: ["deployments", "deployments/scale"]
-    verbs: ["get", "list", "patch", "update"]
+    verbs: ["get", "list", "watch", "patch", "update"]
   - apiGroups: ["autoscaling"]
     resources: ["horizontalpodautoscalers"]
-    verbs: ["get", "list", "patch", "update"]
+    verbs: ["get", "list", "patch", "update", "delete"]
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["create", "get", "list", "watch", "delete"]
   - apiGroups: [""]
     resources: ["pods"]
     verbs: ["get", "list"]
   - apiGroups: [""]
     resources: ["pods/exec"]
     verbs: ["create"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -68,7 +296,6 @@ spec:
       serviceAccountName: paperless-restore
       imagePullSecrets:
         - name: registry-pull
-      # Longhorn RWO media/data PVCs — no hostname pin; toolbox image is amd64.
       nodeSelector:
         worker: "true"
         kubernetes.io/arch: amd64
@@ -78,21 +305,6 @@ spec:
           image: git.stadthagen.dev/ops/k8s-toolbox:1.0.2
           imagePullPolicy: IfNotPresent
           env:
-            - name: PGHOST
-              value: paperless-pg-rw
-            - name: PGPORT
-              value: "5432"
-            - name: PGUSER
-              value: paperless
-            - name: PGDATABASE
-              value: paperless
-            - name: PGSSLMODE
-              value: require
-            - name: PGPASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: paperless-db
-                  key: password
             - name: RESTORE_ENABLED
               valueFrom:
                 configMapKeyRef:
@@ -115,143 +327,12 @@ spec:
                   key: replicas
           command:
             - /bin/bash
-            - -c
-            - |
-              set -euo pipefail
-              apk add --no-cache --upgrade \
-                --repository=https://dl-cdn.alpinelinux.org/alpine/edge/main \
-                --repository=https://dl-cdn.alpinelinux.org/alpine/edge/community \
-                postgresql18-client libpq >/dev/null
-
-              NS=paperless
-              WEB_DEPLOY=paperless
-              WORKER_DEPLOY=paperless-worker
-              HPA=paperless-worker
-              DATA_DIR=/restore-data
-              MEDIA_DIR=/restore-media
-              EXPORT_DIR=/restore-export
-
-              scale_up() {
-                kubectl -n "${NS}" patch hpa "${HPA}" --type merge -p '{"spec":{"minReplicas":1}}' || true
-                kubectl -n "${NS}" scale "deploy/${WEB_DEPLOY}" --replicas="${WEB_REPLICAS:-1}" || true
-                kubectl -n "${NS}" scale "deploy/${WORKER_DEPLOY}" --replicas=1 || true
-              }
-
-              if [[ "${RESTORE_ENABLED}" != "true" ]]; then
-                echo "paperless-restore.enabled!=true — skip"
-                exit 0
-              fi
-
-              echo "Waiting for postgres..."
-              until pg_isready -h "${PGHOST}" -U "${PGUSER}" -d "${PGDATABASE}" -q; do sleep 2; done
-
-              TABLES="$(psql -h "${PGHOST}" -U "${PGUSER}" -d "${PGDATABASE}" -Atc \
-                "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE';")"
-              MEDIA_COUNT="$(find "${MEDIA_DIR}" -mindepth 1 -maxdepth 1 2>/dev/null | wc -l | tr -d ' ')"
-              echo "public tables=${TABLES} media_entries=${MEDIA_COUNT}"
-
-              if [[ "${TABLES}" != "0" || "${MEDIA_COUNT}" != "0" ]] && [[ "${RESTORE_FORCE}" != "true" ]]; then
-                echo "Instance not empty and force!=true — abort" >&2
-                exit 1
-              fi
-
-              if [[ "${RESTORE_ARCHIVE}" == "latest" ]]; then
-                ARCHIVE="$(ls -1t /backup/paperless-*.zip 2>/dev/null | head -n1 || true)"
-              else
-                ARCHIVE="/backup/${RESTORE_ARCHIVE}"
-              fi
-              if [[ -z "${ARCHIVE}" || ! -f "${ARCHIVE}" ]]; then
-                echo "No backup ZIP under /backup (archive=${RESTORE_ARCHIVE})" >&2
-                exit 1
-              fi
-              echo "Restoring from ${ARCHIVE}"
-              if [[ -f "${ARCHIVE%.zip}.meta" ]]; then
-                echo "--- meta ---"
-                cat "${ARCHIVE%.zip}.meta" || true
-                echo "------------"
-              fi
-
-              echo "HPA minReplicas=0 + scale deployments to 0..."
-              kubectl -n "${NS}" patch hpa "${HPA}" --type merge -p '{"spec":{"minReplicas":0}}'
-              kubectl -n "${NS}" scale "deploy/${WEB_DEPLOY}" "deploy/${WORKER_DEPLOY}" --replicas=0
-              for i in $(seq 1 90); do
-                N="$(kubectl -n "${NS}" get pods -l 'app in (paperless,paperless-worker)' \
-                  --field-selector=status.phase!=Succeeded,status.phase!=Failed \
-                  -o name 2>/dev/null | wc -l | tr -d ' ')"
-                [[ "${N}" == "0" ]] && break
-                sleep 2
-              done
-              if [[ "${N:-1}" != "0" ]]; then
-                echo "Pods still present after scale-to-0" >&2
-                scale_up
-                exit 1
-              fi
-
-              echo "DROP SCHEMA public CASCADE..."
-              psql -h "${PGHOST}" -U "${PGUSER}" -d "${PGDATABASE}" -v ON_ERROR_STOP=1 \
-                -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public; GRANT ALL ON SCHEMA public TO paperless; GRANT ALL ON SCHEMA public TO public;"
-
-              echo "Clearing data/media/export mounts..."
-              find "${DATA_DIR}" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-              find "${MEDIA_DIR}" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-              find "${EXPORT_DIR}" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-
-              ZIP_BASENAME="$(basename "${ARCHIVE}")"
-              cp -f "${ARCHIVE}" "${EXPORT_DIR}/${ZIP_BASENAME}"
-
-              echo "Scaling web to ${WEB_REPLICAS} for importer..."
-              kubectl -n "${NS}" scale "deploy/${WEB_DEPLOY}" --replicas="${WEB_REPLICAS}"
-              kubectl -n "${NS}" rollout status "deploy/${WEB_DEPLOY}" --timeout=300s
-
-              WEB_POD=""
-              for i in $(seq 1 60); do
-                WEB_POD="$(kubectl -n "${NS}" get pod -l app=paperless \
-                  --field-selector=status.phase=Running \
-                  -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' | head -n1 || true)"
-                if [[ -n "${WEB_POD}" ]]; then
-                  READY="$(kubectl -n "${NS}" get pod "${WEB_POD}" \
-                    -o jsonpath='{.status.containerStatuses[?(@.name=="paperless")].ready}' 2>/dev/null || true)"
-                  [[ "${READY}" == "true" ]] && break
-                fi
-                sleep 5
-              done
-              if [[ -z "${WEB_POD}" ]]; then
-                echo "No ready paperless web pod for importer" >&2
-                scale_up
-                exit 1
-              fi
-
-              echo "document_importer on ${WEB_POD} ← ${ZIP_BASENAME}"
-              kubectl -n "${NS}" exec "${WEB_POD}" -c paperless -- \
-                document_importer "/usr/src/paperless/export/${ZIP_BASENAME}" --no-progress-bar
-
-              rm -f "${EXPORT_DIR}/${ZIP_BASENAME}"
-
-              echo "Scaling worker + restoring HPA..."
-              scale_up
-              kubectl -n "${NS}" rollout status "deploy/${WORKER_DEPLOY}" --timeout=300s || true
-
-              echo "Done. Set paperless-restore.enabled=false (and force=false) in Git immediately."
-              echo "API tokens are NOT in the export — recreate (BookStack V10). Run verify checklist V1–V14."
+            - /scripts/orchestrate.sh
           volumeMounts:
-            - name: backup
-              mountPath: /backup
-            - name: data
-              mountPath: /restore-data
-            - name: media
-              mountPath: /restore-media
-            - name: export
-              mountPath: /restore-export
+            - name: scripts
+              mountPath: /scripts
       volumes:
-        - name: backup
-          persistentVolumeClaim:
-            claimName: paperless-backups
-        - name: data
-          persistentVolumeClaim:
-            claimName: paperless-data
-        - name: media
-          persistentVolumeClaim:
-            claimName: paperless-media
-        - name: export
-          persistentVolumeClaim:
-            claimName: paperless-export
+        - name: scripts
+          configMap:
+            name: paperless-restore
+            defaultMode: 0755

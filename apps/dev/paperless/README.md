@@ -6,7 +6,7 @@ Document management with OCR (deu+eng, deskew/rotate on), Authentik OIDC, Gotenb
 |--|--|
 | Argo | ApplicationSet `dev`, wave `3`, NS `paperless` |
 | Helm | Lab-Chart `charts/paperless` `0.1.0` → committed `helm-manifest.yaml` (ADR-0014). OCI `oci://git.stadthagen.dev/dev/charts/paperless:0.1.0` |
-| Images | `git.stadthagen.dev/dev/paperless-erechnung:1.0.0` (base `paperless-ngx:3.5.1` + plugin `0.1.4`), `gotenberg/gotenberg:9.17.1`, `apache/tika:4.3.0`, helpers `k8s-toolbox:1.0.2` |
+| Images | `git.stadthagen.dev/dev/paperless-erechnung:1.0.1` (base `paperless-ngx:3.6.3` + plugin `0.1.5`), `gotenberg/gotenberg:9.17.1`, `apache/tika:4.3.0`, helpers `k8s-toolbox:1.0.2` |
 | E-Rechnung | Parsers via entry-points (not `PAPERLESS_APPS`); image tree `apps/dev/paperless-erechnung/`; OCI + Git backed up by Forgejo → pi7cl `forgejo-backups` |
 | Valkey | `redis://redis.redis.svc.cluster.local:6379/0` (`apps/infra/redis`, `valkey/valkey:9.1.2-alpine`) |
 | LAN | https://paperless.stadthagen.dev |
@@ -87,7 +87,7 @@ CronJob `paperless-backup-cron` (05:00 UTC): `document_exporter -z` im Web-Pod �
 
 ## Restore
 
-ConfigMap `paperless-restore`: `enabled=true`, `archive=latest|<zip>`, `force=true` bei nicht-leerer Instanz → PostSync Job leert DB + data/media, startet Web, `document_importer`, skaliert Worker/HPA zurück. Danach sofort `enabled=false` in Git. **API-Tokens neu.** Pflicht-Checkliste V1–V14: BookStack **Paperless → Backup & Restore**.
+ConfigMap `paperless-restore`: `enabled=true`, `archive=latest|<zip>`, `force=true` bei nicht-leerer Instanz → PostSync Job skaliert Web/Worker auf 0, startet `paperless-restore-import` (RWO erst dann), danach Web + `document_importer`, Worker zurück. Skip (`enabled!=true`) mounted keine Longhorn-RWO-Volumes. Danach sofort `enabled=false` in Git. **API-Tokens neu.** Pflicht-Checkliste V1–V14: BookStack **Paperless → Backup & Restore**.
 
 Fehlt die NFS-Freigabe, das Zip aus `s3://paperless-backups/` holen und über dasselbe ConfigMap-Tor einspielen. Kein automatisches Zurückspielen aus S3.
 
@@ -97,7 +97,7 @@ ADR: [`docs/adr/0026-paperless-ngx.md`](../../docs/adr/0026-paperless-ngx.md) ·
 
 Pin helpers to `git.stadthagen.dev/ops/k8s-toolbox:1.0.2` (DB jobs) or `:1.0.2-slim` (kubectl-only). App image is custom `paperless-erechnung` (JRE/FOP layers may add findings — rebuild after upstream base bumps; do not ad-hoc patch in-cluster):
 
-- `paperless-erechnung:1.0.0` (base `paperless-ngx:3.5.1`) — re-check VulnerabilityReports after base/plugin bump
+- `paperless-erechnung:1.0.1` (base `paperless-ngx:3.6.3`) — re-check VulnerabilityReports after base/plugin bump
 - `gotenberg/gotenberg:9.17.1` — wait for upstream Chromium bumps if HIGH remains
 - CNPG `18.6-202610190957` — newest dated bookworm tag at pin time
 - `k8s-toolbox:1.0.2` still ships kubectl **v1.37.1** (same Go `stdlib`/`x/net` as 1.0.0); further Go hygiene = Forgejo kubectl bump, not a SemVer-only retarget

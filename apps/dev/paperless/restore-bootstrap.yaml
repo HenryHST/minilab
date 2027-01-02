@@ -88,9 +88,6 @@ data:
 
     if [[ "${RESTORE_ENABLED}" != "true" ]]; then
       echo "paperless-restore.enabled!=true — skip"
-      # #region agent log
-      echo "debug-d8c48e restore-skip rwoMounts=none"
-      # #endregion
       exit 0
     fi
 

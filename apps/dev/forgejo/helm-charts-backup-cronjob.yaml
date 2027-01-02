@@ -1,0 +1,246 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: helm-charts-backup
+  namespace: forgejo
+data:
+  backup.sh: |
+    #!/bin/bash
+    # Pull the Forgejo Helm-OCI catalog and upload a timestamped archive.
+    # Quota and versioning belong to the RustFS role. Do not print secrets.
+    set -euo pipefail
+    KEEP="${KEEP:-14}"
+    HELM_VERSION="${HELM_VERSION:-3.16.4}"
+    FORGEJO_HOST="${FORGEJO_HOST:-git.stadthagen.dev}"
+    MIN_AGE_SECONDS="${MIN_AGE_SECONDS:-172800}"
+
+    : "${AWS_ACCESS_KEY_ID:?}"
+    : "${AWS_SECRET_ACCESS_KEY:?}"
+    : "${AWS_ENDPOINT_URL:?}"
+    : "${S3_BUCKET:?}"
+    : "${REGISTRY_USER:?}"
+    : "${REGISTRY_PASSWORD:?}"
+
+    aws configure set default.s3.addressing_style path
+
+    if ! command -v helm >/dev/null 2>&1; then
+      arch="$(uname -m)"
+      case "${arch}" in
+        x86_64) helm_arch=amd64 ;;
+        aarch64) helm_arch=arm64 ;;
+        *) echo "unsupported arch ${arch}" >&2; exit 1 ;;
+      esac
+      curl -fsSL "https://get.helm.sh/helm-v${HELM_VERSION}-linux-${helm_arch}.tar.gz" \
+        | tar -xz -C /tmp
+      mkdir -p /tmp/bin
+      mv "/tmp/linux-${helm_arch}/helm" /tmp/bin/helm
+      export PATH="/tmp/bin:${PATH}"
+    fi
+    helm version
+
+    printf '%s' "${REGISTRY_PASSWORD}" | helm registry login "${FORGEJO_HOST}" \
+      -u "${REGISTRY_USER}" --password-stdin
+
+    newest_age_ok() {
+      python3 - <<'PY'
+    import datetime, json, os, subprocess, sys
+    endpoint = os.environ["AWS_ENDPOINT_URL"]
+    bucket = os.environ["S3_BUCKET"]
+    min_age = int(os.environ.get("MIN_AGE_SECONDS", "172800"))
+    token = None
+    contents = []
+    while True:
+        cmd = [
+            "aws", "--endpoint-url", endpoint, "s3api", "list-objects-v2",
+            "--bucket", bucket, "--prefix", "helm-charts-",
+            "--max-keys", "1000", "--output", "json",
+        ]
+        if token:
+            cmd += ["--continuation-token", token]
+        data = json.loads(subprocess.check_output(cmd, text=True) or "{}")
+        contents.extend(data.get("Contents") or [])
+        if not data.get("IsTruncated"):
+            break
+        token = data.get("NextContinuationToken")
+    archives = [
+        c for c in contents
+        if str(c.get("Key", "")).startswith("helm-charts-")
+        and str(c.get("Key", "")).endswith(".tar.gz")
+    ]
+    if not archives:
+        print("upload")
+        sys.exit(0)
+    newest = max(archives, key=lambda c: c["LastModified"])
+    lm = datetime.datetime.fromisoformat(newest["LastModified"].replace("Z", "+00:00"))
+    age = (datetime.datetime.now(datetime.timezone.utc) - lm).total_seconds()
+    print("skip" if age < min_age else "upload")
+    print(f"{newest['Key']} age={int(age)}s", file=sys.stderr)
+    PY
+    }
+
+    decision="$(MIN_AGE_SECONDS="${MIN_AGE_SECONDS}" newest_age_ok)"
+    if [[ "${decision}" == "skip" ]]; then
+      echo "S3 skip: newest helm-charts archive is younger than 48h"
+      exit 0
+    fi
+
+    work="/tmp/helm-charts-backup"
+    rm -rf "${work}"
+    mkdir -p "${work}/charts"
+    pulled=0
+
+    pull_chart() {
+      local ref="$1"
+      local ver="$2"
+      echo "pull ${ref} --version ${ver}"
+      if helm pull "${ref}" --version "${ver}" -d "${work}/charts"; then
+        pulled=$((pulled + 1))
+        return 0
+      fi
+      if [[ "${ver}" == v* ]]; then
+        echo "retry ${ref} --version ${ver#v}"
+        helm pull "${ref}" --version "${ver#v}" -d "${work}/charts"
+        pulled=$((pulled + 1))
+        return 0
+      fi
+      echo "missing ${ref}:${ver}" >&2
+      return 1
+    }
+
+    # Same pins as Infra_LAB scripts/forgejo-push-helm-charts.sh
+    pull_chart "oci://${FORGEJO_HOST}/dev/charts/paperless" "0.1.0"
+    pull_chart "oci://${FORGEJO_HOST}/dev/charts/vaultwarden" "1.4.2+minilab.1"
+    pull_chart "oci://${FORGEJO_HOST}/dev/charts/bookstack" "0.20.0"
+    pull_chart "oci://${FORGEJO_HOST}/dev/charts/termix" "0.1.0"
+    pull_chart "oci://${FORGEJO_HOST}/dev/charts/karakeep" "0.33.1"
+    pull_chart "oci://${FORGEJO_HOST}/dev/charts/bifrost" "2.1.53"
+    pull_chart "oci://${FORGEJO_HOST}/dev/charts/lidarr" "0.3.0"
+    pull_chart "oci://${FORGEJO_HOST}/dev/charts/prowlarr" "0.1.0"
+    pull_chart "oci://${FORGEJO_HOST}/dev/charts/silo" "0.1.0"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts/authentik" "2026.11.1"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts/headlamp" "0.45.0"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts/kubeconfig-user" "0.1.0"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts/overlook" "0.1.0"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts/cert-manager-webhook-hetzner" "0.9.0"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts-mirror/longhorn" "v1.13.1"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts-mirror/k8tz" "0.22.0"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts-mirror/node-feature-discovery" "0.20.1"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts-mirror/cloudnative-pg" "0.30.0"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts-mirror/plugin-barman-cloud" "0.9.0"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts-mirror/error-pages" "4.2.8"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts-mirror/cert-manager" "v1.22.0"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts-mirror/trivy-operator" "0.39.0"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts-mirror/newt" "1.8.0"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts-mirror/argoplane" "1.9.0"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts-mirror/forgejo" "17.3.5"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts-mirror/metrics-server" "3.14.0"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts-mirror/cluster" "0.0.6"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts-mirror/kube-prometheus-stack" "96.10.0"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts-mirror/loki" "18.17.1"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts-mirror/gatus" "1.5.0"
+    pull_chart "oci://${FORGEJO_HOST}/ops/charts-mirror/unpoller" "2.4.0"
+
+    count="$(find "${work}/charts" -name '*.tgz' | wc -l | tr -d ' ')"
+    test "${count}" -ge 31
+    echo "pulled=${pulled} files=${count}"
+    ls -1 "${work}/charts" > "${work}/MANIFEST.txt"
+
+    TS="$(date -u +%Y%m%dT%H%M%SZ)"
+    archive="/tmp/helm-charts-${TS}.tar.gz"
+    tar -C "${work}" -czf "${archive}" charts MANIFEST.txt
+    aws --endpoint-url "${AWS_ENDPOINT_URL}" s3 cp \
+      "${archive}" "s3://${S3_BUCKET}/helm-charts-${TS}.tar.gz"
+    echo "uploaded s3://${S3_BUCKET}/helm-charts-${TS}.tar.gz"
+
+    delete_key_versions() {
+      local key="$1"
+      python3 - "${key}" <<'PY'
+    import json, os, subprocess, sys
+    key = sys.argv[1]
+    endpoint = os.environ["AWS_ENDPOINT_URL"]
+    bucket = os.environ["S3_BUCKET"]
+    key_marker = ""
+    version_marker = ""
+    while True:
+        cmd = [
+            "aws", "--endpoint-url", endpoint, "s3api", "list-object-versions",
+            "--bucket", bucket, "--prefix", key, "--output", "json",
+        ]
+        if key_marker:
+            cmd += ["--key-marker", key_marker, "--version-id-marker", version_marker]
+        data = json.loads(subprocess.check_output(cmd, text=True) or "{}")
+        for field in ("Versions", "DeleteMarkers"):
+            for item in data.get(field) or []:
+                if item.get("Key") == key and item.get("VersionId"):
+                    subprocess.check_call([
+                        "aws", "--endpoint-url", endpoint, "s3api", "delete-object",
+                        "--bucket", bucket, "--key", key, "--version-id", item["VersionId"],
+                    ])
+                    print(f"deleted={key} version={item['VersionId']}")
+        if not data.get("IsTruncated"):
+            break
+        key_marker = data.get("NextKeyMarker") or ""
+        version_marker = data.get("NextVersionIdMarker") or ""
+        if not key_marker:
+            break
+    PY
+    }
+
+    mapfile -t keys < <(
+      aws --endpoint-url "${AWS_ENDPOINT_URL}" s3 ls "s3://${S3_BUCKET}/" \
+        | awk '{print $NF}' \
+        | grep -E '^helm-charts-[0-9]{8}T[0-9]{6}Z\.tar\.gz$' \
+        | sort || true
+    )
+    if (( ${#keys[@]} == 1 )) && [[ -z "${keys[0]}" ]]; then
+      keys=()
+    fi
+    if (( ${#keys[@]} > KEEP )); then
+      drop=$(( ${#keys[@]} - KEEP ))
+      for ((i = 0; i < drop; i++)); do
+        echo "Deleting s3://${S3_BUCKET}/${keys[$i]}"
+        delete_key_versions "${keys[$i]}"
+      done
+    fi
+    echo "kept newest ${KEEP} helm-charts backups"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: helm-charts-backup
+  namespace: forgejo
+spec:
+  schedule: "20 3 * * *" # 03:20 UTC; upload only if newest archive is >= 48h
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: registry-pull
+          containers:
+            - name: backup
+              image: git.stadthagen.dev/ops/k8s-toolbox:1.0.2
+              envFrom:
+                - secretRef:
+                    name: helm-charts-backup-s3
+              env:
+                - name: KEEP
+                  value: "14"
+                - name: HELM_VERSION
+                  value: "3.16.4"
+              command:
+                - /bin/bash
+                - /scripts/backup.sh
+              volumeMounts:
+                - name: script
+                  mountPath: /scripts
+          volumes:
+            - name: script
+              configMap:
+                name: helm-charts-backup
+                defaultMode: 0755

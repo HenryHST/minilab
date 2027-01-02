@@ -17,3 +17,5 @@ helm show chart oci://git.stadthagen.dev/dev/charts/paperless --version 0.1.0
 ```
 
 Subcharts (`common`, `postgresql`, `meilisearch`, `authentik-remote-cluster`) werden nicht einzeln publiziert.
+
+S3-Backup: CronJob `helm-charts-backup` in minilab `apps/dev/forgejo` → RustFS `s3://helm-charts-backups/` (Versionierung, 20 GiB, 14 Archive, Upload höchstens alle 48 Stunden).

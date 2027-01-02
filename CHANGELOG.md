@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file.
 
 - **Paperless Helm** — Lab-Chart `apps/dev/paperless/charts/paperless` `0.1.0`, Site-Values `values.yaml`, committed `helm-manifest.yaml` (ADR-0014). OCI `oci://git.stadthagen.dev/dev/charts/paperless:0.1.0`. Argo bleibt Directory-Source. BookStack Paperless **1.14.0** mit Kapitel Helm und GitOps.
 - **Paperless Auto-Update** — Forgejo `dev/paperless-erechnung` Workflow `update.yml` (täglich + Dispatch): GitHub Release + PyPI, Image-Build, GitOps-Pin in `values.yaml`. `image.yml` liest Build-Args aus dem Dockerfile. Katalog-Repo `apps/ops/helm-charts` mit Secret `MINILAB_B_GIT_TOKEN` für privates minilab_b.
+- **Helm-OCI Backup** — CronJob `helm-charts-backup` in Namespace `forgejo`: Katalog-Pins pullen, Archiv `helm-charts-*.tar.gz` nach RustFS `s3://helm-charts-backups/`, höchstens alle 48 Stunden, Keep 14.
 - **Lidarr / Downloader ExternalAuth** — Gateway-Listener `https-lidarr` / `https-lidarr-downloader`, Day-0 Blueprints `day0-lidarr` / `day0-lidarr-downloader`, Outposts `ak-outpost-lidarr` / `ak-outpost-lidarr-downloader`. ReferenceGrant für Namespace `lidarr`. Gatus: `/ping` und `/api/health` **200**, UI-SSO **302**. HTTPRoutes liegen in minilab_b. BookStack-Import über Source `minilab-b-docs` (Buch Lidarr **1.1.0**, Silo **2.0.1**).
 - **Homepage Lidarr** — Kacheln `lidarr` und `lidarrdownloader` unter Apps. SSO-Badges, Versions-Badges `3.1.6` und Digest-Kurzform.
 - **AppProject `dev`** — Destination-Namespace `lidarr` für ApplicationSet `fun`.

@@ -10,7 +10,7 @@ data:
     # Quota and versioning belong to the RustFS role. Do not print secrets.
     set -euo pipefail
     KEEP="${KEEP:-14}"
-    HELM_VERSION="${HELM_VERSION:-3.16.4}"
+    HELM_VERSION="${HELM_VERSION:-4.3.3}"
     FORGEJO_HOST="${FORGEJO_HOST:-git.stadthagen.dev}"
     MIN_AGE_SECONDS="${MIN_AGE_SECONDS:-172800}"
 
@@ -232,7 +232,7 @@ spec:
                 - name: KEEP
                   value: "14"
                 - name: HELM_VERSION
-                  value: "3.16.4"
+                  value: "4.3.3"
               command:
                 - /bin/bash
                 - /scripts/backup.sh

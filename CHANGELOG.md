@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- **Homepage Silo** — Versions-Badge folgt SemVer aus minilab_b `apps/fun/silo/values.yaml`. Fallback `0.24.4`.
+
 ### Added
 
 - **Paperless Helm** — Lab-Chart `apps/dev/paperless/charts/paperless` `0.1.0`, Site-Values `values.yaml`, committed `helm-manifest.yaml` (ADR-0014). OCI `oci://git.stadthagen.dev/dev/charts/paperless:0.1.0`. Argo bleibt Directory-Source. BookStack Paperless **1.14.0** mit Kapitel Helm und GitOps.

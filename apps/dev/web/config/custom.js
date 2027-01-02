@@ -104,7 +104,7 @@
     podcraft: "0.5.10",
     bytestash: "1.5.14",
     audiobookshelf: "2.39.0",
-    silo: "build-3956",
+    silo: "0.24.4",
     hubble: "1.20.4",
     bookstack: "v26.12",
     paperless: "3.5.1",

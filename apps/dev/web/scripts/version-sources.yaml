@@ -62,7 +62,7 @@
 - id: silo
   root: minilab_b
   file: apps/fun/silo/values.yaml
-  pattern: 'tag:\s*(build-\d+)'
+  pattern: 'tag:\s*"?(\d+\.\d+\.\d+)"?'
 
 - id: lidarr
   root: minilab_b

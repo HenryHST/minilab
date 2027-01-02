@@ -1,13 +1,13 @@
 image:
   repository: git.stadthagen.dev/dev/paperless-erechnung
-  tag: "1.0.0"
+  tag: "1.0.1"
   pullPolicy: IfNotPresent
 
 imagePullSecrets:
   - name: registry-pull
 
-paperlessVersion: "3.5.1"
-pluginVersion: "0.1.4"
+paperlessVersion: "3.6.3"
+pluginVersion: "0.1.5"
 
 url: https://paperless.stadthagen.dev
 externalUrl: https://paperless-ext.stadthagen.dev

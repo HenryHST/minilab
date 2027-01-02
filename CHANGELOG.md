@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- **Homepage Duo** — unter 600px nutzen Lab, Apps, KI und Monitoring dasselbe 3er-Button-Raster wie Tools. Gatus ist dort eine normale Kachel; der Aufklapper bleibt ab 601px.
 - **Homepage Silo** — Versions-Badge folgt SemVer aus minilab_b `apps/fun/silo/values.yaml`. Fallback `0.24.4`.
 
 ### Added

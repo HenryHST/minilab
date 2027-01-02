@@ -1,6 +1,6 @@
 book: Minilab
 cover: cover.png
-book_version: "1.9.1"
-updated: "2027-01-01"
+book_version: "1.9.2"
+updated: "2027-01-02"
 description: Plattform, Apps, GitOps, Backup, Labels/Annotations-Conventions, Homepage (Badges, Squircle, Robot-Heads, Duo-Dashboard, Bookmarks, Echo Show 10, Multi-Arch amd64+arm64), kubeconfig-user, Bucket ki (Bifrost/MCP), k8s-toolbox 1.0.2 full/slim / CVE-Hygiene (nXk3 Homelab)
 shelf: Plattform

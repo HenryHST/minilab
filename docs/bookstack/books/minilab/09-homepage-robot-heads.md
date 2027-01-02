@@ -1,12 +1,12 @@
 ---
 title: Homepage
-book_version: "1.9.1"
-updated: "2027-01-01"
+book_version: "1.9.2"
+updated: "2027-01-02"
 ---
 
 # Homepage
 
-> **Buch** v1.9.1 · Stand: 2027-01-01
+> **Buch** v1.9.2 · Stand: 2027-01-02
 
 [web.stadthagen.dev](https://web.stadthagen.dev) ist die gethomepage-Instanz (Argo App `web`, Namespace `homepage`). Custom-Verhalten sitzt in `config/custom.js` / `config/custom.css` und muss in ConfigMap `homepage-config` mitlanden.
 
@@ -67,20 +67,20 @@ Die Gruppe **Developer** ist entfernt. Layout in [`settings.yaml`](../../../../a
 
 ## Duo-Dashboard
 
-Darstellung folgt Vorschlag 3: kompakte Statuszeile, Icon-Raster für Tools auf dem äußeren Display, Gatus erst nach Aufklappen, innen quer zwei Flächen.
+Darstellung folgt Vorschlag 3: kompakte Statuszeile, Icon-Raster für alle Service-Gruppen auf dem äußeren Display, Gatus-Aufklappen ab 601px, innen quer zwei Flächen.
 
 Header zeigt CPU, RAM, Uhr und Open-Meteo für Darmstadt. Disk, Kubernetes, Longhorn und UniFi liegen hinter dem Button **Status**. Unter 600px blendet `custom.css` die Wetterlage aus und verkleinert das Icon; `custom.js` zeigt dort nur die Temperatur, damit das äußere Duo die kompakte Statuszeile behält.
 
 Breakpoints in [`custom.css`](../../../../apps/dev/web/config/custom.css) (kein User-Agent-Sniffing):
 
-- `@media (max-width: 600px)` — äußeres Duo / schmale Telefone: Beschreibungen und Service-Widgets aus, Tools als 3er-Icon-Raster, Bookmark-Beschreibungen aus
+- `@media (max-width: 600px)` — äußeres Duo / schmale Telefone: Beschreibungen und Service-Widgets aus, Lab / Apps / Tools / KI / Monitoring als 3er-Icon-Raster, Gatus als normale Kachel ohne Aufklapper, Bookmark-Beschreibungen aus
 - `@media (max-width: 420px)` — äußeres Hochformat (~382) / Split View (~385)
 - `@media (max-height: 400px) and (max-width: 700px)` — äußeres Querformat (~594 × 368)
 - Robot bleibt auf Duo und Desktop 100px, gleiche Größe wie im Show-Layout
 - `@media (min-width: 601px) and (max-width: 899px)` — inneres Hochformat (~669), eine Gruppenspalte
 - `@media (min-width: 900px)` — inneres Querformat (~951) und Desktop: links Lab + Monitoring, rechts Apps + Tools + KI; darunter links Repositories, rechts Medien
 
-`custom.js` setzt `data-nxk3-group` an den Service-Gruppen, `data-nxk3-bookmark` an den Bookmark-Gruppen, den Status-Toggle und den Gatus-Aufklapper. BookStack nutzt weiter dieselben Verdichtungs-Breakpoints 600 / 420.
+`custom.js` setzt `data-nxk3-group` an den Service-Gruppen, `data-nxk3-bookmark` an den Bookmark-Gruppen, den Status-Toggle und den Gatus-Aufklapper. Unter 600px blendet `custom.css` den Gatus-Aufklapper aus; Tippen auf die Kachel öffnet `status.stadthagen.dev`. Ab 601px bleibt das Aufklappen. BookStack nutzt weiter dieselben Verdichtungs-Breakpoints 600 / 420.
 
 ## Echo Show 10
 

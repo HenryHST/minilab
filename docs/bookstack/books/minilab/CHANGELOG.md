@@ -2,6 +2,12 @@
 
 - 2026-11-28: UniFi NFS `192.168.0.25` Cluster-weit → **NFSv4.1** (relative `/infra01/...`-Pfade)
 
+## [1.9.2] - 2027-01-02
+
+### Changed
+
+- Kapitel **Homepage**: unter 600px Icon-Raster für Lab, Apps, Tools, KI und Monitoring; Gatus-Aufklappen erst ab 601px
+
 ## [1.9.1] - 2027-01-01
 
 ### Changed

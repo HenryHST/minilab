@@ -329,49 +329,50 @@ body:not(.nxk3-status-open) #widgets-wrap .information-widget-error {
     min-width: 0;
   }
 
-  .service .service-container {
+  .service .service-container,
+  #gatus .service-card.nxk3-gatus-open .service-container {
     display: none;
   }
 
-  #gatus .service-card.nxk3-gatus-open .service-container {
-    display: flex;
+  .nxk3-gatus-toggle {
+    display: none;
   }
 
-  #layout-groups .services-group[data-nxk3-group="Tools"] .services-list {
+  #layout-groups .services-group .services-list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.35rem;
     margin-top: 0.5rem;
   }
 
-  #layout-groups .services-group[data-nxk3-group="Tools"] .service-card {
+  #layout-groups .services-group .service-card {
     margin-bottom: 0;
     min-height: 4.5rem;
   }
 
-  #layout-groups .services-group[data-nxk3-group="Tools"] .service-title {
+  #layout-groups .services-group .service-title {
     flex-direction: column;
     align-items: center;
     text-align: center;
   }
 
-  #layout-groups .services-group[data-nxk3-group="Tools"] .service-icon {
+  #layout-groups .services-group .service-icon {
     width: 100%;
     padding-top: 0.35rem;
   }
 
-  #layout-groups .services-group[data-nxk3-group="Tools"] .service-title-text {
+  #layout-groups .services-group .service-title-text {
     width: 100%;
     justify-content: center;
   }
 
-  #layout-groups .services-group[data-nxk3-group="Tools"] .service-name {
+  #layout-groups .services-group .service-name {
     padding: 0.2rem 0.25rem 0.4rem;
     text-align: center;
     font-size: 0.72rem;
   }
 
-  #layout-groups .services-group[data-nxk3-group="Tools"] .auth-badge {
+  #layout-groups .services-group .auth-badge {
     margin-left: 0.15rem;
   }
 
